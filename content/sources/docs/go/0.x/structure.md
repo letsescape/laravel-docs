@@ -170,6 +170,7 @@ As your application grows, you'll write code your application has no package for
 | Package | What it holds |
 | --- | --- |
 | `features/` | Your [feature flags](feature-flags.md#defining-features). |
+| `lang/` | Your [translations](localization.md), which `lang.go` embeds in your binary. |
 | `mails/` | Your [mailables](mail.md#writing-mailables). |
 | `notifications/` | Your [notifications](notifications.md#writing-notifications). |
 | `policies/` | Your [authorization policies](authorization.md#writing-policies). |

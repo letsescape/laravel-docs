@@ -6,25 +6,62 @@ When upgrading across multiple versions, apply each version section between your
 
 ---
 
-<a name="unreleased"></a>
-## Unreleased
+<a name="v0-4-0"></a>
+## v0.4.0
 
 ### Breaking API changes
 
-#### `laravel::str::Ulid` is now `ulid` 3
+#### Validation rules take an array of choices
 
-Laravel now depends on `ulid` 3, and `laravel::str::Ulid` re-exports its `Ulid`. A few of its methods changed:
+In `#[validate]` attributes, wrap the values for `one_of`, `not_one_of`, `contains`, and `doesnt_contain` in brackets. For example, change `one_of("draft", "published")` to `one_of(["draft", "published"])` and `contains("editor")` to `contains(["editor"])`.
+
+[Conditional rules](validation.md#conditional-rules) now match any value in a Rust array, vector, or slice. If you used `required_if(ids, [1, 2])` to compare the entire array, use `required_if(ids, json!([1, 2]))` instead.
+
+#### Models now have a `load_where` method
+
+If a `#[model]` struct defines a field or method named `load_where`, rename it to avoid a conflict with the new [relationship loader](model-relationships.md#loading-into-models-you-already-have). For a database column named `load_where`, add `#[column("load_where")]` to the renamed field. You don't need to rename the column.
+
+#### `laravel::str::Ulid` is a lowercase type of its own
+
+`laravel::str::Ulid` no longer re-exports the `ulid` crate's `Ulid`. It displays, serializes, and is stored in lowercase, as Laravel's ULIDs are, and it parses either case. Besides `timestamp_ms()`, it has no methods of its own:
 
 | Before | After |
 | --- | --- |
-| `Ulid::new()` | `Ulid::generate()` |
-| `ulid.to_str(&mut buf)` | `ulid.array_to_str(&mut buf)`, which takes a `[u8; 26]` and can't fail |
-| `ulid.increment()` returns `Option<Ulid>` | returns `Result<Ulid, Ulid>` |
-| `Ulid::with_source(&mut rng)` takes a `rand` 0.9 RNG | takes a `rand` 0.10 RNG |
+| `Ulid::new()` | `laravel::str::ulid()` |
+| `ulid.to_string()` or `ulid.to_str(&mut buf)`, in uppercase | `ulid.to_string()`, in lowercase |
+| Any other `ulid` crate method, such as `ulid.increment()` or `Ulid::with_source(&mut rng)` | Convert with `ulid::Ulid::from(id)` and `Ulid::from(value)`, using `ulid` 3 |
 
-**What to search for:** `Ulid::new(`, `.to_str(`, `.increment()`, and `with_source` across `src/`, `database/`, and `tests/`, and `ulid =` in `Cargo.toml`.
+**What to search for:** `Ulid::new(`, `.to_str(`, `.increment()`, `with_source`, and `ulid::Ulid` across `src/`, `database/`, and `tests/`, and `ulid =` in `Cargo.toml`.
 
-If your `Cargo.toml` depends on `ulid` directly, for example to use `ulid::Ulid` as a model key, bump it to `"3"`. A `Ulid` from `ulid` 1 is a different type, so it no longer implements `ModelKey` or converts to and from database values.
+Only `laravel::str::Ulid` implements `ModelKey` and converts to and from database values. A model keyed by `ulid::Ulid` should use `laravel::str::Ulid` instead.
+
+Keys that earlier versions stored are in uppercase, and a `Ulid` is now bound in lowercase. On PostgreSQL and SQLite, which compare text by case, `find`, route model binding, and `where` clauses on those columns no longer match the uppercase rows. Lowercase the stored values in a migration, both the keys and the columns that reference them, such as `UPDATE posts SET id = lower(id)` and `UPDATE comments SET post_id = lower(post_id)`. Where a foreign key constraint checks those columns, drop it before the updates and add it back after them. MySQL's default collations ignore case, so rows there still match.
+
+#### `TypesenseEngine` has an `embedding_api_key` field
+
+`laravel::config::search::TypesenseEngine` gains `embedding_api_key`, read from `TYPESENSE_EMBEDDING_API_KEY`. A struct literal that lists every field no longer compiles. Add `embedding_api_key: None`, or fill the fields you don't set with `..TypesenseEngine::from_env(env)`.
+
+**What to search for:** `TypesenseEngine {` across `src/` and `tests/`.
+
+#### Scoped route bindings require a relationship
+
+A [nested model](models.md#nested-models) is scoped to its parent when the child parameter uses a custom key, such as `/users/{user}/blog/{post:slug}`, or when the route or group calls `scope_bindings`. When a handler binds both models and no relationship connects them, earlier versions looked up the child without its parent. Laravel now responds with a `500` error that names both models. Because the route still compiles, the error appears only when a request hits the route. Scoped broadcast channels fail with a `500` when the bound models have no relationship, and a hand-written `RouteModel` implementation fails with a `500` whenever it is bound as a scoped child.
+
+If the child belongs to the parent, add the [relationship](model-relationships.md) between them. If the two models are unrelated, such as a shared period in `/groups/{group}/periods/{period:number}`, call `without_scoped_bindings` on the route or group:
+
+```rust
+route
+    .put("/groups/{group}/periods/{period:number}", groups::periods::update)
+    .without_scoped_bindings();
+```
+
+**What to search for:** route paths that nest a `{child:key}` parameter under another parameter, `scope_bindings`, and `impl RouteModel` across `src/`.
+
+---
+
+### Behavioral changes and optional cleanups
+
+- **Remember me.** Laravel now checks the expiration date in each "remember me" cookie. Cookies from earlier versions have no expiration date in their contents, so users who selected "remember me" will need to sign in again when their sessions expire.
 
 ---
 

@@ -20,6 +20,7 @@
     - [Ignoring errors by type](#ignoring-errors-by-type)
     - [Rendering errors](#rendering-errors)
     - [Adjusting every error response](#adjusting-every-error-response)
+    - [Formatting JSON error responses](#formatting-json-error-responses)
     - [Keeping input out of old input](#keeping-input-out-of-old-input)
     - [Errors from packages](#errors-from-packages)
     - [Inspecting errors](#inspecting-errors)
@@ -483,9 +484,6 @@ errors
 <!-- Laravel captures backtraces only for `5xx` failures and caught panics, skips `4xx` client errors, and keeps stack traces out of HTTP responses while `APP_DEBUG=false`. To include source file names and line numbers in release builds, add `debug = "line-tables-only"` under `[profile.release]` in your `Cargo.toml`. -->
 Laravel은 `5xx` 장애와 포착된 패닉에 대해서만 백트레이스를 캡처하고, `4xx` 클라이언트 오류는 건너뛰며, `APP_DEBUG=false`인 동안 HTTP 응답에 스택 트레이스를 포함하지 않습니다. 릴리스 빌드에 소스 파일 이름과 줄 번호를 포함하려면 `Cargo.toml`의 `[profile.release]` 아래에 `debug = "line-tables-only"`을 추가합니다.
 
-<!-- If your error tracker integrates with `tracing`, such as Sentry, you don't need a custom reporter. Laravel logs every failure at the `error` level, so [adding the tracker's tracing layer](logging.md#sentry) captures them automatically. -->
-오류 추적기가 Sentry처럼 `tracing`과 통합되는 경우 사용자 지정 리포터가 필요하지 않습니다. Laravel은 모든 장애를 `error` 레벨로 로깅하므로 [adding the tracker's tracing layer](logging.md#sentry)하면 자동으로 캡처됩니다.
-
 <a name="ignoring-errors-by-type"></a>
 <!-- ### Ignoring errors by type -->
 ### Ignoring errors by type
@@ -553,6 +551,45 @@ errors.respond(|response, _error, _request| {
     response.with_header("cache-control", "no-store")
 });
 ```
+
+<a name="formatting-json-error-responses"></a>
+<!-- ### Formatting JSON error responses -->
+### Formatting JSON error responses
+
+<!-- If your API requires every error to follow a shared schema (such as RFC 7807 Problem Details), use `respond` with `errors::public_message` and `response.with_body`. Calling `public_message` gives you the client-safe message without developer context or internal failure details outside debug mode, and `with_body` replaces the body while keeping the status code and headers such as `Retry-After`: -->
+API의 모든 오류가 공통 스키마(예: RFC 7807 Problem Details)를 따라야 한다면 `respond`를 `errors::public_message` 및 `response.with_body`와 함께 사용합니다. `public_message`를 호출하면 디버그 모드 외에는 개발자 컨텍스트나 내부 오류 세부 정보가 포함되지 않은 클라이언트에 안전한 메시지를 얻을 수 있으며, `with_body`는 상태 코드와 `Retry-After` 같은 헤더를 유지하면서 본문을 교체합니다:
+
+```rust
+use laravel::errors;
+use laravel::validation::InvalidInput;
+use serde_json::json;
+
+errors.respond(|response, error, request| {
+    if !request.expects_json() {
+        return response;
+    }
+
+    let status = response.status();
+
+    let mut body = json!({
+        "type": "about:blank",
+        "title": status.canonical_reason().unwrap_or("Error"),
+        "status": status.as_u16(),
+        "detail": errors::public_message(error),
+    });
+
+    if let Some(invalid) = error.downcast_ref::<InvalidInput>() {
+        body["errors"] = json!(invalid);
+    }
+
+    response
+        .with_body(Json(body))
+        .with_header("content-type", "application/problem+json")
+});
+```
+
+<!-- To inspect or reformat rendered errors only on specific routes, call `response.error()` inside a route middleware. It returns `Some(&laravel::Error)` when the error handler rendered the response, and `None` for normal responses. Unmatched `404` and `405` requests skip route middleware, so prefer `errors.respond` when you want one format across your entire API. -->
+특정 라우트에서만 렌더링된 오류를 검사하거나 형식을 변경하려면 라우트 미들웨어 안에서 `response.error()`를 호출합니다. 오류 핸들러가 응답을 렌더링한 경우에는 `Some(&laravel::Error)`을, 일반 응답에는 `None`를 반환합니다. 일치하는 라우트가 없는 `404` 및 `405` 요청은 라우트 미들웨어를 건너뛰므로, API 전체에 하나의 형식을 적용하려면 `errors.respond`를 사용하는 것이 좋습니다.
 
 <a name="keeping-input-out-of-old-input"></a>
 <!-- ### Keeping input out of old input -->

@@ -13,6 +13,7 @@
     - [Downloading files](#downloading-files)
     - [File URLs](#file-urls)
     - [Temporary URLs](#temporary-urls)
+    - [File paths](#file-paths)
     - [File metadata](#file-metadata)
 - [Storing files](#storing-files)
     - [Streaming large files](#streaming-large-files)
@@ -170,8 +171,11 @@ AWS_URL=https://cdn.example.com
 <!-- `AWS_URL` sets the base URL for [public file URLs](#file-urls), for example a CDN domain. Your bucket's policy controls whether files are publicly readable; Laravel never alters object ACLs, so generating a public URL for a private bucket does not expose the file. -->
 `AWS_URL`은 [public file URLs](#file-urls)의 기본 URL(예: CDN 도메인)을 설정합니다. 파일을 공개적으로 읽을 수 있는지는 버킷 정책이 제어합니다. Laravel은 객체 ACL을 절대 변경하지 않으므로, 비공개 버킷의 공개 URL을 생성해도 파일이 노출되지 않습니다.
 
-<!-- To configure an additional S3 bucket, add an `S3Disk` in `src/config/filesystems.rs`. You may chain `credentials`, `endpoint`, `path_style`, and `public_url` to customize the disk: -->
-추가 S3 버킷을 구성하려면 `src/config/filesystems.rs`에 `S3Disk`을 추가하세요. `credentials`, `endpoint`, `path_style`, `public_url`를 체이닝하여 디스크를 사용자 지정할 수 있습니다:
+<!-- Set `AWS_PREFIX` to store files under a prefix. With `AWS_PREFIX=team`, writing `reports/may.pdf` creates the object `team/reports/may.pdf`. Public and temporary URLs include `team/`, while listings return `reports/may.pdf`. -->
+접두사 아래에 파일을 저장하려면 `AWS_PREFIX`를 설정합니다. `AWS_PREFIX=team`로 설정한 경우 `reports/may.pdf`를 쓰면 `team/reports/may.pdf` 객체가 생성됩니다. 공개 URL과 임시 URL에는 `team/`가 포함되지만, 목록 조회 시에는 `reports/may.pdf`가 반환됩니다.
+
+<!-- To configure another disk, add an `S3Disk` in `src/config/filesystems.rs`: -->
+다른 디스크를 설정하려면 `src/config/filesystems.rs`에 `S3Disk`를 추가합니다:
 
 ```rust
 use laravel::config::filesystems::S3Disk;
@@ -179,6 +183,7 @@ use laravel::config::filesystems::S3Disk;
 filesystems.add_disk(
     "documents",
     S3Disk::new("acme-documents", "eu-west-1")
+        .prefix("team")
         .credentials(
             env.get::<String>("DOCS_AWS_ACCESS_KEY_ID").unwrap_or_default(),
             env.get::<String>("DOCS_AWS_SECRET_ACCESS_KEY").unwrap_or_default(),
@@ -188,6 +193,28 @@ filesystems.add_disk(
         .public_url("https://documents.example.com"),
 );
 ```
+
+<a name="s3-timeouts"></a>
+<!-- #### Timeouts -->
+#### Timeouts
+
+<!-- By default, an S3 disk waits up to 3.1 seconds to open a connection, and once connected it has no request timeout. To cap how long S3 operations can wait, chain `connect_timeout` and `timeout` onto your `S3Disk` configuration: -->
+기본적으로 S3 디스크는 연결이 수립될 때까지 최대 3.1초 동안 기다리며, 연결된 후에는 요청 타임아웃이 없습니다. S3 작업의 대기 시간에 상한을 설정하려면 `S3Disk` 설정에 `connect_timeout`과 `timeout`를 체이닝합니다:
+
+```rust
+use laravel::config::filesystems::S3Disk;
+use laravel::time::ToSpan;
+
+filesystems.add_disk(
+    "documents",
+    S3Disk::new("acme-documents", "eu-west-1")
+        .connect_timeout(5.seconds())
+        .timeout(30.seconds()),
+);
+```
+
+<!-- The `timeout` limit applies to each individual request attempt (the AWS SDK retries timed-out attempts automatically) and includes the time spent uploading a file's contents, so choose a value large enough for your biggest uploads. -->
+`timeout` 제한은 각각의 요청 시도에 적용되며(AWS SDK는 타임아웃된 시도를 자동으로 재시도합니다), 파일 콘텐츠를 업로드하는 데 걸리는 시간도 포함합니다. 따라서 가장 큰 파일을 업로드하기에 충분한 값을 선택합니다.
 
 <a name="read-through-disks"></a>
 <!-- ### Read-through disks -->
@@ -379,6 +406,20 @@ let url = storage::temporary_url("invoices/1.pdf", 5.minutes()).await?;
 <!-- On a local disk, Laravel signs the URL with `APP_KEY` and serves it from the disk's [mount](#the-public-disk). On S3 and Laravel Cloud, the presigned URL directs the browser straight to your bucket. -->
 로컬 디스크에서는 Laravel이 `APP_KEY`로 URL에 서명하고 디스크의 [mount](#the-public-disk)에서 제공합니다. S3와 Laravel Cloud에서는 사전 서명된 URL이 브라우저를 버킷으로 직접 연결합니다.
 
+<!-- To generate a temporary URL that tells the browser to download the file instead of displaying it, call `temporary_url` on a `storage::download` response. You may also use `name` to suggest a filename and `content_type` to set the file's MIME type: -->
+브라우저에 파일을 표시하는 대신 다운로드하도록 지시하는 임시 URL을 생성하려면 `storage::download` 응답에서 `temporary_url`를 호출합니다. `name`로 파일 이름을 제안하고 `content_type`로 파일의 MIME 타입을 설정할 수도 있습니다:
+
+```rust
+let url = storage::download("invoices/1.pdf")?
+    .name("Invoice.pdf")
+    .content_type("application/pdf")
+    .temporary_url(5.minutes())
+    .await?;
+```
+
+<!-- For an inline preview, use `storage::response("invoices/1.pdf")?` instead. -->
+대신 `storage::response("invoices/1.pdf")?`를 사용하면 인라인으로 미리 볼 수 있습니다.
+
 <!-- You can also let browsers upload directly to a disk (avoiding routing large files like videos through your application server on S3 or Laravel Cloud) using `temporary_upload_url`, which returns the signed URL, HTTP method, and required headers: -->
 `temporary_upload_url`을 사용하면 브라우저가 디스크에 직접 업로드하도록 할 수도 있습니다. S3나 Laravel Cloud에서 동영상 같은 큰 파일이 애플리케이션 서버를 거치는 것을 피할 수 있습니다. 이 함수는 서명된 URL, HTTP 메서드, 필수 헤더를 반환합니다.
 
@@ -387,6 +428,39 @@ let upload = storage::temporary_upload_url("incoming/video.mp4", 5.minutes()).aw
 
 // Send upload.url, upload.method, and upload.headers to the browser...
 ```
+
+<!-- To require the browser to send a particular `Content-Type` header, use `temporary_upload_url_with_type`: -->
+브라우저가 특정 `Content-Type` 헤더를 보내도록 요구하려면 `temporary_upload_url_with_type`을 사용합니다:
+
+```rust
+let upload = storage::temporary_upload_url_with_type(
+    "incoming/video.mp4", 5.minutes(), "video/mp4",
+).await?;
+```
+
+<!-- This URL requires the `Content-Type: video/mp4` header, but a client can send that header even when uploading a text file. If your application only accepts MP4 videos, validate the uploaded file before processing it. -->
+이 URL에는 `Content-Type: video/mp4` 헤더가 필요하지만, 클라이언트는 텍스트 파일을 업로드할 때도 해당 헤더를 보낼 수 있습니다. 애플리케이션에서 MP4 동영상만 허용한다면 업로드된 파일을 처리하기 전에 유효성을 검증합니다.
+
+<a name="file-paths"></a>
+<!-- ### File paths -->
+### File paths
+
+<!-- Some tools only work with a real file on disk, like an image library or a command-line program. On a local disk, the `path` method returns where a file lives on the filesystem, and an empty path returns the disk's root. It returns `None` for non-local disks like S3 or Laravel Cloud buckets, where you should read the file's bytes instead: -->
+이미지 라이브러리나 명령줄 프로그램처럼 디스크의 실제 파일에서만 작동하는 도구도 있습니다. 로컬 디스크에서 `path` 메서드는 파일 시스템상의 파일 위치를 반환하며, 빈 경로는 디스크의 루트를 반환합니다. S3 또는 Laravel Cloud 버킷과 같은 비로컬 디스크에서는 `None`을 반환하므로, 대신 파일의 바이트를 읽어야 합니다:
+
+```rust
+use laravel::storage;
+
+if let Some(path) = storage::disk("local")?.path("imports/orders.csv")? {
+    // Hand `path` to a program that reads files...
+}
+```
+
+<!-- The `storage::path` function does the same for the default disk. -->
+`storage::path` 함수는 기본 디스크에 대해 동일하게 동작합니다.
+
+<!-- A [read-through disk](#read-through-disks) returns its primary disk's path, even for a file that so far exists only on its fallback, and a [fake](#testing) disk returns a path inside its temporary directory. Neither the file nor its parent directories have to exist yet, so make sure the directory exists (for example with `make_directory`) before handing the path to a program that writes to it. Laravel's own reads and writes refuse a symbolic link that leads outside the disk's root, but a program you hand the path to follows it. -->
+[read-through disk](#read-through-disks)는 지금까지 폴백 디스크에만 존재하는 파일이라도 기본 디스크의 경로를 반환하며, [fake](#testing) 디스크는 임시 디렉터리 안의 경로를 반환합니다. 파일과 상위 디렉터리는 아직 존재하지 않아도 되므로, 경로에 쓰는 프로그램에 해당 경로를 전달하기 전에 디렉터리가 존재하는지 확인해야 합니다(예를 들어 `make_directory` 사용). Laravel 자체의 읽기 및 쓰기 작업은 디스크의 루트 바깥을 가리키는 심볼릭 링크를 거부하지만, 경로를 전달받은 프로그램은 해당 링크를 따라갑니다.
 
 <a name="file-metadata"></a>
 <!-- ### File metadata -->

@@ -878,10 +878,35 @@ pub async fn show(Params(run_id): Params<RunId>) -> laravel::Result<Json<RunInfo
 
 `RunInfo` provides `status()`, `steps()` with attempt counts and timing, `output::<T>()`, `error()`, `attributes()`, and `waiting_for()`. On a wait record, `timed_out()` distinguishes timed-out waits from resumed ones.
 
+You may use `workflow::runs()` to read all recent runs, newest first. By default, Laravel returns up to 50 matches. Use `limit` to request more or fewer runs. For example, you may want to show only the last ten failed charges for a tenant:
+
+```rust
+use laravel::workflow::{self, RunSummary, Status};
+
+pub async fn failed_charges() -> laravel::Result<Vec<RunSummary>> {
+    workflow::runs()
+        .workflow("orders.charge")
+        .status(Status::Failed)
+        .attribute("tenant", "acme")
+        .limit(10)
+        .await
+}
+```
+
+Each `RunSummary` includes the run's ID, workflow name, status, attributes, and timestamps. Pass `summary.id` to `workflow::find` when you need the steps, output, or error.
+
 Call `workflow::cancel(run_id)` to stop an active run and dispatch `RunCancelled`, matching the `workflow:cancel` command. Any currently executing step finishes, and no further steps start. You can optionally attach a reason that appears in `workflow:show`, `RunInfo::error()`, and the `RunCancelled` event:
 
 ```rust
 workflow::cancel(run_id).reason("the customer closed their account").await?;
+```
+
+If a run failed during a service outage, you can retry it once the service recovers. `workflow::retry` queues the run again and reuses the results of completed steps. It returns `false` if the run doesn't exist, hasn't failed, or Laravel has purged its data:
+
+```rust
+if !laravel::workflow::retry(run_id).await? {
+    return Err(laravel::abort_with(409, "This run can't be retried."));
+}
 ```
 
 `RunId` is a UUID that binds and decodes directly as a `uuid` database column, so you can store it on a model to track or inspect a run later. Add a `table.uuid("onboarding_run_id").nullable()` column in your migration, then add a `RunId` field to your model:

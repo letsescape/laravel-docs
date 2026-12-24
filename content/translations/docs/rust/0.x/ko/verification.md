@@ -263,6 +263,9 @@ if !user.has_verified_email() {
 }
 ```
 
+<!-- When the user type is generic, such as inside a package, call `auth::has_verified_email(&user)`, which also returns `true` for a user whose type doesn't derive `MustVerifyEmail`. -->
+패키지 내부처럼 사용자 타입이 제네릭인 경우 `auth::has_verified_email(&user)`를 호출합니다. 이 메서드는 타입이 `MustVerifyEmail`를 derive하지 않은 사용자에 대해서도 `true`를 반환합니다.
+
 <a name="changing-the-email"></a>
 <!-- ## Changing a user's email -->
 ## Changing a user's email

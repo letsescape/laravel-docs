@@ -440,7 +440,7 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-`Dispatch` returns the job's `queue.JobID`, matching the ID that `queue.AttemptOf(ctx).ID()` returns and the [failed jobs](#failed-jobs) commands show. You may dispatch jobs from handlers, commands, scheduled tasks, listeners, or other jobs. A handler passes `r`, and the others pass the `ctx` they received.
+`Dispatch` returns the job's `queue.JobID`, or an empty `queue.JobID` when a [unique job](#unique-jobs) already holds its lock. You may dispatch jobs from handlers, commands, scheduled tasks, listeners, or other jobs. A handler passes `r`, and the others pass the `ctx` they received.
 
 <a name="connections-queues-and-delays"></a>
 ### Connections, queues, and delays

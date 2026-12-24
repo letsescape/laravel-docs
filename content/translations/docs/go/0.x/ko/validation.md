@@ -2089,8 +2089,8 @@ func (f *StoreUser) Rules() validation.Rules {
 }
 ```
 
-<!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. -->
-이제 이메일이 없으면 "Please enter your email address.", 잘못되면 "The email address field must be a valid email address."로 표시됩니다. 레이블은 메시지만 바꾸며 `errors`의 필드 키는 바꾸지 않습니다.
+<!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. To show messages and labels in your users' languages, add their translations as the [Localization](localization.md#validation-messages) guide describes. -->
+이제 이메일이 누락되면 "Please enter your email address."가 표시되고, 유효하지 않으면 "The email address field must be a valid email address."가 표시됩니다. 레이블은 메시지만 변경하며 `errors`에 있는 필드의 키는 변경하지 않습니다. 사용자의 언어로 메시지와 레이블을 표시하려면 [Localization](localization.md#validation-messages) 가이드에 설명된 대로 번역을 추가합니다.
 
 <!-- When a rule's message mentions another field, it uses that field's label too. For example, if `StartsOn` has `Label("arrival date")` and `EndsOn` has `Label("departure date")`, the `After(&f.StartsOn)` rule on `EndsOn` fails with "The departure date field must be a date after arrival date." -->
 규칙 메시지에서 다른 필드를 언급할 때도 해당 필드의 레이블을 사용합니다. 예를 들어 `StartsOn`에 `Label("arrival date")`, `EndsOn`에 `Label("departure date")`가 있으면 `EndsOn`의 `After(&f.StartsOn)` 규칙은 "The departure date field must be a date after arrival date."로 실패합니다.

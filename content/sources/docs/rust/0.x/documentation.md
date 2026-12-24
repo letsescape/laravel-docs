@@ -66,6 +66,8 @@
     - [Hashing](hashing.md)
     - [Resetting Passwords](passwords.md)
     - [Social Login](social-login.md)
+- ## AI
+    - [AI SDK](ai.md)
 - ## Communication
     - [Mail](mail.md)
     - [Notifications](notifications.md)

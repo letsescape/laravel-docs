@@ -728,8 +728,8 @@ busiest, err := model.Query[models.User]().
 	Get(r)
 ```
 
-<!-- A [filtered relationship](#filtered-relationships) counts only the rows its scope keeps, so `OrderByCountDesc("published_posts")` ranks users by their published posts. -->
-[filtered relationship](#filtered-relationships) はスコープが残す行だけを数えるため、`OrderByCountDesc("published_posts")` は公開記事数でユーザーを順位付けします。
+<!-- A [filtered relationship](#filtered-relationships) counts only the rows its scope keeps, so `OrderByCountDesc("published_posts")` ranks users by their published posts. You may also sort by a relationship's [sum, average, minimum, or maximum](#sums-extremes-averages-and-existence). -->
+[filtered relationship](#filtered-relationships)はそのスコープが保持する行のみをカウントするため、`OrderByCountDesc("published_posts")`はユーザーを公開済みの投稿数で順位付けします。リレーションの[sum, average, minimum, or maximum](#sums-extremes-averages-and-existence)で並べ替えることもできます。
 
 <a name="eager-loading"></a>
 <!-- ## Eager loading -->
@@ -925,6 +925,17 @@ for _, user := range users {
 
 <!-- Each aggregate runs one query, however many users there are. If the model has no field for an aggregate, Laravel panics and names the tag to add. To aggregate only some of the related rows (like the votes on published posts), aggregate a [filtered relationship](#filtered-relationships) with `sum=published_posts.votes`. -->
 各集計は、ユーザー数にかかわらず1つのクエリを実行します。モデルに集計用のフィールドがない場合、Laravelはパニックを起こし、追加すべきタグを示します。関連する行の一部だけ（公開済みの投稿への投票など）を集計するには、`sum=published_posts.votes`を使って[filtered relationship](#filtered-relationships)を集計します。
+
+<!-- To sort by one of these values, pass the relationship and the column to `OrderBySum`, `OrderByAvg`, `OrderByMin`, or `OrderByMax`, or add `Desc` to the name to put the largest values first. For models with no related rows, the sum is `0` while the average, minimum, and maximum are `NULL`, so add `Has` when you want to exclude them: -->
+これらの値のいずれかで並べ替えるには、リレーションとカラムを`OrderBySum`、`OrderByAvg`、`OrderByMin`、または`OrderByMax`に渡します。また、名前に`Desc`を追加すると、値の大きい順に並べられます。関連する行がないモデルの場合、合計は`0`で、平均、最小値、最大値は`NULL`です。そのため、それらを除外したい場合は`Has`を追加します。
+
+```go
+topAuthors, err := model.Query[models.User]().
+	WithSum("posts", "votes").
+	OrderBySumDesc("posts", "votes").
+	Limit(10).
+	Get(r)
+```
 
 <a name="loading-into-models-you-already-have"></a>
 <!-- ### Loading into models you already have -->

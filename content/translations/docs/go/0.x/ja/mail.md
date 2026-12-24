@@ -209,6 +209,7 @@ mailableは1種類のメールを表す型で、通常はアプリケーショ�
 package mails
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/mail"
@@ -220,7 +221,7 @@ type OrderShipped struct {
 	Order models.Order
 }
 
-func (m OrderShipped) Build() mail.Message {
+func (m OrderShipped) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: fmt.Sprintf("Order #%d has shipped", m.Order.ID),
 		View:    "mails.order-shipped",
@@ -235,8 +236,8 @@ func (m OrderShipped) Build() mail.Message {
 <!-- Laravel renders that view as the email's HTML body, and automatically generates a matching [plain text version](#plain-text-versions) from it, so mail clients and spam filters receive both formats without you maintaining two templates. -->
 Laravel はそのビューをメールの HTML 本文としてレンダリングし、そこから対応する [plain text version](#plain-text-versions) を自動生成するため、2 つのテンプレートを管理しなくても、メールクライアントとスパムフィルターは両方の形式を受け取れます。
 
-<!-- The code that sends the email fills in the mailable's fields, and Laravel calls `Build` when that code calls `Send` or `Queue`. `Build` takes no `ctx`, so build URLs in the view instead, where `route` and `url` work as in your other views. -->
-メールを送信するコードが mailable のフィールドに値を設定し、そのコードが `Send` または `Queue` を呼び出すと、Laravel が `Build` を呼び出します。`Build` は `ctx` を受け取らないため、URL は代わりにビュー内で組み立ててください。ビュー内では、`route` と `url` がほかのビューと同じように動作します。
+<!-- The code that sends the email fills in the mailable's fields, and Laravel calls `Build` when that code calls `Send` or `Queue`. Use the `ctx` that `Build` receives to read your configuration or build a URL. URLs start with your `APP_URL`, as they do in the email's view. -->
+メールを送信するコードがMailableのフィールドに値を設定し、そのコードが`Send`または`Queue`を呼び出すと、Laravelは`Build`を呼び出します。設定の読み取りやURLの構築には、`Build`が受け取る`ctx`を使用します。URLは、メールのビューと同様に`APP_URL`で始まります。
 
 <!-- A mailable may also name its own recipients and attachments in its message, for example an invoice email that always goes to the user it's about. `To`, `CC`, `BCC`, and `ReplyTo` take [addresses](#recipients), and `Attachments` takes [attachments](#attachments): -->
 mailable は、メッセージ内で自身の宛先や添付ファイルを指定することもできます。たとえば、対象のユーザーに必ず送信される請求書メールなどです。`To`、`CC`、`BCC`、`ReplyTo` は [addresses](#recipients) を受け取り、`Attachments` は [attachments](#attachments) を受け取ります:
@@ -248,7 +249,7 @@ type InvoicePaid struct {
 	PDF    []byte
 }
 
-func (m InvoicePaid) Build() mail.Message {
+func (m InvoicePaid) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		To:      []mail.Address{m.User.MailAddress()},
 		Subject: fmt.Sprintf("Invoice #%d", m.Number),
@@ -768,7 +769,7 @@ type InvoicePaid struct {
 	PDF    []byte
 }
 
-func (m InvoicePaid) Build() mail.Message {
+func (m InvoicePaid) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: fmt.Sprintf("Invoice #%d", m.Number),
 		View:    "mails.invoice-paid",

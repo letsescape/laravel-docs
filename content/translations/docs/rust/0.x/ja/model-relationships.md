@@ -414,15 +414,17 @@ pub struct User {
 }
 ```
 
-<!-- A filtered relationship behaves like any `#[has_many]`: `user.published_posts()`, `with`, `with_count`, `has`, `has_where`, and `doesnt_have_where` all restrict themselves to matching rows automatically. For example, this query retrieves every user with at least one published post along with those published posts: -->
-フィルター付きリレーションも `#[has_many]` と同じく動作し、`user.published_posts()`、`with`、`with_count`、`has`、`has_where`、`doesnt_have_where` は自動的に該当行だけを対象にします。次のクエリは公開投稿を一件以上持つユーザーと、その公開投稿を取得します。
+<!-- Laravel applies the relationship's filter whenever you query, count, or load its records. For example, `with(User::published_posts)` loads only published posts but still returns users who haven't published anything. -->
+Laravelは、リレーションのレコードをクエリ、カウント、またはロードするたびに、そのフィルタを適用します。たとえば、`with(User::published_posts)`は公開済みの投稿のみをロードしますが、何も公開していないユーザーも返します。
+
+<!-- To eager load a relationship and exclude models that have no related records, use `with_required`. Here, Laravel retrieves only users with at least one published post and loads their published posts: -->
+リレーションをEagerロードし、関連レコードのないモデルを除外するには、`with_required`を使用します。ここでは、Laravelは公開済みの投稿が少なくとも1件あるユーザーのみを取得し、その公開済みの投稿をロードします:
 
 ```rust
 use crate::models::User;
 
 let authors = User::query()
-    .has(User::published_posts)
-    .with(User::published_posts)
+    .with_required(User::published_posts)
     .get()
     .await?;
 ```
@@ -460,8 +462,8 @@ user.admin_roles().attach(&role).await?;
 <!-- Non-equality filters like `!Post::published_at.is_null()` are not populated automatically, so a post created via `user.published_posts()` remains a draft unless you set `published_at` yourself. -->
 `!Post::published_at.is_null()` のような等価条件以外のフィルターでは値が自動的に設定されないため、`user.published_posts()` を通じて作成した投稿は、`published_at` を自分で設定しない限り下書きのままです。
 
-<!-- On a filtered `#[belongs_to_many]` relationship, write methods (`detach`, `sync`, `toggle`, and `update_join_row`) affect only join rows matching the filter, leaving other roles untouched: -->
-フィルター付きの `#[belongs_to_many]` リレーションシップでは、書き込みメソッド（`detach`、`sync`、`toggle`、`update_join_row`）はフィルターに一致する結合行にのみ作用し、他のロールは変更しません。
+<!-- On a filtered `#[belongs_to_many]` relationship, Laravel only updates or removes join rows that match the filter: -->
+フィルタ付きの`#[belongs_to_many]`リレーションでは、Laravelはフィルタに一致する中間テーブルの行のみを更新または削除します:
 
 ```rust
 // Replaces only the user's admin roles, leaving non-admin roles intact...
@@ -706,12 +708,39 @@ let users = User::query()
 <!-- ### Constraining eager loads -->
 ### Constraining eager loads
 
-<!-- To filter, sort, or limit the related records fetched during eager loading, pass a closure to the relationship's `query` method. For example, this loads each user's three most recent published posts: -->
-Eager Loading の対象を絞り込み、並べ替え、制限するには、リレーションの `query` にクロージャを渡します。次の例は各ユーザーの最新の公開投稿を三件取得します。
+<!-- An author directory might show only published posts. Use `with_where` to load those posts for every user. Users who haven't published anything still appear in the directory with an empty list of posts: -->
+著者一覧に公開済みの投稿のみを表示する場合があります。すべてのユーザーについて、その投稿をロードするには`with_where`を使用します。何も公開していないユーザーも、投稿のリストが空の状態で一覧に表示されます:
 
 ```rust
 use crate::models::{Post, User};
 
+let users = User::query()
+    .with_where(User::posts, Post::published_at.is_not_null())
+    .get()
+    .await?;
+```
+
+<!-- To list only users who have at least one post, use `with_required`. Laravel loads all of their posts, including drafts: -->
+投稿が少なくとも1件あるユーザーのみを一覧表示するには、`with_required`を使用します。Laravelは下書きを含む、そのユーザーのすべての投稿をロードします:
+
+```rust
+let authors = User::query().with_required(User::posts).get().await?;
+```
+
+<!-- If the directory should include only authors with at least one published post, use `with_required_where`. Laravel applies the condition both when finding authors and when loading their posts, so drafts never appear: -->
+公開済みの投稿が少なくとも1件ある著者のみを一覧に含めるには、`with_required_where`を使用します。Laravelは著者の検索時と投稿のロード時の両方に条件を適用するため、下書きは表示されません:
+
+```rust
+let authors = User::query()
+    .with_required_where(User::posts, Post::published_at.is_not_null())
+    .get()
+    .await?;
+```
+
+<!-- To sort or limit the posts as well, pass a closure to the relationship's `query` method. For example, this loads each user's three most recent published posts: -->
+投稿の並べ替えや件数の制限も行うには、リレーションの`query`メソッドにクロージャを渡します。たとえば、以下は各ユーザーの公開済み投稿のうち、最新の3件をロードします:
+
+```rust
 let users = User::query()
     .with(User::posts.query(|posts| {
         posts
@@ -766,16 +795,14 @@ for post in &posts {
 }
 ```
 
-<!-- Pass a constrained relationship to count only a subset of related rows. For example, this counts each post's approved comments: -->
-一部だけを数えるには制約付きリレーションを渡します。次の例は各投稿の承認済みコメントを数えます。
+<!-- Use `with_count_where` to count only the rows that meet a condition. For example, this counts each post's approved comments: -->
+条件を満たす行のみをカウントするには、`with_count_where`を使用します。たとえば、以下は各投稿の承認済みコメントをカウントします:
 
 ```rust
 use crate::models::{Comment, Post};
 
 let posts = Post::query()
-    .with_count(Post::comments.query(|comments| {
-        comments.filter(Comment::approved.eq(true))
-    }))
+    .with_count_where(Post::comments, Comment::approved.eq(true))
     .get()
     .await?;
 ```
@@ -866,8 +893,15 @@ let mut users = User::all().await?;
 users.load((User::posts, User::profile)).await?;
 ```
 
-<!-- You may also constrain `load` with `.query(..)`, as shown in [constrained eager loads](#constraining-eager-loads): -->
-[constrained eager loads](#constraining-eager-loads) と同様に、`.query(..)` で `load` に制約を付けられます。
+<!-- To load only published posts, call `load_where` on a single user or a list of users: -->
+公開済みの投稿のみを読み込むには、単一のユーザーまたはユーザーのリストに対して`load_where`を呼び出します。
+
+```rust
+users.load_where(User::posts, Post::published_at.is_not_null()).await?;
+```
+
+<!-- To sort or limit the posts as well, pass a [constrained relationship](#constraining-eager-loads) to `load`: -->
+投稿の並べ替えや件数の制限も行うには、[constrained relationship](#constraining-eager-loads)を`load`に渡します。
 
 ```rust
 user.load(User::posts.query(|posts| {
@@ -1108,6 +1142,13 @@ pub async fn update(post: Post, Valid(input): Valid<PostTags>) -> laravel::Resul
 }
 ```
 
+<!-- If the post may already have some of the tags, use `attach_missing` to add the others without removing any existing tags: -->
+投稿にすでにタグの一部が付いている可能性がある場合は、`attach_missing`を使用すると、既存のタグを削除せずに残りのタグを追加できます。
+
+```rust
+post.tags().attach_missing([2, 3]).await?;
+```
+
 <!-- If you want to flip the link state for a set of records, detaching any that are currently linked and attaching any that are not, call `toggle`: -->
 接続済みは解除し、未接続は追加するようにリンク状態を反転するには `toggle` を呼びます。
 
@@ -1115,8 +1156,8 @@ pub async fn update(post: Post, Valid(input): Valid<PostTags>) -> laravel::Resul
 post.tags().toggle([&rust, &release]).await?;
 ```
 
-<!-- Both `sync` and `toggle` return a `model::SyncChanges` struct listing the `attached`, `detached`, and `updated` keys: -->
-`sync` と `toggle` はどちらも `attached`、`detached`、`updated` キーを列挙する `model::SyncChanges` を返します。
+<!-- `attach_missing`, `sync`, and `toggle` return a `model::SyncChanges` struct listing the `attached`, `detached`, and `updated` keys: -->
+`attach_missing`、`sync`、`toggle`は、`attached`、`detached`、`updated`のキーを一覧にした`model::SyncChanges`構造体を返します。
 
 ```rust
 let changes = post.tags().sync([2, 3]).await?;
@@ -1126,8 +1167,8 @@ if !changes.attached.is_empty() {
 }
 ```
 
-<!-- To set extra columns on join rows as you link them, pair each model or key with `db::values!`. `attach` and `toggle` write those columns on newly inserted rows, while `sync` updates them on every retained row as well: -->
-リンク時に追加カラムを設定するには、モデルやキーを `db::values!` と組にします。`attach` と `toggle` は新規挿入行に書き、`sync` は保持する既存行も更新します。
+<!-- To set extra columns on join rows as you link them, pair each model or key with `db::values!`. `attach` and `toggle` write those columns on new rows. `attach_missing` and `sync` also update existing rows for the keys you pass: -->
+関連付ける際に結合行の追加カラムを設定するには、各モデルまたはキーを`db::values!`と組み合わせます。`attach`と`toggle`は、新しい行にそれらのカラムを書き込みます。`attach_missing`と`sync`は、渡されたキーに対応する既存の行も更新します。
 
 ```rust
 use laravel::db;
@@ -1362,8 +1403,8 @@ let newest: Vec<String> = user
 <!-- ### Writing join-row columns -->
 ### Writing join-row columns
 
-<!-- To populate join-table columns in `attach`, `sync`, `toggle`, or `update_join_row` with compile-time type checking, pair each related model with `joined!`. Standard Rust field shorthand works here as well: -->
-`attach`、`sync`、`toggle`、`update_join_row` でコンパイル時の型検査を行いつつ結合カラムを設定するには、モデルと `joined!` を組にします。Rust のフィールド省略記法も使えます。
+<!-- To populate join-table columns with compile-time type checking, pair each related model with `joined!`. Standard Rust field shorthand works here as well: -->
+コンパイル時の型チェックを伴って結合テーブルのカラムに値を設定するには、各関連モデルを`joined!`と組み合わせます。ここでは標準のRustのフィールド省略記法も使用できます。
 
 ```rust
 use laravel::model::joined;

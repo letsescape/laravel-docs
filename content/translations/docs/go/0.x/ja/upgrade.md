@@ -9,6 +9,50 @@
 
 ---
 
+<a name="v0-5-0"></a>
+<!-- ## v0.5.0 -->
+## v0.5.0
+
+<a name="mailables-and-notifications-receive-the-context"></a>
+<!-- ### Mailables and notifications receive the context -->
+### Mailables and notifications receive the context
+
+<!-- A mailable's `Build` method and a notification's `Messages` method now take a `context.Context` first, so they can [translate their text](localization.md#queued-jobs-and-emails) and build URLs. Add the argument to each one: -->
+Mailableの`Build`メソッドと通知の`Messages`メソッドは、[translate their text](localization.md#queued-jobs-and-emails)してURLを構築できるよう、最初の引数として`context.Context`を受け取るようになりました。それぞれに引数を追加してください:
+
+<!--
+| Before | After |
+| --- | --- |
+| `func (m OrderShipped) Build() mail.Message` | `func (m OrderShipped) Build(ctx context.Context) mail.Message` |
+| `func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error)` | `func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error)` |
+-->
+| 変更前 | 変更後 |
+| --- | --- |
+| `func (m OrderShipped) Build() mail.Message` | `func (m OrderShipped) Build(ctx context.Context) mail.Message` |
+| `func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error)` | `func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error)` |
+
+<!-- If a test calls `Build` or `Messages` itself, pass `client.Context()`. -->
+テストで`Build`または`Messages`を直接呼び出す場合は、`client.Context()`を渡してください。
+
+<!-- ### `Input.Mismatches` takes the context -->
+### `Input.Mismatches` takes the context
+
+<!-- If you call `Mismatches` on a `validation.Input` yourself, pass the context whose language the messages should use: `input.Mismatches(ctx)`. -->
+`validation.Input`で`Mismatches`を直接呼び出す場合は、メッセージに使用する言語のコンテキストを渡してください: `input.Mismatches(ctx)`。
+
+<a name="v0-5-0-behavioral-changes"></a>
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Lost database connections.** If the connection drops while a query runs, Laravel reconnects and runs the query once more. This includes writes, but not queries inside a transaction. If the database committed a write before the connection dropped, the retry can apply it twice. Protect writes that must not repeat, such as creating an order, with a unique index.
+- **IPv6 rate limits.** Guest limits and login throttling now count every address in an IPv6 `/64` network together. IPv4 limits still apply per address. If you build your own rate limit keys from the client's IP address, use `r.IPNetwork()` to get the same behavior.
+-->
+- **データベース接続の切断。** クエリの実行中に接続が切断されると、Laravelは再接続してクエリをもう一度実行します。これには書き込みも含まれますが、トランザクション内のクエリは含まれません。接続が切断される前にデータベースが書き込みをコミットしていた場合、再試行によって書き込みが二重に適用される可能性があります。注文の作成など、繰り返してはならない書き込みは、一意のインデックスで保護してください。
+- **IPv6のレート制限。** ゲストの制限とログインのスロットリングでは、IPv6の`/64`ネットワーク内のすべてのアドレスがまとめてカウントされるようになりました。IPv4の制限は引き続きアドレスごとに適用されます。クライアントのIPアドレスから独自のレート制限キーを作成する場合は、同じ動作になるように`r.IPNetwork()`を使用してください。
+
+---
+
 <a name="v0-4-0"></a>
 <!-- ## v0.4.0 -->
 ## v0.4.0

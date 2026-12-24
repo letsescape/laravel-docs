@@ -21,8 +21,8 @@
 <!-- Since HTTP is stateless, sessions provide a way to store information about a user across multiple requests. For example, sessions keep track of who is logged in, store the color theme a user selected, or carry a status message across a redirect. -->
 HTTPは状態を持たないため、セッションを使うと複数のリクエストにわたってユーザー情報を保存できます。たとえばログイン中のユーザーを追跡したり、選択した配色テーマを保存したり、リダイレクトをまたいでステータスメッセージを渡したりできます。
 
-<!-- Laravel's `StartSession` middleware loads the session before your handler runs and saves it afterward. Because the `web` [middleware group](middleware.md#middleware-groups) includes `StartSession`, every route in `routes/web.go` automatically has access to the session. Routes in the `api` group are stateless and don't start a session. -->
-Laravelの`StartSession`ミドルウェアはハンドラーの実行前にセッションを読み込み、実行後に保存します。`web`の[middleware group](middleware.md#middleware-groups)には`StartSession`が含まれるため、`routes/web.go`のすべてのルートで自動的にセッションを利用できます。`api`グループのルートはステートレスで、セッションを開始しません。
+<!-- Laravel's `StartSession` middleware loads the session at the beginning of each request and saves it when the response is sent. Because the `web` [middleware group](middleware.md#middleware-groups) includes `StartSession`, every route in `routes/web.go` automatically has access to the session. Routes in `routes/api.go` are stateless by default. -->
+Laravelの`StartSession`ミドルウェアは、各リクエストの開始時にセッションを読み込み、レスポンスの送信時に保存します。`web`の[middleware group](middleware.md#middleware-groups)には`StartSession`が含まれているため、`routes/web.go`のすべてのルートは自動的にセッションにアクセスできます。`routes/api.go`のルートはデフォルトでステートレスです。
 
 <a name="configuration"></a>
 <!-- ### Configuration -->

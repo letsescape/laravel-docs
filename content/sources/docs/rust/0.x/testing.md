@@ -440,12 +440,12 @@ Verify redirect responses and their target URLs or routes:
 app.post("/posts")
     .form([("title", "Hello")])
     .await
-    .assert_redirect_to(route!(posts::index)?);
+    .assert_redirect_to_route(posts::index, ());
 
 app.post("/orders")
     .form([("plan", "pro")])
     .await
-    .assert_redirect_to(route!(orders::show, &order)?);
+    .assert_redirect_to_route(orders::show, &order);
 
 app.post("/invitations")
     .form([("email", "abigail@laravel.com")])
@@ -474,15 +474,16 @@ app.get("/api/posts")
     .assert_header_present("etag")
     .assert_header_missing("x-powered-by");
 
-app.get("/invoices/1/download")
-    .await
-    .assert_ok()
-    .assert_download("invoice-1.pdf");
+let response = app.get("/invoices/1/download").await;
+
+response.assert_ok().assert_download("invoice-1.pdf");
+
+assert!(response.bytes().starts_with(b"%PDF-"));
 ```
 
 | Method | Asserts |
 | --- | --- |
-| `assert_header(name, value)`, `assert_header_contains(name, text)` | A header's exact value, or a substring of it |
+| `assert_header(name, value)`, `assert_header_contains(name, text)` | A header's exact value, or a substring of any of its values |
 | `assert_header_present(name)`, `assert_header_missing(name)` | That a header is present, or absent |
 | `assert_download(name)` | That the response downloads a file with the given filename |
 
@@ -505,6 +506,8 @@ app.get("/posts")
 | --- | --- |
 | `assert_see(text)`, `assert_dont_see(text)` | That the body contains the text (or doesn't), matching both plain and HTML-escaped text |
 | `assert_see_in_order(&[..])` | That the body contains each string in sequence |
+| `assert_see_text(text)`, `assert_dont_see_text(text)` | That the body's text contains the text (or doesn't), ignoring tags, decoding character references, and collapsing whitespace. Since tags are removed first, use `assert_dont_see_html` to assert that markup is absent |
+| `assert_see_text_in_order(&[..])` | That the body's text contains each string in sequence |
 | `assert_see_html(markup)`, `assert_dont_see_html(markup)` | That the body contains the raw HTML markup verbatim (or doesn't) |
 
 <a name="validation-assertions"></a>
@@ -535,7 +538,9 @@ app.post("/settings/password")
 <a name="inspecting-responses-directly"></a>
 ### Inspecting responses directly
 
-For custom assertions beyond these helpers, inspect the response directly with `status()`, `header(name)`, `cookie(name)`, `text()`, and `json()`. Because each assertion borrows the response, bind it to a variable if you also want to reuse its cookies or print its body while debugging:
+For custom assertions, inspect the response directly with `status()`, `header(name)`, `cookie(name)`, `bytes()`, `text()`, and `json()`. Use `bytes()` for binary downloads because `text()` replaces invalid UTF-8.
+
+Because each assertion borrows the response, bind it to a variable if you also want to reuse its cookies or print its body while debugging:
 
 ```rust
 let response = app.get("/posts").await;

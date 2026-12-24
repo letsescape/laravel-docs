@@ -537,8 +537,8 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `Dispatch` returns the job's `queue.JobID`, matching the ID that `queue.AttemptOf(ctx).ID()` returns and the [failed jobs](#failed-jobs) commands show. You may dispatch jobs from handlers, commands, scheduled tasks, listeners, or other jobs. A handler passes `r`, and the others pass the `ctx` they received. -->
-`Dispatch` は、`queue.AttemptOf(ctx).ID()` や [failed jobs](#failed-jobs) コマンドで示すものと同じ `queue.JobID` を返します。ハンドラー、コマンド、スケジュールタスク、リスナ、他のジョブから送信できます。ハンドラーは `r`、その他は受け取った `ctx` を渡します。
+<!-- `Dispatch` returns the job's `queue.JobID`, or an empty `queue.JobID` when a [unique job](#unique-jobs) already holds its lock. You may dispatch jobs from handlers, commands, scheduled tasks, listeners, or other jobs. A handler passes `r`, and the others pass the `ctx` they received. -->
+`Dispatch`はジョブの`queue.JobID`を返します。[unique job](#unique-jobs)がすでにロックを保持している場合は、空の`queue.JobID`を返します。ジョブはハンドラ、コマンド、スケジュールされたタスク、リスナ、または他のジョブからディスパッチできます。ハンドラは`r`を渡し、それ以外は受け取った`ctx`を渡します。
 
 <a name="connections-queues-and-delays"></a>
 <!-- ### Connections, queues, and delays -->

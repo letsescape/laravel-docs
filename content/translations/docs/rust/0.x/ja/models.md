@@ -325,8 +325,8 @@ pub struct User {
 }
 ```
 
-<!-- If you don't need a dedicated struct, fields may also use `Json<Vec<T>>`, `Json<HashMap<K, V>>`, or `serde_json::Value`. -->
-専用の構造体が必要ない場合は、フィールドに `Json<Vec<T>>`、`Json<HashMap<K, V>>`、`serde_json::Value` を使用することもできます。
+<!-- If you don't need a dedicated struct, fields may also use `Json<Vec<T>>`, `Json<HashMap<K, V>>`, or `serde_json::Value`. You can pass a plain `T` or `&T` to a `Json<T>` column in `create!`, `update!`, and fill structs, so a form's `tags: Vec<String>` validated with `each(..)` fills a `tags: Json<Vec<String>>` column. -->
+専用の構造体が不要な場合は、フィールドに `Json<Vec<T>>`、`Json<HashMap<K, V>>`、または `serde_json::Value` を使用することもできます。`create!`、`update!`、および fill 構造体の `Json<T>` カラムには、通常の `T` または `&T` を渡せるため、`each(..)` でバリデーションされたフォームの `tags: Vec<String>` で `tags: Json<Vec<String>>` カラムを埋められます。
 
 <!-- To fill a JSON column from a form, mark its struct `#[laravel::input]` instead of deriving `Deserialize`. Each field can then have its own [validation rules](validation.md#nested-objects): -->
 フォームから JSON カラムに値を設定するには、`Deserialize` を derive する代わりに、その構造体に `#[laravel::input]` を付けます。これにより、各フィールドに独自の [validation rules](validation.md#nested-objects) を設定できます:
@@ -335,7 +335,7 @@ pub struct User {
 #[laravel::input]
 #[derive(Clone, Debug, PartialEq, Serialize, db::Json)]
 pub struct Preferences {
-    #[validate(one_of("light", "dark"))]
+    #[validate(one_of(["light", "dark"]))]
     pub theme: String,
     pub notifications: bool,
 }
@@ -1029,11 +1029,11 @@ pub struct Post {
 route.get("/authors/{author}/posts/{post}", posts::show).scope_bindings();
 ```
 
-<!-- In this handler, extract `post: Post` and look up the author with `request.model::<User>("author").await?`. -->
-このハンドラーでは、`post: Post` を抽出し、`request.model::<User>("author").await?` で作成者を取得します。
+<!-- In this handler, extract `post: Post` and look up the author with `request.model::<User>("author").await?`. If you use a parent parameter name that matches neither the parent model's parameter name nor a `#[belongs_to]` relationship on the child, Laravel cannot match the two models and binds the child without scoping. -->
+このハンドラでは、`post: Post` を抽出し、`request.model::<User>("author").await?` で author を検索します。親パラメータの名前が、親モデルのパラメータ名にも子の `#[belongs_to]` リレーションにも一致しない場合、Laravel は両方のモデルを対応付けられず、スコープを適用せずに子をバインドします。
 
-<!-- If two models share multiple relationships and none matches the parameter names, Laravel responds with a `500` error listing the ambiguous relationships. If no relationship exists between the two models, the child binds without scoping. -->
-2つのモデル間に複数のリレーションがあり、どれもパラメータ名と一致しない場合、Laravelは曖昧なリレーションの一覧を含む `500` エラーを返します。モデル間にリレーションが存在しなければ、子はスコープなしでバインドされます。
+<!-- If two bound models share multiple relationships and none matches the parameter names, Laravel responds with a `500` error listing the ambiguous relationships. If the handler binds both models and no relationship exists between them, Laravel also responds with a `500` error instead of binding a record the parent does not own. When the preceding parameter is a plain parameter rather than a bound model, such as `/locales/{locale}/posts/{post}`, the child binds without scoping. -->
+バインドされた2つのモデルの間に複数のリレーションがあり、そのどれもパラメータ名と一致しない場合、Laravel は曖昧なリレーションを列挙した `500` エラーを返します。ハンドラが両方のモデルをバインドし、それらの間にリレーションが存在しない場合も、Laravel は親が所有していないレコードをバインドする代わりに `500` エラーを返します。`/locales/{locale}/posts/{post}` のように、直前のパラメータがバインドされたモデルではなく通常のパラメータである場合、子はスコープを適用せずにバインドされます。
 
 <!-- To disable automatic scoping on a route with a custom key, call `without_scoped_bindings` on the route or group: -->
 独自のキーを持つルートで自動スコープを無効にするには、ルートやグループで `without_scoped_bindings` を呼び出します。

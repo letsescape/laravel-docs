@@ -13,6 +13,7 @@
     - [Linking existing accounts](#linking-existing-accounts)
     - [When the user cancels](#when-the-user-cancels)
     - [Access scopes and optional parameters](#access-scopes-and-optional-parameters)
+    - [Dynamic client credentials](#dynamic-client-credentials)
 - [Retrieving user details](#retrieving-user-details)
     - [Restricting logins to your organization](#restricting-logins-to-your-organization)
 - [Adding providers](#adding-providers)
@@ -351,6 +352,38 @@ social::provider(Provider::GOOGLE).with([("prompt", "select_account")]).redirect
 
 <!-- Social login sets `state`, `scope`, `redirect_uri`, and a few other parameters itself, and `with` panics if you pass one of them. Use `scopes` to ask for scopes. -->
 ソーシャルログインは `state`、`scope`、`redirect_uri` などのパラメータを自動で設定し、これらを `with` に渡すとパニックになります。スコープの要求には `scopes` を使用してください。
+
+<a name="dynamic-client-credentials"></a>
+<!-- ### Dynamic client credentials -->
+### Dynamic client credentials
+
+<!-- By default, Laravel reads each provider's OAuth credentials from your `.env` file. If your application needs to load credentials dynamically at runtime (for example, in a multi-tenant app where each team stores its own OAuth client in the database), you may pass a `Credentials` struct to the `client` method on both the redirect and callback: -->
+デフォルトでは、Laravel は各プロバイダの OAuth 認証情報を `.env` ファイルから読み取ります。アプリケーションが実行時に認証情報を動的に読み込む必要がある場合（たとえば、各チームが独自の OAuth クライアントをデータベースに保存するマルチテナントアプリケーションの場合）、リダイレクトとコールバックの両方で `client` メソッドに `Credentials` 構造体を渡すことができます。
+
+```rust
+use laravel::auth::social::{self, Provider};
+use laravel::config::social::Credentials;
+
+let credentials = Credentials {
+    client_id: team.google_client_id.clone(),
+    client_secret: team.google_client_secret.clone(),
+    redirect: Some(format!("/auth/google/callback?team={}", team.id)),
+};
+
+// Redirect...
+social::provider(Provider::GOOGLE)
+    .client(credentials)
+    .redirect()
+
+// Callback...
+let profile = social::provider(Provider::GOOGLE)
+    .client(credentials)
+    .user()
+    .await?;
+```
+
+<!-- When using `client`, Laravel ignores the provider's environment variables, so you may leave them unset. Make sure each callback URL you supply is registered with your OAuth provider. -->
+`client` を使用する場合、Laravel はプロバイダの環境変数を無視するため、設定しなくてもかまいません。指定する各コールバック URL が OAuth プロバイダに登録されていることを確認してください。
 
 <a name="retrieving-user-details"></a>
 <!-- ## Retrieving user details -->

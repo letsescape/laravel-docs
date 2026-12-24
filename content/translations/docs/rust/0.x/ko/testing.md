@@ -506,12 +506,12 @@ app.get("/custom").await.assert_status(418);
 app.post("/posts")
     .form([("title", "Hello")])
     .await
-    .assert_redirect_to(route!(posts::index)?);
+    .assert_redirect_to_route(posts::index, ());
 
 app.post("/orders")
     .form([("plan", "pro")])
     .await
-    .assert_redirect_to(route!(orders::show, &order)?);
+    .assert_redirect_to_route(orders::show, &order);
 
 app.post("/invitations")
     .form([("email", "abigail@laravel.com")])
@@ -551,24 +551,25 @@ app.get("/api/posts")
     .assert_header_present("etag")
     .assert_header_missing("x-powered-by");
 
-app.get("/invoices/1/download")
-    .await
-    .assert_ok()
-    .assert_download("invoice-1.pdf");
+let response = app.get("/invoices/1/download").await;
+
+response.assert_ok().assert_download("invoice-1.pdf");
+
+assert!(response.bytes().starts_with(b"%PDF-"));
 ```
 
 <!--
 | Method | Asserts |
 | --- | --- |
-| `assert_header(name, value)`, `assert_header_contains(name, text)` | A header's exact value, or a substring of it |
+| `assert_header(name, value)`, `assert_header_contains(name, text)` | A header's exact value, or a substring of any of its values |
 | `assert_header_present(name)`, `assert_header_missing(name)` | That a header is present, or absent |
 | `assert_download(name)` | That the response downloads a file with the given filename |
 -->
 | 메서드 | 검증 내용 |
 | --- | --- |
-| `assert_header(name, value)`, `assert_header_contains(name, text)` | 헤더의 정확한 값 또는 그 값의 부분 문자열 |
-| `assert_header_present(name)`, `assert_header_missing(name)` | 헤더가 존재하거나 존재하지 않는지 |
-| `assert_download(name)` | 응답이 지정된 파일 이름으로 파일을 다운로드하는지 확인 |
+| `assert_header(name, value)`, `assert_header_contains(name, text)` | 헤더의 정확한 값 또는 헤더 값 중 하나의 부분 문자열 |
+| `assert_header_present(name)`, `assert_header_missing(name)` | 헤더의 존재 또는 부재 여부 |
+| `assert_download(name)` | 응답이 지정된 파일 이름으로 파일을 다운로드하는지 여부 |
 
 <a name="content-assertions"></a>
 <!-- ### Content assertions -->
@@ -592,13 +593,17 @@ app.get("/posts")
 | --- | --- |
 | `assert_see(text)`, `assert_dont_see(text)` | That the body contains the text (or doesn't), matching both plain and HTML-escaped text |
 | `assert_see_in_order(&[..])` | That the body contains each string in sequence |
+| `assert_see_text(text)`, `assert_dont_see_text(text)` | That the body's text contains the text (or doesn't), ignoring tags, decoding character references, and collapsing whitespace. Since tags are removed first, use `assert_dont_see_html` to assert that markup is absent |
+| `assert_see_text_in_order(&[..])` | That the body's text contains each string in sequence |
 | `assert_see_html(markup)`, `assert_dont_see_html(markup)` | That the body contains the raw HTML markup verbatim (or doesn't) |
 -->
 | 메서드 | 검증 내용 |
 | --- | --- |
-| `assert_see(text)`, `assert_dont_see(text)` | 일반 텍스트와 HTML 이스케이프된 텍스트를 모두 일치 대상으로 하여 본문에 해당 텍스트가 포함되어 있는지(또는 포함되어 있지 않은지) 확인 |
-| `assert_see_in_order(&[..])` | 본문에 각 문자열이 순서대로 포함되어 있는지 |
-| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | 본문에 원시 HTML 마크업이 그대로 포함되어 있는지(또는 포함되어 있지 않은지) |
+| `assert_see(text)`, `assert_dont_see(text)` | 본문에 텍스트가 포함되어 있는지 또는 포함되어 있지 않은지 검증합니다. 일반 텍스트와 HTML 이스케이프된 텍스트를 모두 매칭합니다. |
+| `assert_see_in_order(&[..])` | 본문에 각 문자열이 순서대로 포함되어 있는지 검증합니다. |
+| `assert_see_text(text)`, `assert_dont_see_text(text)` | 태그를 무시하고 문자 참조를 디코딩하며 공백을 축약한 후, 본문의 텍스트에 해당 텍스트가 포함되어 있는지 또는 포함되어 있지 않은지 검증합니다. 태그가 먼저 제거되므로 마크업이 없는지 검증하려면 `assert_dont_see_html`를 사용합니다. |
+| `assert_see_text_in_order(&[..])` | 본문의 텍스트에 각 문자열이 순서대로 포함되어 있는지 검증합니다. |
+| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | 본문에 원시 HTML 마크업이 그대로 포함되어 있는지 또는 포함되어 있지 않은지 검증합니다. |
 
 <a name="validation-assertions"></a>
 <!-- ### Validation assertions -->
@@ -638,8 +643,11 @@ app.post("/settings/password")
 <!-- ### Inspecting responses directly -->
 ### Inspecting responses directly
 
-<!-- For custom assertions beyond these helpers, inspect the response directly with `status()`, `header(name)`, `cookie(name)`, `text()`, and `json()`. Because each assertion borrows the response, bind it to a variable if you also want to reuse its cookies or print its body while debugging: -->
-헬퍼 외의 사용자 정의 검증에는 `status()`, `header(name)`, `cookie(name)`, `text()`, `json()`으로 응답을 직접 확인하세요. 각 어설션은 응답을 빌리므로 쿠키를 재사용하거나 디버깅 중 본문을 출력하려면 응답을 변수에 바인딩하세요.
+<!-- For custom assertions, inspect the response directly with `status()`, `header(name)`, `cookie(name)`, `bytes()`, `text()`, and `json()`. Use `bytes()` for binary downloads because `text()` replaces invalid UTF-8. -->
+사용자 정의 단언에는 `status()`, `header(name)`, `cookie(name)`, `bytes()`, `text()`, `json()`로 응답을 직접 확인합니다. `text()`는 유효하지 않은 UTF-8을 대체하므로 바이너리 다운로드에는 `bytes()`를 사용합니다.
+
+<!-- Because each assertion borrows the response, bind it to a variable if you also want to reuse its cookies or print its body while debugging: -->
+각 단언은 응답을 빌려 사용하므로, 디버깅 중에 응답의 쿠키를 재사용하거나 본문을 출력하려면 응답을 변수에 바인딩합니다:
 
 ```rust
 let response = app.get("/posts").await;

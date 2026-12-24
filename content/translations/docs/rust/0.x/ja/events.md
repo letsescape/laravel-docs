@@ -6,6 +6,7 @@
 - [Defining listeners](#defining-listeners)
     - [Discovering tagged listeners](#discovering-tagged-listeners)
     - [Registering listeners](#registering-listeners)
+    - [Listing listeners](#listing-listeners)
 - [Dispatching events](#dispatching-events)
     - [Failures](#failures-and-cancellation)
     - [Background dispatch](#background-dispatch)
@@ -129,6 +130,27 @@ Application::configure()
 > [!WARNING]
 > `#[listener]` 関数を `events.listen` にも渡さないでください。渡すと、ディスパッチのたびに2回実行されます。
 
+<a name="listing-listeners"></a>
+<!-- ### Listing listeners -->
+### Listing listeners
+
+<!-- The `event:list` command lists every registered listener under its event, in the order the listeners run. It marks listeners that run [at dispatch](#running-listeners-in-the-transaction) and [queued listeners](#queued-listeners): -->
+`event:list`コマンドは、登録されているすべてのリスナを、実行順にイベントごとに一覧表示します。[at dispatch](#running-listeners-in-the-transaction)と[queued listeners](#queued-listeners)を実行するリスナには印が付きます。
+
+```shell
+laravel event:list
+```
+
+<!-- Names are shortened to their last path segments. Pass `-vv` to show full paths, `--event` to show only events whose name contains some text, or `--json` to print the listeners as JSON: -->
+名前はパスの最後のセグメントに短縮されます。`-vv`を渡すとフルパスが表示され、`--event`を渡すと名前に指定したテキストを含むイベントのみが表示され、`--json`を渡すとリスナがJSON形式で出力されます。
+
+```shell
+laravel event:list --event=OrderPlaced
+```
+
+<!-- A listener that appears twice runs twice, which `event:list` makes easy to spot. -->
+2回表示されるリスナは2回実行されます。`event:list`を使うと、そのようなリスナを簡単に見つけられます。
+
 <a name="dispatching-events"></a>
 <!-- ## Dispatching events -->
 ## Dispatching events
@@ -163,6 +185,17 @@ pub async fn place_order(user: &User, total: i64) -> laravel::Result<Order> {
 
 <!-- `dispatch` invokes the event's listeners sequentially and resolves once all of them finish. -->
 `dispatch` はイベントのリスナを順番に呼び出し、すべて終了すると完了します。
+
+<!-- To determine whether an event has any registered listeners, you may use the `has_listeners` function: -->
+イベントにリスナが登録されているかどうかを確認するには、`has_listeners`関数を使用できます。
+
+```rust
+use laravel::event;
+
+if event::has_listeners::<OrderPlaced>() {
+    // ...
+}
+```
 
 <a name="failures-and-cancellation"></a>
 <!-- ### Failures -->

@@ -147,7 +147,7 @@ npm run build
 cargo run --release
 ```
 
-If you use Inertia [server-side rendering](https://inertiajs.com/docs/v3/advanced/server-side-rendering), set `INERTIA_SSR=true` and build with `npm run build:ssr` instead. Then run `node bootstrap/ssr/app.js` alongside your application.
+If you use Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering), set `INERTIA_SSR=true` and build with `npm run build:ssr` instead. Then run `node bootstrap/ssr/app.js` alongside your application.
 
 When you're ready to put your application on a server, the [deployment guide](deployment.md) walks you through building, configuring, and running it in production.
 

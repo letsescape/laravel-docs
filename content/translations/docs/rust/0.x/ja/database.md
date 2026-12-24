@@ -1,7 +1,6 @@
 <!-- # Database -->
 # Database
 
-<!--
 - [Introduction](#introduction)
 - [Configuration](#configuration)
     - [Drivers](#drivers)
@@ -9,6 +8,7 @@
     - [Defining more connections](#defining-more-connections)
     - [Time precision](#time-precision)
     - [Connection options and session initialization](#typed-options-and-session-policy)
+    - [Short-lived passwords](#short-lived-passwords)
 - [Running queries](#raw-queries)
     - [Running a select query](#running-a-select-query)
     - [Running insert, update, and delete statements](#running-insert-update-and-delete-statements)
@@ -24,39 +24,7 @@
 - [Transactions](#transactions)
     - [Handling deadlocks](#retrying-concurrency-failures)
     - [After-commit work](#after-commit-work-from-business-logic)
-    - [Managing a transaction yourself](#managing-a-transaction-yourself)
-- [Using multiple connections](#driver-neutral-connections)
-    - [Scoped default connections](#scoped-default-connections)
-    - [Adding connections at runtime](#laziness-and-dynamic-connections)
-- [Read and write connections](#read-and-write-connections)
-    - [Preventing stale reads across requests](#preventing-stale-database-reads)
-- [Listening for queries](#query-diagnostics)
-- [Testing](#testing)
-
-<a name="introduction"></a>
--->
-- [Introduction](#introduction)
-- [Configuration](#configuration)
-    - [Drivers](#drivers)
-    - [SQLite](#sqlite)
-    - [Defining more connections](#defining-more-connections)
-    - [Time precision](#time-precision)
-    - [Connection options and session initialization](#typed-options-and-session-policy)
-- [Running queries](#raw-queries)
-    - [Running a select query](#running-a-select-query)
-    - [Running insert, update, and delete statements](#running-insert-update-and-delete-statements)
-    - [Binding values](#captured-bindings)
-    - [Mapping rows to structs](#mapping-rows-to-structs)
-    - [Returning inserted IDs and rows](#typed-and-bulk-returning-writes)
-    - [JSON columns](#json-collections-and-identifiers)
-    - [Enums, UUIDs, and IP addresses](#enums-and-ip-addresses)
-    - [Dates and timestamps](#dates-and-timestamps)
-    - [Decimals](#decimals)
-    - [Streaming results](#scalars-streaming-and-multiple-results)
-    - [Handling errors](#metadata-errors-and-escaping)
-- [Transactions](#transactions)
-    - [Handling deadlocks](#retrying-concurrency-failures)
-    - [After-commit work](#after-commit-work-from-business-logic)
+    - [Observing a transaction](#observing-a-transaction)
     - [Managing a transaction yourself](#managing-a-transaction-yourself)
 - [Using multiple connections](#driver-neutral-connections)
     - [Scoped default connections](#scoped-default-connections)
@@ -245,6 +213,57 @@ fn database(env: &Env) -> Database {
 
 <!-- PostgreSQL keeps its default `plan_cache_mode` (`auto`), which uses custom plans for the first five runs of a prepared statement and switches to a generic plan when PostgreSQL estimates it is as cheap. That default is right for most applications. If a query on a heavily skewed column, a partial index, or a `LIKE` prefix degrades after repeated executions, you may force custom plans per connection with `initialize("SET plan_cache_mode = 'force_custom_plan'")`. When connecting through a transaction-mode pooler such as PgBouncer, add `statement_cache_capacity=0` to the connection URL (or call `.statement_cache_capacity(0)` on `PostgresOptions`) so Laravel uses unnamed statements. -->
 PostgreSQL はデフォルトの `plan_cache_mode`（`auto`）を維持します。この設定では、プリペアドステートメントの最初の5回の実行にカスタムプランを使用し、PostgreSQL が同程度のコストと見積もった場合は汎用プランに切り替えます。このデフォルト設定は、ほとんどのアプリケーションに適しています。値の分布に大きな偏りがあるカラム、部分インデックス、または `LIKE` プレフィックスに対するクエリの性能が繰り返し実行するうちに低下する場合は、`initialize("SET plan_cache_mode = 'force_custom_plan'")` を使って接続ごとにカスタムプランを強制できます。PgBouncer のようなトランザクションモードのプーラーを介して接続する場合は、接続 URL に `statement_cache_capacity=0` を追加するか、`PostgresOptions` で `.statement_cache_capacity(0)` を呼び出して、Laravel が名前なしステートメントを使用するようにします。
+
+<a name="short-lived-passwords"></a>
+<!-- ### Short-lived passwords -->
+### Short-lived passwords
+
+<!-- Some databases log in with a password that expires, such as an [IAM authentication token](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html) for Amazon RDS or Aurora, which is valid for 15 minutes, or a password that a secrets manager rotates. Instead of putting the password in `DATABASE_URL`, give the connection a `password_provider`. The pool calls it each time it opens a physical connection, with the host, port, and user that connection logs in to, and logs in with the password it returns: -->
+一部のデータベースでは、有効期限が15分のAmazon RDSやAuroraの[IAM authentication token](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html)、またはシークレットマネージャがローテーションするパスワードなど、期限付きのパスワードでログインします。パスワードを`DATABASE_URL`に設定する代わりに、接続に`password_provider`を指定します。プールは物理接続を開くたびに、接続先のホスト、ポート、ユーザを渡してこれを呼び出し、返されたパスワードでログインします。
+
+```rust
+use laravel::config::database::{ConnectionConfig, Database};
+use laravel::config::{self, Env};
+
+#[config::section]
+fn database(env: &Env) -> Database {
+    let mut database = Database::from_env(env);
+
+    let postgres = ConnectionConfig::new(env.require::<String>("DATABASE_URL"))
+        .password_provider(|request| async move {
+            // Retrieve the password from AWS RDS IAM auth, a secrets manager, etc...
+            let password = fetch_password(
+                &request.host,
+                request.port,
+                &request.username,
+            )
+            .await?;
+
+            Ok(password)
+        });
+
+    database.add_connection("postgres", postgres).apply_env(env);
+
+    database
+}
+```
+
+<!-- The provider only runs when a connection opens, so a connection that has logged in keeps working after its password expires. The connection's `max_lifetime`, 30 minutes by default, still replaces connections as usual, and each replacement asks for a new password. The provider runs within the connection's `acquire_timeout`, and when it returns an error, acquiring the connection fails with that error. Each reader and writer host gets its own request, so a token that's signed for one host isn't used for another. Schema dumps and loads pass the provider's password to `pg_dump`, `psql`, `mysqldump`, and `mysql` as well. SQLite connections don't have a password and refuse a provider. -->
+プロバイダは接続を開くときにのみ実行されるため、ログイン済みの接続はパスワードの有効期限が切れた後も引き続き使用できます。接続の`max_lifetime`（デフォルトでは30分）により、接続は通常どおり置き換えられ、置き換えのたびに新しいパスワードが要求されます。プロバイダは接続の`acquire_timeout`の制限時間内に実行され、エラーを返すと、そのエラーによって接続の取得が失敗します。各リーダおよびライタホストにはそれぞれ独立したリクエストが送られるため、あるホスト用に署名されたトークンが別のホストに使用されることはありません。スキーマのダンプとロードでも、プロバイダのパスワードが`pg_dump`、`psql`、`mysqldump`、`mysql`に渡されます。SQLite接続にはパスワードがないため、プロバイダは受け付けられません。
+
+<!-- For RDS and Aurora IAM authentication, sign tokens inside the provider (for example with `aws-sdk-rds`), leave the password out of `DATABASE_URL`, and require TLS: -->
+RDSおよびAuroraのIAM認証では、プロバイダ内でトークンに署名し（例えば`aws-sdk-rds`を使用）、`DATABASE_URL`にパスワードを含めず、TLSを必須にします。
+
+```ini
+DATABASE_URL=postgres://app@my-db.abc123.us-east-1.rds.amazonaws.com/app?sslmode=verify-full&sslrootcert=/etc/ssl/rds-global-bundle.pem
+```
+
+<!-- For MySQL or Aurora MySQL IAM authentication, add `enable_cleartext_plugin=true` to the connection URL alongside a TLS mode that encrypts the connection (`ssl-mode=require`, `verify-ca`, or `verify-full`), or call `.enable_cleartext_plugin(true)` on `MySqlOptions`: -->
+MySQLまたはAurora MySQLのIAM認証では、接続を暗号化するTLSモード（`ssl-mode=require`、`verify-ca`、または`verify-full`）とともに`enable_cleartext_plugin=true`を接続URLに追加するか、`MySqlOptions`で`.enable_cleartext_plugin(true)`を呼び出します。
+
+```ini
+DATABASE_URL=mysql://app@my-db.abc123.us-east-1.rds.amazonaws.com/app?ssl-mode=verify-full&ssl-ca=/etc/ssl/rds-global-bundle.pem&enable_cleartext_plugin=true
+```
 
 <a name="raw-queries"></a>
 <!-- ## Running queries -->
@@ -887,6 +906,12 @@ Laravel は PostgreSQL、MySQL、MariaDB、SQLite に共通するエラー分類
 | `db::is_check_violation(&error)` | `CHECK` 制約違反 |
 | `db::is_lost_connection(&error)` | 接続の切断、サーバーの再起動、またはフェイルオーバーした読み取り専用のプライマリ |
 
+<!-- If Laravel loses the connection while running a query, it reconnects and tries the query once more. This applies to both reads and writes, except for cursors and queries inside a transaction. -->
+Laravelがクエリの実行中に接続を失った場合、再接続してクエリをもう一度実行します。これは読み取りと書き込みの両方に適用されますが、カーソルとトランザクション内のクエリは除きます。
+
+<!-- If the database commits a write before the connection drops, the retry can apply it twice. For example, to prevent duplicate orders, give each order a unique reference and enforce it with a unique index. -->
+接続が切断される前にデータベースが書き込みをコミットした場合、再試行によって書き込みが二重に適用される可能性があります。例えば、注文の重複を防ぐには、各注文に一意の参照を付け、一意インデックスでその一意性を保証します。
+
 <a name="transactions"></a>
 <!-- ## Transactions -->
 ## Transactions
@@ -952,16 +977,16 @@ let order_id: i64 = db::transaction(async |tx| {
 
 <!--
 - A query from a task started with `task::spawn` fails, because the task could outlive the transaction. Await the work inside the transaction instead, or start it after the commit.
-- To write something that must survive a rollback (like an audit entry), run it on `db::default_connection()?.outside_transaction()`.
+- To keep an audit entry even if the transaction rolls back, write it using `db::default_connection()?.outside_transaction()`. On SQLite, write the entry before or after the transaction instead. Laravel takes the write lock as soon as the transaction begins on a writable SQLite connection.
 - On MySQL and SQLite, a query inside an `each` closure fails, because the cursor holds the transaction's connection. Read the rows with `select` first.
 - MySQL commits the transaction when it runs a statement that changes a table (`CREATE TABLE`, for example), so keep schema changes out of transactions.
 
 <a name="retrying-concurrency-failures"></a>
 -->
-- `task::spawn` で開始したタスクからのクエリは失敗します。タスクがトランザクションよりも長く存続する可能性があるためです。代わりに、トランザクション内でその処理を await するか、コミット後に開始してください。
-- ロールバック後も残す必要があるもの（監査エントリなど）を書き込むには、`db::default_connection()?.outside_transaction()` で実行してください。
-- MySQL と SQLite では、`each` クロージャ内のクエリは失敗します。カーソルがトランザクションの接続を保持しているためです。先に `select` で行を読み取ってください。
-- MySQL は、テーブルを変更するステートメント（たとえば `CREATE TABLE`）を実行するとトランザクションをコミットするため、スキーマの変更はトランザクションの外で行ってください。
+- `task::spawn`で開始されたタスクからのクエリは、タスクがトランザクションより長く存続する可能性があるため失敗します。代わりに、トランザクション内で処理の完了を待つか、コミット後に処理を開始してください。
+- トランザクションがロールバックされた場合でも監査エントリを保持するには、`db::default_connection()?.outside_transaction()`を使って書き込みます。SQLiteでは、代わりにトランザクションの前または後にエントリを書き込みます。Laravelは、書き込み可能なSQLite接続でトランザクションが開始されるとすぐに書き込みロックを取得します。
+- MySQLとSQLiteでは、カーソルがトランザクションの接続を保持するため、`each`クロージャ内のクエリは失敗します。先に`select`で行を読み取ってください。
+- MySQLはテーブルを変更するステートメント（例えば`CREATE TABLE`）を実行するとトランザクションをコミットするため、スキーマの変更はトランザクションの外で行ってください。
 
 <a name="retrying-concurrency-failures"></a>
 <!-- ### Handling deadlocks -->
@@ -1022,6 +1047,55 @@ db::transaction(async |_| place_order(1, 4_999).await).await?;
 
 <!-- After-commit callbacks are held in memory, so they are lost if the process stops before they run. For durable follow-up work, [dispatch a queued job](queues.md) instead. Jobs dispatched inside a transaction automatically wait for the commit, and so do [events](events.md#database-transactions), except for listeners marked `at_dispatch`. -->
 コミット後コールバックはメモリ内にあり、実行前に停止すると失われます。永続性が必要なら [dispatch a queued job](queues.md) を使います。トランザクション内のジョブは自動的にコミットを待ち、[events](events.md#database-transactions) も `at_dispatch` のリスナ以外は同じです。
+
+<a name="observing-a-transaction"></a>
+<!-- ### Observing a transaction -->
+### Observing a transaction
+
+<!-- Sometimes you need to know whether a transaction committed or rolled back, such as recording metrics or writing an audit log. Call `db::observe_transaction()` inside a transaction to get a `TransactionObserver` you can await in a [background task](tasks.md#managed-background-work): -->
+メトリクスの記録や監査ログの書き込みなど、トランザクションがコミットされたかロールバックされたかを知る必要がある場合があります。トランザクション内で`db::observe_transaction()`を呼び出すと、[background task](tasks.md#managed-background-work)内で完了を待てる`TransactionObserver`を取得できます。
+
+```rust
+use laravel::db::{self, TransactionOutcome};
+use laravel::task;
+
+pub fn track_order_outcome(order_id: i64) -> laravel::Result<()> {
+    let Some(observer) = db::observe_transaction() else {
+        return Ok(());
+    };
+
+    task::background(async move {
+        match observer.wait().await {
+            TransactionOutcome::Committed => {
+                tracing::info!(order_id, "Order committed");
+            }
+            TransactionOutcome::RolledBack => {
+                tracing::warn!(order_id, "Order rolled back");
+            }
+            TransactionOutcome::Unknown => {
+                tracing::warn!(order_id, "Order outcome unknown");
+            }
+        }
+
+        Ok(())
+    })
+}
+```
+
+<!-- `db::observe_transaction()` returns `None` outside a transaction. If you're [managing the transaction yourself](#managing-a-transaction-yourself), call `transaction.observe()` directly. -->
+`db::observe_transaction()` はトランザクションの外では `None` を返します。[managing the transaction yourself](#managing-a-transaction-yourself)場合は、`transaction.observe()` を直接呼び出してください。
+
+<!-- `observer.wait().await` resolves once the transaction finishes and its connection returns to the pool. It yields `Committed` when the outermost transaction commits, `RolledBack` when it rolls back or is dropped, and `Unknown` if the connection drops before the database replies. Don't call `observer.wait().await` inside the transaction you're observing, since the transaction can't finish until its closure returns. -->
+`observer.wait().await` は、トランザクションが終了し、その接続がプールに戻ると完了します。最も外側のトランザクションがコミットされると `Committed`、ロールバックまたはドロップされると `RolledBack`、データベースが応答する前に接続が切断されると `Unknown` を返します。トランザクションはクロージャが戻るまで終了できないため、監視対象のトランザクション内で `observer.wait().await` を呼び出さないでください。
+
+<!-- To check whether a transaction has finished without waiting, call `observer.outcome()`: -->
+トランザクションが終了したかどうかを待機せずに確認するには、`observer.outcome()` を呼び出します。
+
+```rust
+if let Some(outcome) = observer.outcome() {
+    // The transaction has already finished...
+}
+```
 
 <a name="managing-a-transaction-yourself"></a>
 <!-- ### Managing a transaction yourself -->

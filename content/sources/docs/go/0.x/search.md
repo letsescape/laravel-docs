@@ -515,7 +515,9 @@ table.Vector("embedding", 1536).Nullable().Index()
 <a name="registering-an-embedder"></a>
 #### Registering an embedder
 
-Laravel doesn't call an embedding provider itself, so implement `search.Embedder` (returning one `db.Vector` per input text in the same order) and register it as `SearchEmbedder` in `bootstrap/app.go`:
+Laravel generates embeddings automatically using the [AI SDK](ai.md#embeddings) with your configured `AI_EMBEDDINGS_PROVIDER` and the dimensions returned by `SearchEmbeddingDimensions`, with document and query hints and caching handled for you. No extra setup in `bootstrap/app.go` is needed.
+
+If you want to override the embedder used by search (for example, to target a different provider or model), implement `search.Embedder` (returning one `db.Vector` per input text in the same order) and register it as `SearchEmbedder` in `bootstrap/app.go`:
 
 ```go
 // services/embedder.go
@@ -524,14 +526,22 @@ package services
 import (
 	"context"
 
+	"go.laravel.com/ai"
 	"go.laravel.com/db"
 )
 
 type Embedder struct{}
 
 func (Embedder) Embed(ctx context.Context, texts []string) ([]db.Vector, error) {
-	// Generate embeddings with OpenAI or another provider...
-	return nil, nil
+	res, err := ai.Embeddings(texts...).
+		Provider("openai").
+		Dimensions(1536).
+		Run(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return res.Embeddings, nil
 }
 ```
 
@@ -543,7 +553,7 @@ return laravel.Options{
 }
 ```
 
-Once registered, Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `model.Create` and after updates to tagged fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing).
+Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `model.Create` and after updates to tagged fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing).
 
 <a name="customizing-the-embedded-text"></a>
 #### Customizing the embedded text

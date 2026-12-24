@@ -36,8 +36,8 @@ npm run build
 <!-- Cargo writes the binary to `target/release/`, named after your project, such as `target/release/example-app`. Release builds take longer than development builds, but they run much faster, so always deploy a release build. -->
 Cargo は `target/release/example-app` のように、プロジェクト名を使って `target/release/` にバイナリを出力します。リリースビルドには開発ビルドより時間がかかりますが、実行速度は大幅に速いため、常にリリースビルドをデプロイしてください。
 
-<!-- If you use Inertia [server-side rendering](https://inertiajs.com/docs/v3/advanced/server-side-rendering), build with `npm run build:ssr` instead, and set `INERTIA_SSR=true` in your production environment. -->
-Inertia の [server-side rendering](https://inertiajs.com/docs/v3/advanced/server-side-rendering) を使用する場合は、代わりに `npm run build:ssr` でビルドし、本番環境に `INERTIA_SSR=true` を設定します。
+<!-- If you use Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering), build with `npm run build:ssr` instead, and set `INERTIA_SSR=true` in your production environment. -->
+Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering)を使用する場合は、代わりに`npm run build:ssr`でビルドし、本番環境で`INERTIA_SSR=true`を設定します。
 
 <a name="what-goes-on-the-server"></a>
 <!-- ## What goes on the server -->
@@ -175,8 +175,8 @@ SERVER_IDLE_TIMEOUT=75
 <!-- If a reverse proxy or load balancer sits in front of your server, keep `SERVER_IDLE_TIMEOUT` above the proxy's upstream idle timeout so the proxy does not reuse a closing connection. -->
 サーバの前段にリバースプロキシやロードバランサがある場合、プロキシが閉じかけている接続を再利用しないように、`SERVER_IDLE_TIMEOUT`をプロキシのアップストリームのアイドルタイムアウトより大きくしてください。
 
-<!-- So that slow clients can't hold connections, a request whose body stops arriving for 60 seconds fails with a `408` response. If clients upload bodies with long pauses, such as large uploads over unreliable mobile networks, you may give them more time with `SERVER_BODY_TIMEOUT`, in seconds, or set it to `0` to disable the limit: -->
-低速なクライアントが接続を保持し続けないよう、リクエストボディの到着が60秒間停止すると、そのリクエストは`408`レスポンスで失敗します。不安定なモバイルネットワーク経由での大容量アップロードなど、クライアントが長い間隔を空けてボディをアップロードする場合は、`SERVER_BODY_TIMEOUT`で秒単位に時間を延ばすか、`0`に設定して上限を無効にできます。
+<!-- So that slow clients can't hold connections, a request whose body arrives slower than 16 KB per 60 seconds on average fails with a `408` response. If clients upload bodies with long pauses, such as large uploads over unreliable mobile networks, you may give them more time with `SERVER_BODY_TIMEOUT`, in seconds, or set it to `0` to disable the limit: -->
+低速なクライアントが接続を保持し続けないように、リクエストのボディの到着速度が平均で60秒あたり16 KB未満の場合、`408`レスポンスを返して失敗します。不安定なモバイルネットワーク経由の大容量アップロードなど、クライアントが長い中断を挟みながらボディをアップロードする場合は、`SERVER_BODY_TIMEOUT`に秒単位で値を指定して制限時間を延ばすか、`0`に設定して制限を無効にできます。
 
 ```ini
 SERVER_BODY_TIMEOUT=120

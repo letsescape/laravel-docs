@@ -554,16 +554,16 @@ the HTTP request to https://api.example.com/users returned 404 Not Found: {"mess
 <!-- ## Concurrent requests -->
 ## Concurrent requests
 
-<!-- When you need responses from multiple independent endpoints, send them concurrently with [`task::try_join!`](tasks.md#concurrent-operations) by calling `.send()` to obtain each request's future: -->
-独立した複数の応答が必要なら、`.send()` で各futureを取得し、[`task::try_join!`](tasks.md#concurrent-operations) で並行送信します。
+<!-- When you need responses from multiple independent endpoints, pass the requests to [`task::try_join!`](tasks.md#concurrent-operations) to send them concurrently: -->
+複数の独立したエンドポイントからレスポンスが必要な場合は、リクエストを[`task::try_join!`](tasks.md#concurrent-operations)に渡して並行して送信します。
 
 ```rust
 use laravel::http::client;
 use laravel::task;
 
 let (repository, release) = task::try_join!(
-    client::get("https://api.github.com/repos/laravel/framework").send(),
-    client::get("https://api.github.com/repos/laravel/framework/releases/latest").send(),
+    client::get("https://api.github.com/repos/laravel/framework"),
+    client::get("https://api.github.com/repos/laravel/framework/releases/latest"),
 )?;
 ```
 

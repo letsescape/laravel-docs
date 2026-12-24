@@ -168,6 +168,7 @@ A mailable is a type representing one kind of email, typically placed in your ap
 package mails
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/mail"
@@ -179,7 +180,7 @@ type OrderShipped struct {
 	Order models.Order
 }
 
-func (m OrderShipped) Build() mail.Message {
+func (m OrderShipped) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: fmt.Sprintf("Order #%d has shipped", m.Order.ID),
 		View:    "mails.order-shipped",
@@ -192,7 +193,7 @@ func (m OrderShipped) Build() mail.Message {
 
 Laravel renders that view as the email's HTML body, and automatically generates a matching [plain text version](#plain-text-versions) from it, so mail clients and spam filters receive both formats without you maintaining two templates.
 
-The code that sends the email fills in the mailable's fields, and Laravel calls `Build` when that code calls `Send` or `Queue`. `Build` takes no `ctx`, so build URLs in the view instead, where `route` and `url` work as in your other views.
+The code that sends the email fills in the mailable's fields, and Laravel calls `Build` when that code calls `Send` or `Queue`. Use the `ctx` that `Build` receives to read your configuration or build a URL. URLs start with your `APP_URL`, as they do in the email's view.
 
 A mailable may also name its own recipients and attachments in its message, for example an invoice email that always goes to the user it's about. `To`, `CC`, `BCC`, and `ReplyTo` take [addresses](#recipients), and `Attachments` takes [attachments](#attachments):
 
@@ -203,7 +204,7 @@ type InvoicePaid struct {
 	PDF    []byte
 }
 
-func (m InvoicePaid) Build() mail.Message {
+func (m InvoicePaid) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		To:      []mail.Address{m.User.MailAddress()},
 		Subject: fmt.Sprintf("Invoice #%d", m.Number),
@@ -622,7 +623,7 @@ type InvoicePaid struct {
 	PDF    []byte
 }
 
-func (m InvoicePaid) Build() mail.Message {
+func (m InvoicePaid) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: fmt.Sprintf("Invoice #%d", m.Number),
 		View:    "mails.invoice-paid",

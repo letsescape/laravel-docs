@@ -14,6 +14,7 @@
     - [Serving multiple applications](#serving-multiple-applications)
 - [Running the server](#running-the-server)
     - [Debugging](#debugging)
+    - [Middleware](#middleware)
 - [Production](#production)
 
 <a name="introduction"></a>
@@ -241,6 +242,44 @@ laravel reverb:start --debug
 ```
 
 With `--debug` enabled, Reverb prints connections opening and closing, channel subscriptions and unsubscriptions, whispers, published events with their recipient counts, and protocol errors.
+
+<a name="middleware"></a>
+### Middleware
+
+Because `reverb:start` runs its own HTTP server, your application's [middleware](middleware.md) doesn't run in front of Reverb automatically. To run middleware in front of Reverb, register it with `with_reverb` in `src/app.rs`. It accepts the same `#[middleware]` functions as `with_middleware`, so you can share middleware between your application and Reverb.
+
+For example, if you run Reverb behind a reverse proxy that attaches a secret header, you can reject requests that bypass the proxy:
+
+```rust
+use laravel::http::{Next, Request, Response, middleware};
+
+#[middleware]
+pub async fn ensure_proxied(request: Request, next: Next) -> laravel::Result<Response> {
+    let secret = std::env::var("PROXY_SECRET").ok().filter(|s| !s.is_empty());
+
+    if secret.is_none() || request.header("x-proxy-secret") != secret.as_deref() {
+        return Err(laravel::abort(403));
+    }
+
+    Ok(next.run(request).await)
+}
+```
+
+Then register the middleware in `src/app.rs`:
+
+```rust
+use crate::http::middleware::ensure_proxied;
+
+Application::configure()
+    // ...
+    .with_reverb(|reverb, _| {
+        reverb.middleware(ensure_proxied);
+    })
+```
+
+Reverb runs this middleware on every incoming request to the Reverb server, including WebSocket upgrades (`/app/{key}`), the publishing API (`/apps`), and the `/up` health check. It runs once when a connection opens rather than on each WebSocket message. If you want to skip checks on a specific endpoint like `/up`, inspect `request.path()`, and returning a response before calling `next` sends a plain HTTP response without upgrading the connection.
+
+Because Reverb serves its own routes, your application's global, `web`, and `api` middleware don't run here, so Reverb middleware doesn't have a session, cookies, or a logged-in user, though it can still read `laravel::config()` and resolve [services](container.md). Returning an error like `abort(403)` responds with that status code and an empty body, and server errors or panics are still reported to your [error reporters](errors.md#reporting-errors).
 
 <a name="production"></a>
 ## Production

@@ -17,9 +17,13 @@
     - [Redirecting guests](#redirecting-guests)
     - [Pages for guests only](#pages-for-guests-only)
 - [Logging out](#logging-out)
+    - [Logging out the current device](#logging-out-the-current-device)
     - [Logging out other devices](#logging-out-other-devices)
 - [Changing a password](#changing-a-password)
 - [Stateless authentication](#request-guards)
+    - [Fallback guards](#fallback-guards)
+    - [Optional authentication](#optional-authentication)
+- [Events](#events)
 - [Testing](#testing)
 
 <a name="introduction"></a>
@@ -208,32 +212,29 @@ Laravel は Bcrypt でパスワードをハッシュ化します。`BCRYPT_ROUND
 <!-- ### Throttling login attempts -->
 ### Throttling login attempts
 
-<!-- Throttle your login handler so an attacker can't try thousands of passwords a minute. To count only failed attempts and clear the counter once the user signs in, extract `ValidRequest<Login>` so you have the client's IP address, check the [rate limit](rate-limiting.md#counting-only-some-attempts) before calling `attempt`, and call `hit` only on failure: -->
-攻撃者が 1 分間に何千ものパスワードを試せないよう、ログインハンドラーにレート制限を設定してください。失敗だけを数え、成功時にカウンターを消去するには、クライアント IP を得るため `ValidRequest<Login>` を抽出し、`attempt` の前に [rate limit](rate-limiting.md#counting-only-some-attempts) を確認して、失敗時だけ `hit` を呼び出します。
+<!-- To limit how often someone can guess a user's password, call `throttle` on the login attempt. For example, this handler allows five attempts per minute for each email address from the same [client network](middleware.md#trusting-proxies). Laravel counts attempts by IPv4 address or IPv6 `/64` network: -->
+ユーザーのパスワードを推測できる回数を制限するには、ログイン試行時に`throttle`を呼び出します。たとえば、このハンドラは、同じ[client network](middleware.md#trusting-proxies)からの各メールアドレスにつき、1分間に5回の試行を許可します。LaravelはIPv4アドレスまたはIPv6 `/64`ネットワークごとに試行回数をカウントします:
 
 ```rust
 use laravel::auth::Auth;
 use laravel::prelude::*;
-use laravel::rate_limit::{self, Limit};
-use laravel::validation::ValidRequest;
+use laravel::rate_limit::Limit;
 
-pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
-    let limit = Limit::per_minute(5);
-
-    let key = format!("login:{}|{}", login.email.to_lowercase(), login.request().ip());
-
-    rate_limit::check(&key, limit).await??;
-
-    if let Err(error) = auth.attempt(&login.email, &login.password).remember(login.remember).await {
-        rate_limit::hit(&key, limit).await?;
-        return Err(error);
-    }
-
-    rate_limit::clear(&key).await?;
+pub async fn login(auth: Auth<User>, form: Valid<Login>) -> laravel::Result<Redirect> {
+    auth.attempt(&form.email, &form.password)
+        .remember(form.remember)
+        .throttle(Limit::per_minute(5))
+        .await?;
 
     Ok(Redirect::intended(dashboard::show, ()))
 }
 ```
+
+<!-- Laravel counts each attempt before checking the password and clears the count when the user logs in. If the user reaches the limit, the next attempt returns a validation error on the login field telling them how many seconds to wait. In this example, the user gets one attempt back every 12 seconds. -->
+Laravelはパスワードを確認する前に各試行をカウントし、ユーザーがログインするとカウントをクリアします。ユーザーが上限に達した場合、次の試行ではログインフィールドにバリデーションエラーが返され、何秒待つ必要があるかが通知されます。この例では、12秒ごとに1回分の試行が再び可能になります。
+
+<!-- The limit ignores case, accents, and surrounding whitespace in the email address or username. If you'd like to choose your own key or return a `429` response instead, check out the rate limiting guide's section on [clearing attempts](rate-limiting.md#clearing-attempts). -->
+この制限では、メールアドレスまたはユーザー名の大文字と小文字、アクセント、前後の空白は区別されません。独自のキーを選択するか、代わりに`429`レスポンスを返したい場合は、レート制限ガイドの[clearing attempts](rate-limiting.md#clearing-attempts)のセクションを参照してください。
 
 <a name="remembering-users"></a>
 <!-- ### Remembering users -->
@@ -250,6 +251,30 @@ auth.attempt(&form.email, &form.password)
 
 <!-- A remembered user receives an encrypted cookie that lasts 400 days. After their session expires, the cookie signs them back in automatically on their next visit. -->
 ログイン保持を選んだユーザーには、400 日間有効な暗号化 Cookie が発行されます。セッションの期限が切れても、次回の訪問時に Cookie により自動的にログインします。
+
+<!-- To check whether the current request signed the user in through their remember cookie rather than an existing session, call `via_remember`: -->
+現在のリクエストで、既存のセッションではなくログイン状態を保持するCookieを通じてユーザーがログインしたかどうかを確認するには、`via_remember`を呼び出します:
+
+```rust
+if auth.via_remember().await? {
+    // The user was authenticated from their remember cookie on this request...
+}
+```
+
+<!-- If your application needs remembered logins to expire sooner, set the cookie's lifetime with `remember_for` when you register the session guard in `src/app.rs`: -->
+アプリケーションで保持されたログインをより早く期限切れにする必要がある場合は、`src/app.rs`でセッションガードを登録する際に、`remember_for`でCookieの有効期間を設定します:
+
+```rust
+use laravel::time::ToSpan;
+use laravel::{Application, model};
+
+use crate::models::User;
+
+Application::configure()
+    .with_auth(|auth, _| {
+        auth.session::<model::Users<User>>().remember_for(30.days());
+    })
+```
 
 <a name="logging-in-a-user-you-already-have"></a>
 <!-- ### Logging in a user you already have -->
@@ -303,8 +328,8 @@ PostgreSQL と SQLite の文字列比較は大文字と小文字を区別する�
 <!-- ### Handling a failed login yourself -->
 ### Handling a failed login yourself
 
-<!-- Internally, `attempt` calls `validate` followed by `login`. When you want custom behavior on failure, call both methods yourself: `validate` checks the email and password and returns `Option<User>` without signing the user in. -->
-内部では、`attempt` は `validate` に続いて `login` を呼び出します。失敗時の動作を調整する場合は、両メソッドを直接呼び出してください。`validate` はメールアドレスとパスワードを確認し、ログインさせずに `Option<User>` を返します。
+<!-- If you want to handle a failed login yourself, call `validate` before `login`. The `validate` method checks the email and password and returns `Option<User>` without signing the user in. -->
+ログインの失敗を自分で処理したい場合は、`login`の前に`validate`を呼び出します。`validate`メソッドはメールアドレスとパスワードを確認し、ユーザーをログインさせずに`Option<User>`を返します。
 
 <!-- For example, suppose your `users` table has a nullable `suspended_at` column. This handler for the `Login` form [above](#attempting-a-login) logs failed attempts and informs suspended users why their account is locked: -->
 例えば `users` テーブルに null を許容する `suspended_at` カラムがあるとします。次のハンドラーは [above](#attempting-a-login) の `Login` フォームを処理し、失敗した試行を記録して、停止中のユーザーにアカウントがロックされた理由を伝えます。
@@ -350,8 +375,8 @@ pub async fn show(user: Authenticated<User>) -> Page {
 <!-- If a guest hits the route, Laravel redirects them to the login page (or responds with `401` for JSON requests) before the handler runs, matching the [`Authenticate`](#redirecting-guests) middleware. -->
 ゲストがそのルートへアクセスすると、Laravel は [`Authenticate`](#redirecting-guests) ミドルウェアと同様に、ハンドラー実行前にログインページへリダイレクトします。JSON リクエストには `401` を返します。
 
-<!-- For routes accessible to both guests and signed-in users, extract `Auth<User>` and call `auth.user().await?`, which returns `Option<User>`: -->
-ゲストとログイン済みユーザーの両方が利用できるルートでは、`Auth<User>` を抽出し、`Option<User>` を返す `auth.user().await?` を呼び出します。
+<!-- For routes accessible to both guests and signed-in users, extract `Option<Authenticated<User>>`, which is `None` for guests, or extract `Auth<User>` and call `auth.user().await?`, which returns `Option<User>`: -->
+ゲストとログイン済みユーザーの両方がアクセスできるルートでは、ゲストの場合に`None`となる`Option<Authenticated<User>>`を抽出するか、`Auth<User>`を抽出して`Option<User>`を返す`auth.user().await?`を呼び出します:
 
 ```rust
 use laravel::auth::Auth;
@@ -476,6 +501,17 @@ impl inertia::Middleware for HandleInertiaRequests {
 }
 ```
 
+<a name="logging-out-the-current-device"></a>
+<!-- ### Logging out the current device -->
+### Logging out the current device
+
+<!-- To log the user out of the current device only, call `logout_current_device`. Like `logout`, it clears the session, regenerates the session ID and CSRF token, and removes this browser's "remember me" cookie, but the user's "remember me" cookies on their other devices keep working: -->
+現在のデバイスからのみユーザーをログアウトさせるには、`logout_current_device`を呼び出します。`logout`と同様に、セッションをクリアし、セッションIDとCSRFトークンを再生成し、このブラウザの「ログイン状態を保持する」Cookieを削除しますが、ユーザーの他のデバイスにある「ログイン状態を保持する」Cookieは引き続き有効です:
+
+```rust
+auth.logout_current_device().await?;
+```
+
 <a name="logging-out-other-devices"></a>
 <!-- ### Logging out other devices -->
 ### Logging out other devices
@@ -566,7 +602,7 @@ pub struct ApiTokens;
 impl RequestGuard for ApiTokens {
     type User = User;
 
-    async fn user(&self, request: &Request) -> laravel::Result<Option<User>> {
+    async fn user(&self, request: &mut Request) -> laravel::Result<Option<User>> {
         let Some(token) = request.bearer_token() else {
             return Ok(None);
         };
@@ -589,8 +625,14 @@ route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
 });
 ```
 
-<!-- If the guard returns `None`, Laravel returns the same unauthenticated response as `Authenticate`: `401` for JSON requests, or a redirect to the login page for browser requests. Otherwise, `Authenticated<User>`, `Auth<User>`, and `request.user()` resolve to the authenticated user: -->
-ガードが `None` を返すと、Laravel は `Authenticate` と同じ未認証レスポンスを返します。JSON リクエストには `401`、ブラウザーのリクエストにはログインページへのリダイレクトです。それ以外では `Authenticated<User>`、`Auth<User>`、`request.user()` が認証済みユーザーに解決されます。
+<!-- If the guard returns `Ok(None)`, Laravel tries any fallback guards. By default, guests receive a `401` response for JSON requests or a redirect to the login page for browser requests. To send a bearer challenge instead, return `Err(laravel::abort(401).with_header("WWW-Authenticate", "Bearer"))`. An error stops authentication even if the route allows guests or has another guard. -->
+ガードが`Ok(None)`を返すと、Laravelはフォールバックガードがあればそれを試します。デフォルトでは、ゲストに対してJSONリクエストには`401`レスポンスを返し、ブラウザからのリクエストはログインページにリダイレクトします。代わりにBearerチャレンジを送信するには、`Err(laravel::abort(401).with_header("WWW-Authenticate", "Bearer"))`を返します。ルートがゲストを許可している場合や別のガードがある場合でも、エラーが発生すると認証は停止します。
+
+<!-- If your guard also loads the token's scopes, you may share them with the handler by calling `request.extensions_mut().insert(scopes)` before returning `Ok(Some(user))`. Only add scopes after you authenticate the user, since a fallback guard may authenticate someone else. -->
+ガードがトークンのスコープも読み込む場合は、`Ok(Some(user))`を返す前に`request.extensions_mut().insert(scopes)`を呼び出すことで、スコープをハンドラと共有できます。フォールバックガードが別のユーザを認証する可能性があるため、スコープはユーザを認証した後にのみ追加してください。
+
+<!-- Once the guard authenticates the request, `Authenticated<User>`, `Auth<User>`, and `request.user()` resolve to that user: -->
+ガードがリクエストを認証すると、`Authenticated<User>`、`Auth<User>`、`request.user()`はそのユーザに解決されます。
 
 ```rust
 use laravel::prelude::*;
@@ -600,8 +642,133 @@ pub async fn me(Authenticated(user): Authenticated<User>) -> Json<User> {
 }
 ```
 
-<!-- A request guard needs no session, so it works on routes in the `api` group. Because there's no session there, `login`, `attempt`, `logout`, and `update_password` return a server error on those routes. -->
-リクエストガードはセッションを必要としないため、`api` グループのルートでも動作します。そこにはセッションがないため、`login`、`attempt`、`logout`、`update_password` はサーバーエラーを返します。
+<!-- A request guard needs no session, so it works on routes in the `api` group. Because there's no session there, `login`, `attempt`, `logout`, `logout_current_device`, and `update_password` return a server error on those routes. -->
+リクエストガードはセッションを必要としないため、`api`グループのルートで動作します。そこにはセッションがないため、これらのルートでは`login`、`attempt`、`logout`、`logout_current_device`、`update_password`はサーバエラーを返します。
+
+<a name="fallback-guards"></a>
+<!-- ### Fallback guards -->
+### Fallback guards
+
+<!-- To accept more than one request guard on the same route, chain `.or::<G>()`. Laravel tries the guards in order and uses the first user found: -->
+同じルートで複数のリクエストガードを受け入れるには、`.or::<G>()`をチェーンします。Laravelはガードを順番に試し、最初に見つかったユーザを使用します。
+
+```rust
+route
+    .get("/items", items::index)
+    .middleware(Authenticate::via::<ApiTokens>().or::<DeviceTokens>());
+```
+
+<!-- To fall back to the session guard when no request guard matches, chain `.or_session()`. Because session fallback reads the session, use it on routes that have one, such as routes in the `web` group or `api` routes with `EncryptCookies` and `StartSession`. Note that on `web` routes, `PreventRequestForgery` runs before route middleware, so state-changing (`POST`, `PUT`, `PATCH`, `DELETE`) requests from non-browser token clients need CSRF handling or a separate stateless `api` route: -->
+一致するリクエストガードがない場合にセッションガードにフォールバックするには、`.or_session()`をチェーンします。セッションへのフォールバックはセッションを読み取るため、`web`グループのルートや、`EncryptCookies`と`StartSession`を持つ`api`ルートなど、セッションのあるルートで使用してください。`web`ルートでは`PreventRequestForgery`がルートミドルウェアより先に実行されるため、ブラウザ以外のトークンクライアントからの状態を変更するリクエスト（`POST`、`PUT`、`PATCH`、`DELETE`）には、CSRFへの対応か、別のステートレスな`api`ルートが必要です。
+
+```rust
+route
+    .get("/me", users::me)
+    .middleware(Authenticate::via::<ApiTokens>().or_session());
+```
+
+<a name="optional-authentication"></a>
+<!-- ### Optional authentication -->
+### Optional authentication
+
+<!-- To allow guests through on a public route that tailors its response when a credential is present, chain `.optional()`. On stateless routes, `Option<Authenticated<User>>` extracts `None` and `Auth<User>::user()` returns `Ok(None)` for guests instead of failing for lack of a session. Without `.or_session()`, `.optional()` ignores session cookies even on `web` routes; chain `.or_session().optional()` (in either order) to try the request guard, then the session guard, and still allow guests: -->
+認証情報がある場合にレスポンスを調整する公開ルートでゲストの通過を許可するには、`.optional()`をチェーンします。ステートレスなルートでは、`Option<Authenticated<User>>`が`None`を抽出し、`Auth<User>::user()`はセッションがないために失敗する代わりに、ゲストに対して`Ok(None)`を返します。`.or_session()`がない場合、`.optional()`は`web`ルートでもセッションCookieを無視します。リクエストガード、セッションガードの順に試しつつ、ゲストも許可するには、`.or_session().optional()`をチェーンします（順序は問いません）。
+
+```rust
+// Bearer token or guest (stateless API route)...
+route
+    .get("/posts", posts::index)
+    .middleware(Authenticate::via::<ApiTokens>().optional());
+
+// Bearer token, browser session, or guest (web route)...
+route
+    .get("/feed", feed::index)
+    .middleware(Authenticate::via::<ApiTokens>().or_session().optional());
+```
+
+<a name="events"></a>
+<!-- ## Events -->
+## Events
+
+<!-- You may want to record when a user logs in or notify them when they reset their password. Laravel provides the following [events](events.md) in `laravel::auth::events`. For events that carry a user, replace `U` with your user type, such as `LoggedIn<User>`: -->
+ユーザのログイン時に記録を残したり、パスワードのリセット時にユーザに通知したりするとよい場合があります。Laravelは`laravel::auth::events`に以下の[events](events.md)を用意しています。ユーザを含むイベントでは、`U`を`LoggedIn<User>`などのユーザ型に置き換えてください。
+
+<!--
+| Event | Dispatched when |
+| --- | --- |
+| `Registered<U>` | Your registration handler dispatches this event after creating an account. |
+| `LoginThrottled` | The login attempt exceeds the limit set by `throttle`. |
+| `AttemptingLogin` | `attempt` is about to check the credentials. |
+| `CredentialsValidated<U>` | `attempt` or `validate` finds the credentials valid, before the user is logged in. |
+| `LoginFailed<U>` | `attempt` fails because the credentials are wrong. |
+| `LoggedIn<U>` | `login` or `attempt` logs a user in, or a "remember me" cookie logs them back in. |
+| `UserAuthenticated<U>` | A request loads its user from the session, and after `login` or `attempt` logs a user in. |
+| `LoggedOut<U>` | `logout` logs a user out. |
+| `CurrentDeviceLoggedOut<U>` | `logout_current_device` logs a user out, or a session stops logging its user in because they changed their password elsewhere. |
+| `OtherDevicesLoggedOut<U>` | `update_password` logs a user out of their other devices. |
+| `PasswordResetLinkSent<U>` | Laravel queues the reset email or your custom sender succeeds. |
+| `PasswordReset<U>` | `Passwords::reset` resets a password using a valid token. |
+| `EmailVerified<U>` | `EmailVerification::verify` verifies a previously unverified address. |
+-->
+| イベント | ディスパッチされるタイミング |
+| --- | --- |
+| `Registered<U>` | 登録ハンドラがアカウントを作成した後にこのイベントをディスパッチします。 |
+| `LoginThrottled` | ログイン試行が`throttle`で設定された上限を超えたとき。 |
+| `AttemptingLogin` | `attempt`が認証情報を確認する直前。 |
+| `CredentialsValidated<U>` | `attempt`または`validate`が認証情報を有効と判断したとき。ユーザーのログイン前に発生します。 |
+| `LoginFailed<U>` | 認証情報が間違っているために`attempt`が失敗したとき。 |
+| `LoggedIn<U>` | `login`または`attempt`がユーザーをログインさせたとき、または「remember me」Cookieによってユーザーが再びログインしたとき。 |
+| `UserAuthenticated<U>` | リクエストがセッションからユーザーを読み込んだとき、および`login`または`attempt`がユーザーをログインさせた後。 |
+| `LoggedOut<U>` | `logout`がユーザーをログアウトさせたとき。 |
+| `CurrentDeviceLoggedOut<U>` | `logout_current_device`がユーザーをログアウトさせたとき、またはユーザーが別の場所でパスワードを変更したためにセッションがユーザーをログインさせなくなったとき。 |
+| `OtherDevicesLoggedOut<U>` | `update_password`がユーザーを他のデバイスからログアウトさせたとき。 |
+| `PasswordResetLinkSent<U>` | Laravelがリセットメールをキューに投入したとき、またはカスタム送信処理が成功したとき。 |
+| `PasswordReset<U>` | `Passwords::reset`が有効なトークンを使用してパスワードをリセットしたとき。 |
+| `EmailVerified<U>` | `EmailVerification::verify`がそれまで未確認だったアドレスを確認したとき。 |
+
+<!-- For example, if you've added a `last_login_at` column to your `users` table and `User` model, you may define a [listener](events.md#defining-listeners) in `src/listeners/` to update it each time a user logs in: -->
+例えば、`users`テーブルと`User`モデルに`last_login_at`カラムを追加した場合、ユーザーがログインするたびにそのカラムを更新する[listener](events.md#defining-listeners)を`src/listeners/`に定義できます:
+
+```rust
+use laravel::auth::events::LoggedIn;
+use laravel::event::{Event, listener};
+use laravel::model::update;
+
+use crate::models::User;
+
+#[listener]
+pub async fn record_last_login(event: Event<LoggedIn<User>>) -> laravel::Result<()> {
+    let mut user = event.user.clone();
+
+    update!(user { last_login_at: laravel::now() }).await?;
+
+    Ok(())
+}
+```
+
+<!-- `LoggedIn` includes `event.remember`, which is `true` both when a user logs in with "remember me" enabled and when their remember cookie logs them back in. To tell the two apart, check [`via_remember`](#remembering-users) on the request. -->
+`LoggedIn`には`event.remember`が含まれます。これは、ユーザーが「remember me」を有効にしてログインした場合と、記憶用Cookieによって再ログインした場合のどちらでも`true`になります。両者を区別するには、リクエストの[`via_remember`](#remembering-users)を確認してください。
+
+<!-- `AttemptingLogin`, `LoginFailed`, and `LoginThrottled` include `event.login`, the email address or other login the user entered, but never the password. On `LoginFailed`, `event.user` contains the matching user or `None` if the provider found no match. -->
+`AttemptingLogin`、`LoginFailed`、`LoginThrottled`には、ユーザーが入力したメールアドレスまたはその他のログイン情報である`event.login`が含まれますが、パスワードは含まれません。`LoginFailed`では、`event.user`に一致するユーザーが含まれます。プロバイダが一致するユーザーを見つけられなかった場合は`None`が含まれます。
+
+<!-- A throttled attempt fires `LoginThrottled` instead of `AttemptingLogin` and `LoginFailed`. Its `ip` and `retry_after` fields tell you which client reached the limit and how long they must wait. -->
+制限された試行では、`AttemptingLogin`と`LoginFailed`の代わりに`LoginThrottled`が発火します。その`ip`フィールドと`retry_after`フィールドから、どのクライアントが上限に達したか、またどのくらい待つ必要があるかがわかります。
+
+<!-- Laravel [reports](errors.md#reporting-errors) listener errors without interrupting authentication, even when listeners run [after a transaction commits](events.md#database-transactions). If the transaction rolls back, Laravel discards the pending events. -->
+Laravelは、リスナが[after a transaction commits](events.md#database-transactions)場合でも、認証を中断せずにリスナのエラーを[reports](errors.md#reporting-errors)します。トランザクションがロールバックされた場合、Laravelは保留中のイベントを破棄します。
+
+<!-- Your application decides when a user has registered. In the [sign-up handler](#logging-in-a-user-you-already-have), you may dispatch `Registered` after creating the user and before calling `login`. Like other events you [dispatch yourself](events.md), this call returns listener errors to your application: -->
+ユーザーが登録されたタイミングは、アプリケーションが決定します。[sign-up handler](#logging-in-a-user-you-already-have)では、ユーザーを作成した後、`login`を呼び出す前に`Registered`をディスパッチできます。[dispatch yourself](events.md)他のイベントと同様に、この呼び出しはリスナのエラーをアプリケーションに返します:
+
+```rust
+use laravel::auth::events::Registered;
+
+laravel::event::dispatch(Registered { user: user.clone() }).await?;
+```
+
+<!-- Authenticating a user with a [request guard](#request-guards) or setting a user with `acting_as` in a test doesn't fire login events. -->
+テストで[request guard](#request-guards)を使ってユーザーを認証するか、`acting_as`でユーザーを設定しても、ログインイベントは発火しません。
 
 <a name="testing"></a>
 <!-- ## Testing -->

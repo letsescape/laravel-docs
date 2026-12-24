@@ -36,6 +36,7 @@ For example, suppose your application has an `Invoice` [model](models.md) and an
 package notifications
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/notification"
@@ -49,7 +50,7 @@ type InvoicePaid struct {
 	Invoice models.Invoice
 }
 
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	return notification.Messages{
 		Mail: mails.InvoicePaidEmail{Name: user.Name, InvoiceID: n.Invoice.ID},
 		Channels: []any{
@@ -59,9 +60,9 @@ func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) 
 }
 ```
 
-The method's argument is the notifiable that receives the messages, here a `*models.User`, and its type decides who the notification can go to. To send the same news to teams too, write a second notification type whose `Messages` method takes a `*models.Team`, as the [Slack example](#slack-messages) does.
+The method's second argument is the notifiable that receives the messages, here a `*models.User`, and its type decides who the notification can go to. To send the same news to teams too, write a second notification type whose `Messages` method takes a `*models.Team`, as the [Slack example](#slack-messages) does.
 
-Laravel calls `Messages` once for each notifiable, in the handler or job that sends the notification, before it sends anything. `Messages` receives no `ctx`, so it can't query the database or build route URLs. Load the related models you need and build any URLs before you send the notification, and give the notification a field for each one. If `Messages` returns an error, the send stops before any message goes out.
+Laravel calls `Messages` once for each notifiable, in the handler or job that sends the notification, before it sends anything. Use its `ctx` to build URLs or read your configuration. Load the models you need before you send the notification, and give the notification a field for each one, because a query in `Messages` runs again for every notifiable. If `Messages` returns an error, the send stops before any message goes out.
 
 <a name="mail-messages"></a>
 ### Mail messages
@@ -73,6 +74,7 @@ Laravel calls `Messages` once for each notifiable, in the handler or job that se
 package mails
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/mail"
@@ -83,7 +85,7 @@ type InvoicePaidEmail struct {
 	InvoiceID int64
 }
 
-func (m InvoicePaidEmail) Build() mail.Message {
+func (m InvoicePaidEmail) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: fmt.Sprintf("Invoice #%d is paid", m.InvoiceID),
 		View:    "mails.invoice-paid",
@@ -106,25 +108,31 @@ sms.Text{Body: fmt.Sprintf("Invoice #%d is paid.", n.Invoice.ID), From: "+155555
 <a name="slack-messages"></a>
 ### Slack messages
 
-A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. Because `Messages` can't build route URLs, the handler builds the invoice's URL with `urls.Route(r, "invoices.show", "invoice", invoice.ID)` and passes it in:
+A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. This notification posts the invoice's amount with a button that links to its page:
 
 ```go
 // notifications/team_invoice_paid.go
 package notifications
 
 import (
+	"context"
+
 	"go.laravel.com/notification"
 	"go.laravel.com/slack"
+	"go.laravel.com/urls"
 
 	"app/models"
 )
 
 type TeamInvoicePaid struct {
 	Invoice models.Invoice
-	URL     string
 }
 
-func (n TeamInvoicePaid) Messages(team *models.Team) (notification.Messages, error) {
+func (n TeamInvoicePaid) Messages(ctx context.Context, team *models.Team) (notification.Messages, error) {
+	link, err := urls.Route(ctx, "invoices.show", n.Invoice.ID)
+	if err != nil {
+		return notification.Messages{}, err
+	}
 	amount := slack.Markdownf("$%.2f", float64(n.Invoice.Total)/100)
 
 	return notification.Messages{
@@ -136,7 +144,7 @@ func (n TeamInvoicePaid) Messages(team *models.Team) (notification.Messages, err
 					Fields: []slack.Field{{Label: "Amount", Value: amount}},
 				},
 				slack.Actions{Elements: []slack.Element{
-					slack.Button{Label: "View invoice", URL: n.URL},
+					slack.Button{Label: "View invoice", URL: link},
 				}},
 			},
 		}},
@@ -249,7 +257,7 @@ err := notification.Send(ctx, notifications.ImportFinished{Rows: count}, ops)
 Use a `mail.Address` for `"mail"`, a phone number string for `"sms"`, and a `slack.Route` for `"slack"`. Laravel skips each channel that the routes don't name. A notification that you send on demand takes `notification.Routes` as its `Messages` argument:
 
 ```go
-func (n ImportFinished) Messages(ops notification.Routes) (notification.Messages, error) {
+func (n ImportFinished) Messages(ctx context.Context, ops notification.Routes) (notification.Messages, error) {
 	return notification.Messages{
 		Mail:     mail.Message{Subject: fmt.Sprintf("Imported %d rows", n.Rows)},
 		Channels: []any{slack.Message{Text: slack.Markdownf("Imported %d rows", n.Rows)}},
@@ -263,7 +271,7 @@ func (n ImportFinished) Messages(ops notification.Routes) (notification.Messages
 By default, a notifiable receives a message on every channel that `Messages` fills in for it. However, you may want to let individual users opt in or out of specific channels, or decide which channels to use based on the notification's data. Because `Messages` receives the notifiable, it can leave a channel's message out for that recipient. For example, suppose your users table has an `sms_alerts` column configured on a settings page:
 
 ```go
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	messages := notification.Messages{
 		Mail: mails.InvoicePaidEmail{Name: user.Name, InvoiceID: n.Invoice.ID},
 	}
@@ -290,7 +298,7 @@ Your users may want notifications where Laravel has no channel, like Discord. A 
 To send through a package channel, add the channel's message to your notification's `Channels`. Laravel finds the channel by the message's type. For example, suppose a `github.com/example/discord` package provides a channel that sends a `discord.Message` to a webhook URL:
 
 ```go
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	return notification.Messages{
 		Mail: mails.InvoicePaidEmail{Name: user.Name, InvoiceID: n.Invoice.ID},
 		Channels: []any{

@@ -9,6 +9,7 @@
 - [Passing data to views](#passing-data-to-views)
     - [Sharing data with all views](#sharing-data-with-all-views)
     - [Passing markup](#passing-markup)
+    - [Passing MiniJinja values](#passing-minijinja-values)
 - [Rendering fragments](#rendering-fragments)
 - [Reloading and deploying views](#reloading-views)
 - [Views from packages](#views-from-packages)
@@ -227,6 +228,63 @@ pub async fn show(post: Post) -> View {
 -->
 > [!WARNING]
 > 信頼できないユーザー入力を、事前にエスケープまたはサニタイズせずに `Html::raw` に直接渡してはいけません。エスケープされていない HTML は記述されたとおりにレンダリングされるため、クロスサイトスクリプティング（XSS）攻撃を許す可能性があります。
+
+<a name="passing-minijinja-values"></a>
+<!-- ### Passing MiniJinja values -->
+### Passing MiniJinja values
+
+<!-- Normally, Laravel serializes view data to JSON so templates see plain maps, lists, and primitives. When you want a template to interact with a dynamic MiniJinja [`Object`](https://docs.rs/minijinja/latest/minijinja/value/trait.Object.html) (for example, a struct that computes properties or exposes methods on demand), you can pass a [`minijinja::Value`](https://docs.rs/minijinja/latest/minijinja/value/struct.Value.html) directly with `with_value`: -->
+通常、Laravel はビューデータを JSON にシリアライズするため、テンプレートからはプレーンなマップ、リスト、プリミティブとして見えます。テンプレートから動的な MiniJinja [`Object`](https://docs.rs/minijinja/latest/minijinja/value/trait.Object.html)（たとえば、プロパティを計算したり、必要に応じてメソッドを公開したりする構造体）を操作したい場合は、`with_value`を使用して[`minijinja::Value`](https://docs.rs/minijinja/latest/minijinja/value/struct.Value.html)を直接渡せます。
+
+```rust
+use std::sync::Arc;
+
+use laravel::prelude::*;
+use laravel::view::View;
+use laravel::view::minijinja::value::{Object, Value, from_args};
+use laravel::view::minijinja::{Error, ErrorKind, State};
+
+#[derive(Debug)]
+struct Entry {
+    slug: String,
+}
+
+impl Object for Entry {
+    fn call_method(
+        self: &Arc<Self>,
+        _state: &State<'_, '_>,
+        method: &str,
+        args: &[Value],
+    ) -> Result<Value, Error> {
+        match method {
+            "url" => {
+                let (section,): (&str,) = from_args(args)?;
+
+                Ok(Value::from(format!("/{section}/{}", self.slug)))
+            }
+            _ => Err(Error::from(ErrorKind::UnknownMethod)),
+        }
+    }
+}
+
+pub async fn show() -> View {
+    let entry = Entry { slug: "hello".into() };
+
+    view("entries.show", ()).with_value("entry", Value::from_object(entry))
+}
+```
+
+<!-- Your template (along with its layout and includes) can then invoke the method directly: -->
+その後、テンプレート（およびそのレイアウトとインクルード）からメソッドを直接呼び出せます。
+
+```html
+<!-- resources/views/entries/show.html -->
+
+<a href="{{ entry.url('blog') }}">Read post</a>
+```
+
+<!-- Values passed with `with_value` take precedence over regular data or markup with the same name. Because these values are specific to MiniJinja, they aren't serialized into view data and won't be visible to assertions like `assert_view_has`. -->
+`with_value`で渡された値は、同じ名前の通常のデータやマークアップより優先されます。これらの値は MiniJinja 固有のものであるため、ビューデータにシリアライズされず、`assert_view_has`のようなアサーションからは見えません。
 
 <a name="rendering-fragments"></a>
 <!-- ## Rendering fragments -->

@@ -376,14 +376,15 @@ pub struct User {
 }
 ```
 
-A filtered relationship behaves like any `#[has_many]`: `user.published_posts()`, `with`, `with_count`, `has`, `has_where`, and `doesnt_have_where` all restrict themselves to matching rows automatically. For example, this query retrieves every user with at least one published post along with those published posts:
+Laravel applies the relationship's filter whenever you query, count, or load its records. For example, `with(User::published_posts)` loads only published posts but still returns users who haven't published anything.
+
+To eager load a relationship and exclude models that have no related records, use `with_required`. Here, Laravel retrieves only users with at least one published post and loads their published posts:
 
 ```rust
 use crate::models::User;
 
 let authors = User::query()
-    .has(User::published_posts)
-    .with(User::published_posts)
+    .with_required(User::published_posts)
     .get()
     .await?;
 ```
@@ -415,7 +416,7 @@ user.admin_roles().attach(&role).await?;
 
 Non-equality filters like `!Post::published_at.is_null()` are not populated automatically, so a post created via `user.published_posts()` remains a draft unless you set `published_at` yourself.
 
-On a filtered `#[belongs_to_many]` relationship, write methods (`detach`, `sync`, `toggle`, and `update_join_row`) affect only join rows matching the filter, leaving other roles untouched:
+On a filtered `#[belongs_to_many]` relationship, Laravel only updates or removes join rows that match the filter:
 
 ```rust
 // Replaces only the user's admin roles, leaving non-admin roles intact...
@@ -635,11 +636,35 @@ let users = User::query()
 <a name="constraining-eager-loads"></a>
 ### Constraining eager loads
 
-To filter, sort, or limit the related records fetched during eager loading, pass a closure to the relationship's `query` method. For example, this loads each user's three most recent published posts:
+An author directory might show only published posts. Use `with_where` to load those posts for every user. Users who haven't published anything still appear in the directory with an empty list of posts:
 
 ```rust
 use crate::models::{Post, User};
 
+let users = User::query()
+    .with_where(User::posts, Post::published_at.is_not_null())
+    .get()
+    .await?;
+```
+
+To list only users who have at least one post, use `with_required`. Laravel loads all of their posts, including drafts:
+
+```rust
+let authors = User::query().with_required(User::posts).get().await?;
+```
+
+If the directory should include only authors with at least one published post, use `with_required_where`. Laravel applies the condition both when finding authors and when loading their posts, so drafts never appear:
+
+```rust
+let authors = User::query()
+    .with_required_where(User::posts, Post::published_at.is_not_null())
+    .get()
+    .await?;
+```
+
+To sort or limit the posts as well, pass a closure to the relationship's `query` method. For example, this loads each user's three most recent published posts:
+
+```rust
 let users = User::query()
     .with(User::posts.query(|posts| {
         posts
@@ -690,15 +715,13 @@ for post in &posts {
 }
 ```
 
-Pass a constrained relationship to count only a subset of related rows. For example, this counts each post's approved comments:
+Use `with_count_where` to count only the rows that meet a condition. For example, this counts each post's approved comments:
 
 ```rust
 use crate::models::{Comment, Post};
 
 let posts = Post::query()
-    .with_count(Post::comments.query(|comments| {
-        comments.filter(Comment::approved.eq(true))
-    }))
+    .with_count_where(Post::comments, Comment::approved.eq(true))
     .get()
     .await?;
 ```
@@ -774,7 +797,13 @@ let mut users = User::all().await?;
 users.load((User::posts, User::profile)).await?;
 ```
 
-You may also constrain `load` with `.query(..)`, as shown in [constrained eager loads](#constraining-eager-loads):
+To load only published posts, call `load_where` on a single user or a list of users:
+
+```rust
+users.load_where(User::posts, Post::published_at.is_not_null()).await?;
+```
+
+To sort or limit the posts as well, pass a [constrained relationship](#constraining-eager-loads) to `load`:
 
 ```rust
 user.load(User::posts.query(|posts| {
@@ -990,13 +1019,19 @@ pub async fn update(post: Post, Valid(input): Valid<PostTags>) -> laravel::Resul
 }
 ```
 
+If the post may already have some of the tags, use `attach_missing` to add the others without removing any existing tags:
+
+```rust
+post.tags().attach_missing([2, 3]).await?;
+```
+
 If you want to flip the link state for a set of records, detaching any that are currently linked and attaching any that are not, call `toggle`:
 
 ```rust
 post.tags().toggle([&rust, &release]).await?;
 ```
 
-Both `sync` and `toggle` return a `model::SyncChanges` struct listing the `attached`, `detached`, and `updated` keys:
+`attach_missing`, `sync`, and `toggle` return a `model::SyncChanges` struct listing the `attached`, `detached`, and `updated` keys:
 
 ```rust
 let changes = post.tags().sync([2, 3]).await?;
@@ -1006,7 +1041,7 @@ if !changes.attached.is_empty() {
 }
 ```
 
-To set extra columns on join rows as you link them, pair each model or key with `db::values!`. `attach` and `toggle` write those columns on newly inserted rows, while `sync` updates them on every retained row as well:
+To set extra columns on join rows as you link them, pair each model or key with `db::values!`. `attach` and `toggle` write those columns on new rows. `attach_missing` and `sync` also update existing rows for the keys you pass:
 
 ```rust
 use laravel::db;
@@ -1222,7 +1257,7 @@ let newest: Vec<String> = user
 <a name="writing-join-row-columns"></a>
 ### Writing join-row columns
 
-To populate join-table columns in `attach`, `sync`, `toggle`, or `update_join_row` with compile-time type checking, pair each related model with `joined!`. Standard Rust field shorthand works here as well:
+To populate join-table columns with compile-time type checking, pair each related model with `joined!`. Standard Rust field shorthand works here as well:
 
 ```rust
 use laravel::model::joined;

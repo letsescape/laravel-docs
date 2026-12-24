@@ -5,6 +5,7 @@
     - [Arguments and options](#arguments-and-options)
     - [Exit status](#exit-status)
     - [Command structs](#command-structs)
+    - [Isolatable commands](#isolatable-commands)
 - [Registering commands](#registering-commands)
 - [Writing output](#writing-output)
     - [Styled text](#styled-text)
@@ -12,6 +13,7 @@
 - [Prompting for input](#prompting-for-input)
     - [Validating answers](#validating-answers)
     - [Menus](#menus)
+    - [Searching](#searching)
     - [Autocomplete and multiline answers](#autocomplete-and-multiline-answers)
     - [Running unattended](#running-unattended)
 - [Showing progress](#showing-progress)
@@ -204,6 +206,101 @@ impl PublishPost {
 
 Unlike command functions, command structs must be [registered explicitly](#registering-commands).
 
+<a name="isolatable-commands"></a>
+### Isolatable commands
+
+Sometimes you may want to ensure that only one instance of a command can run at a time. To opt a command into isolation, add `isolatable` to the `#[command]` attribute on a command function or a command struct's `impl` block:
+
+```rust
+use laravel::console::command;
+
+#[command("posts:publish", isolatable)]
+async fn publish_posts() {
+    // ...
+}
+```
+
+> [!WARNING]
+> To coordinate locks across separate processes or servers, configure a shared cache store like `database` or `redis` as your application's default cache driver. The default `memory` store only coordinates runs within a single process.
+
+Marking a command as `isolatable` automatically adds an `--isolated` option to the command without you having to declare it yourself. When you run the command with `--isolated`, Laravel tries to acquire an [atomic lock](cache.md#atomic-locks) using your application's default cache store:
+
+```shell
+laravel posts:publish --isolated
+```
+
+If another instance of the command is already running, Laravel prints `The [posts:publish] command is already running.` and skips executing the handler. Without the `--isolated` flag, the command runs normally without checking or acquiring the lock.
+
+If you want a command to always acquire the lock on every run without callers needing to pass `--isolated`, use `isolated` instead of `isolatable`:
+
+```rust
+use laravel::console::command;
+
+#[command("posts:publish", isolated)]
+async fn publish_posts() {
+    // ...
+}
+```
+
+<a name="customizing-the-exit-code"></a>
+#### Customizing the exit code
+
+By default, when an isolated command is skipped because another instance is already running, it still exits with status code `0` (success). If a script or monitoring job needs to know that the command was skipped, you can pass a custom exit code (between `0` and `255`) to the `--isolated` option:
+
+```shell
+laravel posts:publish --isolated=12
+```
+
+<a name="lock-id"></a>
+#### Lock ID
+
+By default, Laravel keys the lock on the command's name, so only one instance of the command can run at a time regardless of its arguments. Sometimes you may want to allow concurrent runs for different inputs, such as letting two different teams run `users:import` at the same time while still preventing duplicate imports for the same team.
+
+On a command struct, define an `isolatable_id` method returning a value that scopes the lock (any type implementing `Display`):
+
+```rust
+use laravel::console::clap;
+
+#[derive(clap::Parser)]
+#[command(name = "users:import")]
+struct ImportUsers {
+    team: u64,
+}
+
+#[laravel::console::command(isolated)]
+impl ImportUsers {
+    fn isolatable_id(&self) -> u64 {
+        self.team
+    }
+
+    async fn handle(self) {
+        // ...
+    }
+}
+```
+
+<a name="lock-expiration"></a>
+#### Lock expiration
+
+Laravel automatically releases the lock as soon as your command finishes, even if it returns an error. If the process is killed or interrupted before it can release the lock, the lock expires automatically after one hour.
+
+To change that fallback expiration, define an `isolation_lock_expires_at` method on your command struct. Choose a duration longer than the command's expected runtime, since another instance can start once the lock expires:
+
+```rust
+use laravel::time::{Span, ToSpan};
+
+#[laravel::console::command(isolated)]
+impl ImportUsers {
+    fn isolation_lock_expires_at(&self) -> Span {
+        15.minutes()
+    }
+
+    async fn handle(self) {
+        // ...
+    }
+}
+```
+
 <a name="registering-commands"></a>
 ## Registering commands
 
@@ -365,6 +462,14 @@ let queue = console.ask("Which queue?").default("default").await?;
 
 If the user presses Ctrl+C during a prompt, Laravel returns `PromptError::Cancelled`. Propagating it with `?` exits the command with status `130` without reporting an error.
 
+For destructive commands that should pause before running in production, call `confirm_to_proceed` with your command's `--force` flag. When `APP_ENV` is `production` and `force` is `false`, Laravel warns that the application is in production and asks for confirmation with a default of no, returning `false` after printing `"Command cancelled."` if the user declines:
+
+```rust
+if !console.confirm_to_proceed(force).await? {
+    return Ok(1);
+}
+```
+
 <a name="validating-answers"></a>
 ### Validating answers
 
@@ -416,7 +521,7 @@ let roles = console
     .await?;
 ```
 
-Defaults match an option's value rather than its index. Chain `.searchable()` on either menu to let users filter options by typing, and `.required(true)` on `multiselect` to require at least one selection.
+Defaults match an option's value rather than its index. Chain `.searchable()` on either menu to let users filter options by typing, and `.required(true)` on `multiselect` to require at least one selection. To pick from a large table without loading every row up front, use a [search prompt](#searching) instead.
 
 When you want an option's display label to differ from its returned value, pass `Choice` items. Each `Choice` can also include a hint and preserves your value's Rust type, like an enum:
 
@@ -444,6 +549,47 @@ let environment = console
 ```
 
 Defaults, validation callbacks, and scripted test answers all operate on the underlying choice values rather than their display labels.
+
+<a name="searching"></a>
+### Searching
+
+A `searchable` menu filters options you've already loaded into memory, which isn't practical when picking from a large table. Instead, use `search` to query matching options as the user types. Laravel calls your closure with the current search text (starting with an empty string when the prompt opens) and displays the `Choice` items you return:
+
+```rust
+use laravel::console::Choice;
+
+let user_id = console
+    .search("Which user?", |query: String| async move {
+        let users = User::query()
+            .filter(User::name.contains(&query))
+            .limit(10)
+            .get()
+            .await?;
+
+        Ok(users.into_iter().map(|user| Choice::new(user.id, user.name)))
+    })
+    .placeholder("Search by name")
+    .await?;
+```
+
+Laravel waits for each query to finish before redrawing the list, so keep the query fast and limit the number of rows returned. If your closure returns an error, the prompt fails with `PromptError::Search`.
+
+You may also chain `.validate(...)` to check the chosen value before the prompt accepts it:
+
+```rust
+let user_id = console
+    .search("Which user?", search_users)
+    .validate(|&id| {
+        if id == 1 {
+            Err("That user is protected.")
+        } else {
+            Ok(())
+        }
+    })
+    .await?;
+```
+
+Because a search prompt can't define a default value, it fails with `PromptError::NonInteractive` when the command [runs unattended](#running-unattended). Accept the value as a command argument as well, and only prompt when the caller omits it.
 
 <a name="autocomplete-and-multiline-answers"></a>
 ### Autocomplete and multiline answers
@@ -481,7 +627,7 @@ let description = console.ask("Describe your project").multiline().await?;
 <a name="running-unattended"></a>
 ### Running unattended
 
-When a deploy script or cron job runs your command, nobody is present to answer interactive prompts. Pass `--no-interaction` (`-n`) to automatically answer every prompt with its default value. Laravel also enters non-interactive mode automatically when stdin is not attached to a terminal. Every prompt (including confirmations) must define a `.default(..)` in non-interactive mode, or the command fails with `PromptError::NonInteractive`.
+When a deploy script or cron job runs your command, nobody is present to answer interactive prompts. Pass `--no-interaction` (`-n`) to automatically answer every prompt with its default value. Laravel also enters non-interactive mode automatically when stdin is not attached to a terminal. Every prompt that runs in non-interactive mode (including confirmations) needs a `.default(..)`, or the command fails with `PromptError::NonInteractive`. Because `search` prompts can't have a default, skip them when the caller supplies the value on the command line.
 
 Because `--quiet` does not disable prompts on its own, pass both flags for fully unattended runs:
 
@@ -757,7 +903,9 @@ async fn it_creates_a_user(app: Application) {
 }
 ```
 
-Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values (like `Environment::Staging`). Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default.
+Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values (like `Environment::Staging`). For search prompts, call `expects_search` with the prompt text, search query, and selected value (for example, `.expects_search("Which user?", "tay", 1)`). Laravel runs your search closure with that query and fails the test if the selected value isn't among the results.
+
+Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default.
 
 To test signal traps, send a simulated signal with `sends_signal`:
 

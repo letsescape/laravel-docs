@@ -12,6 +12,7 @@
     - [Downloading files](#downloading-files)
     - [File URLs](#file-urls)
     - [Temporary URLs](#temporary-urls)
+    - [File paths](#file-paths)
     - [File metadata](#file-metadata)
 - [Storing files](#storing-files)
     - [Streaming large files](#streaming-large-files)
@@ -141,7 +142,9 @@ AWS_URL=https://cdn.example.com
 
 `AWS_URL` sets the base URL for [public file URLs](#file-urls), for example a CDN domain. Your bucket's policy controls whether files are publicly readable; Laravel never alters object ACLs, so generating a public URL for a private bucket does not expose the file.
 
-To configure an additional S3 bucket, add an `S3Disk` in `src/config/filesystems.rs`. You may chain `credentials`, `endpoint`, `path_style`, and `public_url` to customize the disk:
+Set `AWS_PREFIX` to store files under a prefix. With `AWS_PREFIX=team`, writing `reports/may.pdf` creates the object `team/reports/may.pdf`. Public and temporary URLs include `team/`, while listings return `reports/may.pdf`.
+
+To configure another disk, add an `S3Disk` in `src/config/filesystems.rs`:
 
 ```rust
 use laravel::config::filesystems::S3Disk;
@@ -149,6 +152,7 @@ use laravel::config::filesystems::S3Disk;
 filesystems.add_disk(
     "documents",
     S3Disk::new("acme-documents", "eu-west-1")
+        .prefix("team")
         .credentials(
             env.get::<String>("DOCS_AWS_ACCESS_KEY_ID").unwrap_or_default(),
             env.get::<String>("DOCS_AWS_SECRET_ACCESS_KEY").unwrap_or_default(),
@@ -158,6 +162,25 @@ filesystems.add_disk(
         .public_url("https://documents.example.com"),
 );
 ```
+
+<a name="s3-timeouts"></a>
+#### Timeouts
+
+By default, an S3 disk waits up to 3.1 seconds to open a connection, and once connected it has no request timeout. To cap how long S3 operations can wait, chain `connect_timeout` and `timeout` onto your `S3Disk` configuration:
+
+```rust
+use laravel::config::filesystems::S3Disk;
+use laravel::time::ToSpan;
+
+filesystems.add_disk(
+    "documents",
+    S3Disk::new("acme-documents", "eu-west-1")
+        .connect_timeout(5.seconds())
+        .timeout(30.seconds()),
+);
+```
+
+The `timeout` limit applies to each individual request attempt (the AWS SDK retries timed-out attempts automatically) and includes the time spent uploading a file's contents, so choose a value large enough for your biggest uploads.
 
 <a name="read-through-disks"></a>
 ### Read-through disks
@@ -324,6 +347,18 @@ let url = storage::temporary_url("invoices/1.pdf", 5.minutes()).await?;
 
 On a local disk, Laravel signs the URL with `APP_KEY` and serves it from the disk's [mount](#the-public-disk). On S3 and Laravel Cloud, the presigned URL directs the browser straight to your bucket.
 
+To generate a temporary URL that tells the browser to download the file instead of displaying it, call `temporary_url` on a `storage::download` response. You may also use `name` to suggest a filename and `content_type` to set the file's MIME type:
+
+```rust
+let url = storage::download("invoices/1.pdf")?
+    .name("Invoice.pdf")
+    .content_type("application/pdf")
+    .temporary_url(5.minutes())
+    .await?;
+```
+
+For an inline preview, use `storage::response("invoices/1.pdf")?` instead.
+
 You can also let browsers upload directly to a disk (avoiding routing large files like videos through your application server on S3 or Laravel Cloud) using `temporary_upload_url`, which returns the signed URL, HTTP method, and required headers:
 
 ```rust
@@ -331,6 +366,33 @@ let upload = storage::temporary_upload_url("incoming/video.mp4", 5.minutes()).aw
 
 // Send upload.url, upload.method, and upload.headers to the browser...
 ```
+
+To require the browser to send a particular `Content-Type` header, use `temporary_upload_url_with_type`:
+
+```rust
+let upload = storage::temporary_upload_url_with_type(
+    "incoming/video.mp4", 5.minutes(), "video/mp4",
+).await?;
+```
+
+This URL requires the `Content-Type: video/mp4` header, but a client can send that header even when uploading a text file. If your application only accepts MP4 videos, validate the uploaded file before processing it.
+
+<a name="file-paths"></a>
+### File paths
+
+Some tools only work with a real file on disk, like an image library or a command-line program. On a local disk, the `path` method returns where a file lives on the filesystem, and an empty path returns the disk's root. It returns `None` for non-local disks like S3 or Laravel Cloud buckets, where you should read the file's bytes instead:
+
+```rust
+use laravel::storage;
+
+if let Some(path) = storage::disk("local")?.path("imports/orders.csv")? {
+    // Hand `path` to a program that reads files...
+}
+```
+
+The `storage::path` function does the same for the default disk.
+
+A [read-through disk](#read-through-disks) returns its primary disk's path, even for a file that so far exists only on its fallback, and a [fake](#testing) disk returns a path inside its temporary directory. Neither the file nor its parent directories have to exist yet, so make sure the directory exists (for example with `make_directory`) before handing the path to a program that writes to it. Laravel's own reads and writes refuse a symbolic link that leads outside the disk's root, but a program you hand the path to follows it.
 
 <a name="file-metadata"></a>
 ### File metadata

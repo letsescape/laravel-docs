@@ -39,7 +39,7 @@ If you use Inertia's [server-side rendering](inertia.md#server-side-rendering), 
 <a name="what-goes-on-the-server"></a>
 ## What goes on the server
 
-The binary holds your Go code and your views, but your application still reads a few directories while it runs. Put these next to the binary on your server:
+The binary holds your Go code, your views, and your [translations](localization.md), but your application still reads a few directories while it runs. Put these next to the binary on your server:
 
 - `public/`, which holds the assets that `npm run build` writes to `public/build/`
 - `storage/`, which your application writes to, such as for uploads and log files

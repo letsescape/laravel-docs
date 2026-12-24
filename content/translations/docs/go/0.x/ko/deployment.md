@@ -47,8 +47,8 @@ Inertia의 [server-side rendering](inertia.md#server-side-rendering)을 사용�
 <!-- ## What goes on the server -->
 ## What goes on the server
 
-<!-- The binary holds your Go code and your views, but your application still reads a few directories while it runs. Put these next to the binary on your server: -->
-바이너리에 Go 코드와 뷰가 포함돼 있지만 실행 중에도 몇몇 디렉터리를 읽습니다. 서버에서 다음 디렉터리를 바이너리 옆에 두세요.
+<!-- The binary holds your Go code, your views, and your [translations](localization.md), but your application still reads a few directories while it runs. Put these next to the binary on your server: -->
+바이너리에는 Go 코드, 뷰, [translations](localization.md)이 포함되어 있지만, 애플리케이션은 실행 중에도 몇몇 디렉터리를 읽습니다. 서버에서 이 디렉터리들을 바이너리 옆에 배치합니다:
 
 <!--
 - `public/`, which holds the assets that `npm run build` writes to `public/build/`

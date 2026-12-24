@@ -521,21 +521,18 @@ MySQL and MariaDB can't search rows that aren't committed yet, and a test's rows
 <a name="vector-similarity"></a>
 ### Vector similarity
 
-Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row (for example, one returned by an AI model) and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. Create the column with [`table.Vector`](schema.md#vector-columns).
+Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. Create the column with [`table.Vector`](schema.md#vector-columns).
 
-To store an embedding, wrap it in `db.Vector`, which is a `[]float32`:
+With the [AI SDK](ai.md#querying-embeddings), wrap plain text in `db.Embed` when inserting or updating rows and Laravel generates the embedding automatically before running the query:
 
 ```go
-// The embedding your AI provider returns for the document's text...
-embedding := []float32{0.12, -0.53, 0.88}
-
 err := db.Table("documents").Insert(ctx, db.Values{
-	"title":     "Napa Valley wineries",
-	"embedding": db.Vector(embedding),
+	"title":     "Napa Valley Guide",
+	"embedding": db.Embed("Napa Valley has great wine."),
 })
 ```
 
-`WhereVectorSimilarTo(column, embedding, minSimilarity)` filters to rows whose similarity to the embedding is at least `minSimilarity`, ordering the closest matches first. Similarity scores range from 0 to 1, where 1 represents an exact match:
+`WhereVectorSimilarTo(column, target, minSimilarity)` filters to rows whose similarity to the target is at least `minSimilarity`, ordering the closest matches first. Cosine similarity ranges from -1 to 1, where vectors pointing in the same direction score 1, perpendicular vectors score 0, and opposite vectors score -1. Passing a plain string generates and caches the search embedding automatically:
 
 ```go
 type Document struct {
@@ -545,12 +542,23 @@ type Document struct {
 }
 
 documents, err := db.Table("documents").
+	WhereVectorSimilarTo("embedding", "best wineries in Napa Valley", 0.4).
+	Limit(10).
+	Get[Document](ctx)
+```
+
+If you already hold an embedding vector (such as a `db.Vector`, `ai.Embedding`, or `[]float32` read back from another row), pass it directly to `Insert`, `WhereVectorSimilarTo`, or `OrderByVectorDistance` instead:
+
+```go
+embedding := db.Vector{0.12, -0.53, 0.88}
+
+documents, err := db.Table("documents").
 	WhereVectorSimilarTo("embedding", embedding, 0.4).
 	Limit(10).
 	Get[Document](ctx)
 ```
 
-The embedding you search with must have as many dimensions as the column. To find the closest rows however similar they are, like the five documents nearest to the document a reader is viewing, use `OrderByVectorDistance("embedding", document.Embedding)` with a limit. A stored vector scans into a `db.Vector` field, which you may pass to either method as it is.
+The embedding you search with must have as many dimensions as the column. To find the closest rows however similar they are, such as the five documents nearest to a search phrase or to the document a reader is viewing, use `OrderByVectorDistance("embedding", document.Embedding)` (or pass a plain string) with a limit. A stored vector scans into a `db.Vector` field, which you may pass to either method as it is. To learn more about generating, caching, and querying embeddings, check out the [AI SDK guide](ai.md#querying-embeddings).
 
 <a name="ordering-grouping-limit-and-offset"></a>
 ## Ordering, grouping, limit, and offset

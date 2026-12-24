@@ -662,6 +662,25 @@ func Update(r *web.Request) *web.Response {
 err := storage.Delete(r, "avatars/1.png")
 ```
 
+<!-- To delete several files at once, pass their paths to `storage.DeleteMany`. On S3 and Laravel Cloud disks, each request deletes up to 1,000 files: -->
+여러 파일을 한 번에 삭제하려면 해당 경로를 `storage.DeleteMany`에 전달합니다. S3 및 Laravel Cloud 디스크에서는 요청당 최대 1,000개의 파일을 삭제합니다:
+
+```go
+err := storage.DeleteMany(r, []string{"reports/january.csv", "reports/february.csv"})
+```
+
+<!-- If some of the files can't be deleted, Laravel still deletes the others and returns a `*storage.DeleteError`, which lists each remaining path and the reason: -->
+일부 파일을 삭제할 수 없는 경우에도 Laravel은 나머지 파일을 삭제하고, 삭제되지 않은 각 경로와 그 이유가 나열된 `*storage.DeleteError`를 반환합니다:
+
+```go
+err := storage.DeleteMany(r, paths)
+if failed, ok := errors.AsType[*storage.DeleteError](err); ok {
+	for _, failure := range failed.Failures {
+		slog.WarnContext(r, "file not deleted", "path", failure.Path, "error", failure.Err)
+	}
+}
+```
+
 <a name="directories"></a>
 <!-- ## Directories -->
 ## Directories

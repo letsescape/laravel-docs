@@ -92,7 +92,9 @@ let users: Vec<User> = active.order_by("id").limit(20).get().await?;
 | --- | --- |
 | `get::<T>()` | Every row, as `Vec<T>` |
 | `first::<T>()` | The first row, or `None` |
+| `first_or_fail::<T>()` | The first row, or a `404` if no row matches |
 | `find::<T>(id)` | The row whose `id` column equals `id`, or `None` |
+| `find_or_fail::<T>(id)` | The row with the given `id`, or a `404` if no row matches |
 | `sole::<T>()` | The only matching row. Fails with a `404` when no row matches, and a `500` when several do |
 | `value::<T>(column)` | One column of the first row, or `None` |
 | `pluck::<T>(column)` | One column of every row, as `Vec<T>` |
@@ -100,12 +102,14 @@ let users: Vec<User> = active.order_by("id").limit(20).get().await?;
 -->
 | 메서드 | 반환값 |
 | --- | --- |
-| `get::<T>()` | 모든 행을 `Vec<T>` 형식으로 반환 |
+| `get::<T>()` | 모든 행을 `Vec<T>`로 반환 |
 | `first::<T>()` | 첫 번째 행 또는 `None` |
-| `find::<T>(id)` | `id` 열이 `id`와 같은 행 또는 `None` |
-| `sole::<T>()` | 조건에 일치하는 유일한 행. 일치하는 행이 없으면 `404`로 실패하고, 여러 행이 일치하면 `500`로 실패함 |
-| `value::<T>(column)` | 첫 번째 행의 한 열 또는 `None` |
-| `pluck::<T>(column)` | 모든 행의 한 열을 `Vec<T>` 형태로 반환 |
+| `first_or_fail::<T>()` | 첫 번째 행. 일치하는 행이 없으면 `404` |
+| `find::<T>(id)` | `id` 컬럼이 `id`와 같은 행 또는 `None` |
+| `find_or_fail::<T>(id)` | 지정된 `id`을 가진 행. 일치하는 행이 없으면 `404` |
+| `sole::<T>()` | 일치하는 유일한 행. 일치하는 행이 없으면 `404`로, 여러 행이 일치하면 `500`로 실패 |
+| `value::<T>(column)` | 첫 번째 행의 한 컬럼 또는 `None` |
+| `pluck::<T>(column)` | 모든 행의 한 컬럼을 `Vec<T>`로 반환 |
 | `exists()` | 일치하는 행이 있는지 여부 |
 
 <!-- Specify the row type with a type annotation or turbofish (`first::<User>()`): -->
@@ -125,15 +129,25 @@ let titles: Vec<String> = db::table("posts")
     .await?;
 ```
 
-<!-- To turn a missing row into a `404` response, use `or_abort` from the prelude: -->
-행이 없을 때 `404` 응답으로 변환하려면 prelude의 `or_abort`를 사용하세요.
+<!-- If the page needs a particular row, use `find_or_fail` to look it up by ID. When the row is missing, Laravel returns a `404` response: -->
+페이지에 특정 행이 필요한 경우 `find_or_fail`을 사용하여 ID로 조회합니다. 행이 없으면 Laravel은 `404` 응답을 반환합니다:
 
 ```rust
 pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<User>> {
-    let user: User = db::table("users").find(id).await?.or_abort(404)?;
+    let user: User = db::table("users").find_or_fail(id).await?;
 
     Ok(Json(user))
 }
+```
+
+<!-- To return a `404` when no row matches another condition, use `first_or_fail`: -->
+다른 조건과 일치하는 행이 없을 때 `404`을 반환하려면 `first_or_fail`을 사용합니다:
+
+```rust
+let user: User = db::table("users")
+    .filter(col("email").eq("taylor@laravel.com"))
+    .first_or_fail()
+    .await?;
 ```
 
 <!-- You may also decode rows into a tuple, matching the selected columns in order. For example, you can select two columns as pairs and collect them into a `HashMap`: -->
@@ -179,8 +193,8 @@ let rating: Option<f64> = db::table("reviews").avg("stars").await?;
 <!-- ### Chunking and streaming -->
 ### Chunking and streaming
 
-<!-- When you need to work through thousands of rows, you don't want them all in memory at once. `chunk_by_id` returns a stream of pages of rows, ordered by an integer key. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads: -->
-수천 개의 행을 처리해야 할 때는 모든 행을 한꺼번에 메모리에 올리고 싶지 않을 것입니다. `chunk_by_id`는 정수 키 순서로 정렬된 행 페이지의 스트림을 반환합니다. 각 페이지는 이전 페이지의 마지막 키 다음부터 시작하므로, 루프에서 읽은 행을 수정하거나 삭제할 수 있습니다:
+<!-- When you need to work through thousands of rows, you don't want them all in memory at once. `chunk_by_id` returns a stream of pages of rows ordered by a unique, non-null key, such as an integer, UUID, ULID, or string. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads: -->
+수천 개의 행을 처리해야 할 때는 모든 행을 한 번에 메모리에 올리지 않는 것이 좋습니다. `chunk_by_id`은 정수, UUID, ULID 또는 문자열과 같이 고유하고 null이 아닌 키를 기준으로 정렬된 행의 페이지 스트림을 반환합니다. 각 페이지는 이전 페이지의 마지막 키 다음에서 시작하므로 반복문에서 읽은 행을 업데이트하거나 삭제할 수 있습니다:
 
 ```rust
 use laravel::db::{self, col, values};
@@ -354,33 +368,35 @@ where "published" = $1
 <!-- Multiple `filter` calls are combined with `and`, and each call is wrapped in its own parentheses in the generated SQL. Because each call is isolated this way, an `or` (`|`) inside one `filter` call will never bypass constraints added by another `filter` call. -->
 여러 `filter` 호출은 `and`로 결합되며 생성되는 SQL에서 각 호출은 별도의 괄호로 감싸집니다. 이렇게 분리되므로 한 `filter` 안의 `or`(`|`)가 다른 `filter`로 추가한 조건을 우회하지 않습니다.
 
-<!-- A condition is a value, so you may name it, pass it to a function, and build it in a loop. `db::any` and `db::all` combine a list of conditions, and `filter` skips `None` values, which is handy when building search forms with optional filters: -->
-조건은 값이므로 이름을 붙이고 함수로 전달하며 반복문에서 만들 수 있습니다. `db::any`와 `db::all`은 조건 목록을 결합하고, `filter`는 `None` 값을 건너뜁니다. 이는 선택적 필터를 가진 검색 폼을 만들 때 유용합니다.
+<!-- A condition is a value, so you may name it, pass it to a function, and build it in a loop. To match any condition in a list, use `db::any`. To match every condition, use `db::all`. -->
+조건은 값이므로 이름을 붙이거나 함수에 전달하고 반복문에서 만들 수 있습니다. 목록의 조건 중 하나라도 일치시키려면 `db::any`을 사용합니다. 모든 조건을 일치시키려면 `db::all`을 사용합니다.
+
+<!-- On a search form, you usually want to skip fields the user left blank. `eq_if_some` and `contains_if_some` apply `eq` and `contains` only when you supply a value. For `None`, they return `None`, which `filter` skips. -->
+검색 폼에서는 보통 사용자가 비워 둔 필드를 건너뜁니다. `eq_if_some`과 `contains_if_some`은 값을 제공한 경우에만 각각 `eq`와 `contains`을 적용합니다. `None`인 경우에는 `None`를 반환하며, `filter`은 이를 건너뜁니다.
+
+<!-- For example, this handler reads its filters from the [query string](requests.md#query-string-input). A request to `/users?role=admin&name=Taylor` finds admins whose names contain "Taylor". If you supply both a name and an email address, `db::any_present` joins those conditions with `or`. If you supply neither, Laravel filters only by role: -->
+예를 들어 이 핸들러는 [query string](requests.md#query-string-input)에서 필터를 읽습니다. `/users?role=admin&name=Taylor`에 대한 요청은 이름에 "Taylor"가 포함된 관리자를 찾습니다. 이름과 이메일 주소를 모두 제공하면 `db::any_present`가 해당 조건을 `or`로 결합합니다. 어느 것도 제공하지 않으면 Laravel은 역할로만 필터링합니다:
 
 ```rust
-use laravel::db::{self, Condition, col};
+use laravel::db::{self, col};
 use laravel::prelude::*;
 
-#[laravel::input]
-#[validate(anyone)]
+#[laravel::query]
 pub struct UserSearch {
     role: Option<String>,
     name: Option<String>,
     email: Option<String>,
 }
 
-pub async fn index(search: Valid<UserSearch>) -> laravel::Result<Json<Vec<User>>> {
-    let terms: Vec<Condition> = [
-        search.name.as_deref().map(|name| col("name").contains(name)),
-        search.email.as_deref().map(|email| col("email").contains(email)),
-    ]
-    .into_iter()
-    .flatten()
-    .collect();
-
+pub async fn index(
+    Query(search): Query<UserSearch>,
+) -> laravel::Result<Json<Vec<User>>> {
     let users = db::table("users")
-        .filter(search.role.as_deref().map(|role| col("role").eq(role)))
-        .when(!terms.is_empty(), |query| query.filter(db::any(terms)))
+        .filter(col("role").eq_if_some(search.role))
+        .filter(db::any_present([
+            col("name").contains_if_some(search.name),
+            col("email").contains_if_some(search.email),
+        ]))
         .get()
         .await?;
 
@@ -388,8 +404,8 @@ pub async fn index(search: Valid<UserSearch>) -> laravel::Result<Json<Vec<User>>
 }
 ```
 
-<!-- The handler checks for an empty list before it filters, because `db::any` of no conditions matches no rows, while an empty search form should show everyone. `db::all` of no conditions matches every row. -->
-조건이 없는 `db::any`는 어떤 행과도 일치하지 않지만 빈 검색 폼은 모두를 보여줘야 하므로 핸들러는 필터링 전에 목록이 비었는지 확인합니다. 조건이 없는 `db::all`은 모든 행과 일치합니다.
+<!-- An empty search form shows everyone. In contrast, `db::any` with no conditions matches no rows. `db::all` with no conditions matches every row. -->
+검색 폼이 비어 있으면 모든 사용자가 표시됩니다. 반면 조건이 없는 `db::any`은 어떤 행과도 일치하지 않습니다. 조건이 없는 `db::all`은 모든 행과 일치합니다.
 
 <a name="lists-and-ranges"></a>
 <!-- ### Lists and ranges -->
@@ -618,25 +634,25 @@ let articles = db::table("articles")
 <!-- ### Vector similarity -->
 ### Vector similarity
 
-<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row (for example, an embedding returned by an AI model) and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. -->
-벡터 검색은 정확한 단어 일치가 아닌 의미를 기준으로 행을 찾습니다. 각 행에 벡터 임베딩(예: AI 모델이 반환한 임베딩)을 저장하고 대상 임베딩과 가장 가까운 행을 조회하세요. 벡터 쿼리는 [pgvector](https://github.com/pgvector/pgvector) 확장이 설치된 PostgreSQL과 MariaDB 11.7 이상에서 실행됩니다.
+<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. -->
+벡터 검색은 단어의 정확한 일치 여부가 아니라 의미를 기준으로 행을 찾습니다. 각 행에 벡터 임베딩을 저장하고 대상 임베딩에 가장 가까운 행을 쿼리합니다. 벡터 쿼리는 [pgvector](https://github.com/pgvector/pgvector) 확장 기능이 설치된 PostgreSQL과 MariaDB 11.7 이상에서 실행됩니다.
 
-<!-- To store an embedding, wrap it in `db::vector`: -->
-임베딩을 저장하려면 `db::vector`으로 감싸세요:
+<!-- With the [AI SDK](ai.md#querying-embeddings) (`ai` feature) enabled, you can pass a plain string directly to `db::vector` when inserting rows, and Laravel generates the embedding automatically before running the query: -->
+[AI SDK](ai.md#querying-embeddings)(`ai` 기능)를 활성화하면 행을 삽입할 때 일반 문자열을 `db::vector`에 직접 전달할 수 있으며, Laravel은 쿼리를 실행하기 전에 임베딩을 자동으로 생성합니다:
 
 ```rust
 use laravel::db::{self, values};
 
-// The embedding your AI provider returns for the document's text...
-let embedding: Vec<f32> = vec![0.12, -0.53, 0.88];
-
 db::table("documents")
-    .insert(values! { title: "Napa Valley wineries", embedding: db::vector(&embedding) })
+    .insert(values! {
+        title: "Napa Valley Guide",
+        embedding: db::vector("Napa Valley has great wine."),
+    })
     .await?;
 ```
 
-<!-- `similar_to(column, embedding, min_similarity)` filters to rows whose similarity to the embedding is at least `min_similarity`, ordering the closest matches first. Cosine similarity ranges from -1 to 1. Vectors pointing in the same direction score 1, perpendicular vectors score 0, and vectors pointing in opposite directions score -1: -->
-`similar_to(column, embedding, min_similarity)`는 임베딩과의 유사도가 `min_similarity` 이상인 행으로 필터링하고 가장 가까운 결과부터 정렬합니다. 코사인 유사도 범위는 -1부터 1입니다. 같은 방향의 벡터는 1, 수직인 벡터는 0, 반대 방향의 벡터는 -1입니다.
+<!-- `similar_to(column, embedding, min_similarity)` filters to rows whose similarity to the target is at least `min_similarity`, ordering the closest matches first. Cosine similarity ranges from -1 to 1, where vectors pointing in the same direction score 1, perpendicular vectors score 0, and opposite vectors score -1. Passing a plain string generates and caches the search embedding automatically: -->
+`similar_to(column, embedding, min_similarity)`는 대상과의 유사도가 `min_similarity` 이상인 행을 필터링하고 가장 유사한 결과부터 정렬합니다. 코사인 유사도의 범위는 -1부터 1까지이며, 같은 방향을 가리키는 벡터의 점수는 1, 서로 수직인 벡터의 점수는 0, 반대 방향인 벡터의 점수는 -1입니다. 일반 문자열을 전달하면 검색 임베딩이 자동으로 생성되고 캐시됩니다:
 
 ```rust
 #[derive(db::FromRow)]
@@ -646,14 +662,27 @@ pub struct Document {
 }
 
 let documents: Vec<Document> = db::table("documents")
+    .similar_to("embedding", "best wineries in Napa Valley", 0.4)
+    .limit(10)
+    .get()
+    .await?;
+```
+
+<!-- If you already have an embedding vector (such as an `ai::Embedding`, `Vec<f32>`, `&[f32]`, or a `db::Vector` read back from another row), pass it directly to `db::vector` or `similar_to` instead: -->
+이미 임베딩 벡터가 있다면(예: `ai::Embedding`, `Vec<f32>`, `&[f32]` 또는 다른 행에서 읽어 온 `db::Vector`) 대신 이를 `db::vector` 또는 `similar_to`에 직접 전달합니다:
+
+```rust
+let embedding: Vec<f32> = vec![0.12, -0.53, 0.88];
+
+let documents: Vec<Document> = db::table("documents")
     .similar_to("embedding", &embedding, 0.4)
     .limit(10)
     .get()
     .await?;
 ```
 
-<!-- The embedding you search with must have as many dimensions as the column. For more control, `col("embedding").cosine_distance(&embedding)` is an expression you may select, filter, and order by. To read a stored vector back, decode it into `db::Vector`, which you may pass to `similar_to` as it is. -->
-검색에 사용하는 임베딩의 차원 수는 컬럼과 같아야 합니다. 더 세밀히 제어하려면 선택, 필터링, 정렬에 사용할 수 있는 `col("embedding").cosine_distance(&embedding)` 표현식을 사용하세요. 저장한 벡터는 `db::Vector`로 디코딩하여 그대로 `similar_to`에 전달할 수 있습니다.
+<!-- The embedding you search with must have as many dimensions as the column. For more control, `col("embedding").cosine_distance(...)` accepts either a string or a vector and returns an expression you may select, filter, and order by. To learn more about generating, caching, and querying embeddings, check out the [AI SDK guide](ai.md#querying-embeddings). -->
+검색에 사용하는 임베딩의 차원 수는 컬럼의 차원 수와 같아야 합니다. 더 세밀하게 제어하려면 문자열 또는 벡터를 받아 선택, 필터링, 정렬에 사용할 수 있는 표현식을 반환하는 `col("embedding").cosine_distance(...)`을 사용합니다. 임베딩의 생성, 캐싱, 쿼리에 대한 자세한 내용은 [AI SDK guide](ai.md#querying-embeddings)을 참고하세요.
 
 <a name="ordering-grouping-limit-and-offset"></a>
 <!-- ## Ordering, grouping, limit, and offset -->
@@ -723,6 +752,15 @@ db::table("users").order_by("id").for_page(3, 15); // limit 15 offset 30
 
 <!-- To read the current page from the request and generate pagination links automatically, use `paginate` instead. To learn more, check out the [Pagination](pagination.md) guide. -->
 요청에서 현재 페이지를 읽고 페이지네이션 링크를 자동 생성하려면 `paginate`를 사용하세요. 자세한 내용은 [Pagination](pagination.md) 가이드를 참고하세요.
+
+<!-- To remove a limit or offset that a query already has, such as one set by a shared helper, call `without_limit` or `without_offset`: -->
+공유 헬퍼에서 설정한 제한이나 오프셋처럼 쿼리에 이미 설정된 제한 또는 오프셋을 제거하려면 `without_limit` 또는 `without_offset`을 호출합니다:
+
+```rust
+let page = db::table("users").order_by("id").for_page(3, 15);
+
+let every_user = page.without_limit().without_offset();
+```
 
 <a name="conditional-clauses"></a>
 <!-- ## Conditional clauses -->

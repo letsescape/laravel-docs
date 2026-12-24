@@ -16,6 +16,7 @@
 - [Authorization and rules from the request](#request-hooks)
     - [Authorizing the request](#authorizing-the-request)
     - [Adding rules from the request](#adding-rules-from-the-request)
+- [Live validation with Precognition](#precognition)
 - [Validating in a handler](#validating-in-a-handler)
     - [Adding errors after validation](#adding-errors-after-validation)
 - [Validating outside a request](#validating-outside-a-request)
@@ -212,8 +213,8 @@ pub struct EditProfile {
 <!-- ### Enum and ID fields -->
 ### Enum and ID fields
 
-<!-- A form often offers a fixed set of choices, such as whether a new post is a draft or published right away. To accept one of those choices, declare the field as your own enum and derive `Enum` for it, as you would for an [enum column](models.md#enum-columns). The field then accepts only the variants' Serde names, so with `#[serde(rename_all = "snake_case")]`, `visibility=published` decodes to `Visibility::Published` and `visibility=archived` fails validation: -->
-폼에서는 새 게시물을 임시 저장할지 바로 게시할지와 같이 고정된 선택지를 제공하는 경우가 많습니다. 이러한 선택지 중 하나를 받으려면 필드를 직접 정의한 enum으로 선언하고 [enum column](models.md#enum-columns)에서처럼 `Enum`를 derive합니다. 그러면 필드는 variant의 Serde 이름만 허용하므로, `#[serde(rename_all = "snake_case")]`를 사용하면 `visibility=published`는 `Visibility::Published`로 디코딩되고 `visibility=archived`는 유효성 검증에 실패합니다:
+<!-- A new post may be a draft or published right away, but only existing posts may be archived. Derive `Enum` for the field's type, as you would for an [enum column](models.md#enum-columns). Then pass the variants you allow when creating a post to `one_of`: -->
+새 게시물은 초안으로 두거나 바로 게시할 수 있지만, 기존 게시물만 보관할 수 있습니다. [enum column](models.md#enum-columns)과 마찬가지로 필드 타입에 `Enum`을 derive합니다. 그런 다음 게시물을 생성할 때 허용할 variant를 `one_of`에 전달합니다:
 
 ```rust
 use laravel::prelude::*;
@@ -224,18 +225,20 @@ use serde::{Deserialize, Serialize};
 pub enum Visibility {
     Draft,
     Published,
+    Archived,
 }
 
 #[laravel::input]
 pub struct StorePost {
     #[validate(required, max_length(255))]
     title: String,
+    #[validate(one_of([Visibility::Draft, Visibility::Published]))]
     visibility: Visibility,
 }
 ```
 
-<!-- Rules like `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name. -->
-`one_of` 및 `distinct` 같은 규칙은 variant를 Serde 이름으로 비교하므로, variant의 Rust 이름 대신 `one_of("draft")`를 작성합니다.
+<!-- Laravel compares variants by their Serde names, so `visibility=published` decodes to `Visibility::Published` and `visibility=archived` fails validation. You may also pass variants to `not_one_of`, `contains`, `doesnt_contain`, and [conditional rules](#conditional-rules). -->
+Laravel은 Serde 이름으로 variant를 비교하므로 `visibility=published`은 `Visibility::Published`으로 디코딩되고 `visibility=archived`은 유효성 검증에 실패합니다. `not_one_of`, `contains`, `doesnt_contain`, [conditional rules](#conditional-rules)에도 variant를 전달할 수 있습니다.
 
 <!-- Some applications wrap IDs in their own types, so a `CategoryId` can't be passed where a `UserId` belongs. Derive `Newtype` for such a wrapper, and the field accepts and validates the same input as the type it wraps: -->
 일부 애플리케이션은 ID를 자체 타입으로 감싸므로, `UserId`이 들어갈 자리에 `CategoryId`를 전달할 수 없습니다. 이러한 래퍼에 `Newtype`를 파생시키면 필드가 감싸진 타입과 동일한 입력을 받아 유효성을 검사합니다:
@@ -627,25 +630,8 @@ pub struct UpdateProfile {
 }
 ```
 
-<!-- If a type needs a `rules` function too, implement `ValidatesRequest` yourself instead of using these attributes. For a form that any logged-in user may submit, have `authorize` return `request.authenticated()`: -->
-타입에 `rules`도 필요하면 이러한 속성 대신 `ValidatesRequest`를 직접 구현합니다. 로그인한 사용자가 제출할 수 있는 폼에서는 `authorize`가 `request.authenticated()`를 반환하도록 합니다.
-
-```rust
-impl ValidatesRequest for UpdateProfile {
-    async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
-    }
-
-    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
-        // Add rules that depend on the request...
-
-        Ok(rules)
-    }
-}
-```
-
-<!-- When `authorize` returns `false`, a guest gets a `403` rather than a redirect to your login page. If guests should be sent to log in, attach the [`Authenticate`](authentication.md#protecting-routes) middleware to the form's route. -->
-`authorize`가 `false`를 반환하면 게스트는 로그인 페이지 리다이렉트가 아닌 `403`을 받습니다. 로그인으로 보내려면 폼 라우트에 [`Authenticate`](authentication.md#protecting-routes) 미들웨어를 붙입니다.
+<!-- If you write your own `authorize` method and return `false`, a guest gets a `403` rather than a redirect to your login page. To send guests to log in, attach the [`Authenticate`](authentication.md#protecting-routes) middleware to the form's route. -->
+직접 `authorize` 메서드를 작성하고 `false`을 반환하면, 게스트는 로그인 페이지로 리다이렉트되는 대신 `403`을 받습니다. 게스트를 로그인 페이지로 보내려면 폼의 라우트에 [`Authenticate`](authentication.md#protecting-routes) 미들웨어를 연결합니다.
 
 <a name="authorizing-with-a-policy"></a>
 <!-- #### Authorizing with a policy -->
@@ -665,33 +651,43 @@ pub struct UpdatePost {
 }
 ```
 
-<!-- On a route like `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, typically a `403` with its message. For a method without a record, leave out the arguments (`authorize(PostPolicy::create)`). To learn more, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form). -->
-`PUT /posts/{post}`과 같은 라우트에서 Laravel은 게시물을 찾고 현재 사용자에 대해 `PostPolicy::update`을 확인합니다. 거부되면 정책의 응답을 받으며, 일반적으로 해당 메시지가 포함된 `403`입니다. 레코드가 없는 메서드의 경우 인수를 생략하세요(`authorize(PostPolicy::create)`). 자세한 내용은 인가 가이드의 [authorizing a form](authorization.md#authorizing-a-form) 섹션을 참조하세요.
+<!-- On a route like `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, typically a `403` with its message. -->
+`PUT /posts/{post}`와 같은 라우트에서 Laravel은 게시물을 찾아 현재 사용자에 대해 `PostPolicy::update`을 확인합니다. 거부되면 폴리시의 응답을 받으며, 일반적으로 메시지가 포함된 `403`입니다.
+
+<!-- You may omit the parameter name when it matches the model's name in snake case. Since `PostPolicy::update` expects a `Post`, Laravel looks for `{post}`: -->
+파라미터 이름이 모델 이름의 스네이크 케이스와 일치하면 생략할 수 있습니다. `PostPolicy::update`은 `Post`을 기대하므로 Laravel은 `{post}`을 찾습니다:
+
+```rust
+#[validate(authorize(PostPolicy::update, route))]
+```
+
+<!-- For a method without a record, leave out the arguments (`authorize(PostPolicy::create)`). To learn how to pass several records, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form). -->
+레코드가 없는 메서드의 경우 인수를 생략합니다(`authorize(PostPolicy::create)`). 여러 레코드를 전달하는 방법은 인가 가이드의 [authorizing a form](authorization.md#authorizing-a-form) 섹션을 참고하세요.
 
 <a name="adding-rules-from-the-request"></a>
 <!-- ### Adding rules from the request -->
 ### Adding rules from the request
 
-<!-- Sometimes a rule needs a record that the URL names. For example, say customers order a product at `POST /products/{product}/orders`, and each `Product` has a `stock` column. An order shouldn't ask for more than the product has in stock. To find the product in your `rules` function, call `request.model` with the route parameter's name: -->
-규칙이 URL의 레코드를 필요로 할 때도 있습니다. 고객이 `POST /products/{product}/orders`로 주문하고 각 `Product`에 `stock` 컬럼이 있다고 가정해 보겠습니다. 주문량은 재고를 초과해서는 안 됩니다. `rules`에서 상품을 찾으려면 라우트 파라미터 이름으로 `request.model`을 호출합니다.
+<!-- Sometimes a rule needs a record that the URL names. For example, say customers order a product at `POST /products/{product}/orders`. An order shouldn't ask for more than the product has in stock. -->
+규칙에 URL이 지정하는 레코드가 필요한 경우가 있습니다. 예를 들어 고객이 `POST /products/{product}/orders`에서 상품을 주문한다고 가정해 보겠습니다. 주문 수량은 상품의 재고를 초과해서는 안 됩니다.
+
+<!-- To add rules after Laravel authorizes the request, use `rules = Self::rules` alongside `authenticated`, `anyone`, or `authorize(...)`. Laravel passes your method the request and the rules you declared on the fields. Here, `request.model("product")` finds the product so you can limit the quantity to its current stock: -->
+Laravel이 요청을 인가한 후 규칙을 추가하려면 `rules = Self::rules`을 `authenticated`, `anyone` 또는 `authorize(...)`과 함께 사용합니다. Laravel은 요청과 필드에 선언한 규칙을 메서드에 전달합니다. 여기서는 `request.model("product")`이 상품을 찾아 수량을 현재 재고로 제한할 수 있습니다:
 
 ```rust
 use laravel::prelude::*;
-use laravel::validation::{Rule, Rules, ValidatesRequest};
+use laravel::validation::{Rule, Rules};
 
 use crate::models::Product;
 
 #[laravel::input]
+#[validate(authenticated, rules = Self::rules)]
 pub struct StoreOrder {
     #[validate(required, min_value(1))]
     quantity: u32,
 }
 
-impl ValidatesRequest for StoreOrder {
-    async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
-    }
-
+impl StoreOrder {
     async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
         let product: Product = request.model("product").await?;
 
@@ -703,26 +699,30 @@ impl ValidatesRequest for StoreOrder {
 <!-- If no product has the ID in the URL, the request gets a `404`. Laravel finds the product once per request, so your handler may also take a `product: Product` argument without another query. -->
 URL의 ID에 해당하는 상품이 없으면 `404`를 받습니다. 요청당 한 번만 상품을 조회하므로 핸들러에서 `product: Product`를 받아도 추가 쿼리가 발생하지 않습니다.
 
+<!-- You may also call [`request.bound()`](routing.md#records-in-route-parameters) here. Laravel takes the model's name in snake case, so asking for a `Product` tells Laravel to look for `{product}`: -->
+여기에서 [`request.bound()`](routing.md#records-in-route-parameters)을 호출할 수도 있습니다. Laravel은 모델 이름을 스네이크 케이스로 사용하므로, `Product`을 요청하면 Laravel이 `{product}`을 찾습니다:
+
+```rust
+let product: Product = request.bound().await?;
+```
+
 <!-- Because Laravel decodes the input into your struct before calling `rules`, you may also inspect fields on `self` when choosing which rules to add. For example, a webhook form might require an HTTPS URL for HTTP webhooks and an identifier for queue webhooks: -->
 Laravel은 `rules` 호출 전에 입력을 구조체로 디코딩하므로 추가 규칙을 고를 때 `self` 필드도 확인할 수 있습니다. 예를 들어 웹훅 폼은 HTTP 웹훅에는 HTTPS URL을, 큐 웹훅에는 식별자를 요구할 수 있습니다.
 
 ```rust
 use laravel::prelude::*;
-use laravel::validation::{Rule, Rules, ValidatesRequest};
+use laravel::validation::{Rule, Rules};
 
 #[laravel::input]
+#[validate(authenticated, rules = Self::rules)]
 pub struct StoreWebhook {
-    #[validate(required, one_of("http", "queue"))]
+    #[validate(required, one_of(["http", "queue"]))]
     kind: String,
     #[validate(required)]
     target: String,
 }
 
-impl ValidatesRequest for StoreWebhook {
-    async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
-    }
-
+impl StoreWebhook {
     async fn rules(&self, _request: &Request, rules: Rules) -> laravel::Result<Rules> {
         if self.kind == "http" {
             Ok(rules.field("target", [Rule::url(["https"])]))
@@ -731,6 +731,176 @@ impl ValidatesRequest for StoreWebhook {
         }
     }
 }
+```
+
+<a name="precognition"></a>
+<!-- ## Live validation with Precognition -->
+## Live validation with Precognition
+
+<!-- If your application uses [Inertia](inertia.md), Laravel Precognition lets you validate fields on the fly as a user fills out a form. For example, when someone writes a post, you can let them know the title is already taken before they finish writing the body, checking it against the rules on `StorePost` without saving the post. -->
+애플리케이션에서 [Inertia](inertia.md)을 사용하는 경우, Laravel Precognition을 사용하면 사용자가 폼을 작성하는 동안 필드의 유효성을 실시간으로 검증할 수 있습니다. 예를 들어 사용자가 게시글을 작성할 때 게시글을 저장하지 않고 `StorePost`의 규칙에 따라 제목을 검사하여, 본문 작성을 마치기 전에 제목이 이미 사용 중임을 알려줄 수 있습니다.
+
+<a name="enabling-precognition-on-a-route"></a>
+<!-- #### Enabling Precognition on a route -->
+#### Enabling Precognition on a route
+
+<!-- In `src/routes/web.rs`, call `precognitive` on the route that handles the form: -->
+`src/routes/web.rs`에서 폼을 처리하는 라우트에 `precognitive`을 호출합니다:
+
+```rust
+route.post("/posts", posts::store).precognitive();
+```
+
+<!-- You may also call `precognitive` on a [route group](routing.md#route-groups) to enable live validation for every route in the group: -->
+[route group](routing.md#route-groups)에 `precognitive`을 호출하여 그룹의 모든 라우트에 실시간 유효성 검증을 활성화할 수도 있습니다:
+
+```rust
+route.precognitive().group(|route| {
+    route.post("/posts", posts::store);
+    route.patch("/posts/{post}", posts::update);
+});
+```
+
+<!-- When your frontend sends a live validation request (identified by the `Precognition: true` header), Laravel matches the route and runs all of its middleware just like a normal submission. It then resolves your handler's `Valid<T>` input, runs any authorization checks, and evaluates the validation rules for the fields being checked. -->
+프런트엔드가 실시간 유효성 검증 요청을 보내면(`Precognition: true` 헤더로 식별), Laravel은 일반 제출과 마찬가지로 라우트를 매칭하고 해당 라우트의 모든 미들웨어를 실행합니다. 그런 다음 핸들러의 `Valid<T>` 입력을 해결하고 인가 검사를 수행한 후, 검사 대상 필드의 유효성 검증 규칙을 평가합니다.
+
+<!-- Once validation finishes, Laravel stops before calling your route handler. If the fields pass, Laravel responds with an empty `204 No Content` response; if they fail, it returns a `422` JSON response containing the error messages so Inertia can display them next to the form inputs. Because the handler itself never executes, your database writes and other side effects stay untouched, and any manual `request.validate()` calls inside the handler won't run during live validation. -->
+유효성 검증이 끝나면 Laravel은 라우트 핸들러를 호출하기 전에 중단합니다. 필드가 검증을 통과하면 Laravel은 빈 `204 No Content` 응답을 반환하고, 통과하지 못하면 Inertia가 폼 입력란 옆에 오류 메시지를 표시할 수 있도록 메시지가 포함된 `422` JSON 응답을 반환합니다. 핸들러 자체는 실행되지 않으므로 데이터베이스 쓰기와 그 밖의 부수 효과는 발생하지 않으며, 핸들러 내부에서 수동으로 호출하는 `request.validate()`도 실시간 유효성 검증 중에는 실행되지 않습니다.
+
+<a name="validating-form-fields"></a>
+<!-- #### Validating form fields -->
+#### Validating form fields
+
+<!-- Inertia's [`useForm`](https://laravel.com/inertia/docs/forms) helper has built-in support for Precognition, so you don't need an extra JavaScript package to validate fields live. Pass the HTTP method and endpoint URL to `useForm`, then call `form.validate` with a field name whenever you want to check that field against your backend rules. For example, you can validate a post's title as soon as the user tabs out of the input: -->
+Inertia의 [`useForm`](https://laravel.com/inertia/docs/forms) 헬퍼는 Precognition을 기본 지원하므로 필드의 유효성을 실시간으로 검증하기 위해 추가 JavaScript 패키지가 필요하지 않습니다. `useForm`에 HTTP 메서드와 엔드포인트 URL을 전달한 다음, 백엔드 규칙에 따라 필드를 검사하려는 시점에 필드 이름을 인수로 `form.validate`을 호출합니다. 예를 들어 사용자가 Tab 키로 입력란을 벗어나는 즉시 게시글 제목의 유효성을 검증할 수 있습니다:
+
+```tsx
+import { useForm } from "@inertiajs/react";
+
+export default function PostTitle() {
+    const form = useForm("post", "/posts", { title: "", body: "" });
+
+    return (
+        <label>
+            Title
+            <input
+                value={form.data.title}
+                onChange={event => form.setData("title", event.target.value)}
+                onBlur={() => form.validate("title")}
+            />
+            {form.errors.title && <span>{form.errors.title}</span>}
+        </label>
+    );
+}
+```
+
+<!-- When `form.validate("title")` runs, Inertia sends the form's current values to `/posts` along with a `Precognition-Validate-Only: title` header. Sending the rest of the form data means rules that depend on other fields (like password confirmation or conditional rules) still work, while the header tells Laravel to only report errors for the field you asked about. -->
+`form.validate("title")`이 실행되면 Inertia는 폼의 현재 값을 `Precognition-Validate-Only: title` 헤더와 함께 `/posts`로 보냅니다. 나머지 폼 데이터도 전송하므로 비밀번호 확인이나 조건부 규칙처럼 다른 필드에 의존하는 규칙도 계속 작동하며, 헤더는 Laravel에 요청한 필드의 오류만 보고하도록 알려줍니다.
+
+<!-- When the user eventually submits the form, Laravel validates every field as usual. Make sure the route uses `POST`, `PUT`, or `PATCH`, since `GET` and `DELETE` requests put their data in the query string rather than the request body. -->
+사용자가 최종적으로 폼을 제출하면 Laravel은 평소처럼 모든 필드를 검증합니다. `GET` 및 `DELETE` 요청은 요청 본문이 아닌 쿼리 문자열에 데이터를 담으므로, 라우트가 `POST`, `PUT` 또는 `PATCH`를 사용하는지 확인합니다.
+
+<!-- Keep in mind that Laravel still runs your [`rules` function](#adding-rules-from-the-request) during a live check, even when the user has only filled in one field so far. If another field in your input struct is still blank or hasn't finished being typed, `self` may hold a default value for it while your `rules` method runs, such as `0` for an empty integer input. -->
+사용자가 아직 한 필드만 입력했더라도 Laravel이 실시간 검증 중에 [`rules` function](#adding-rules-from-the-request)을 실행한다는 점에 유의합니다. 입력 구조체의 다른 필드가 아직 비어 있거나 입력이 완료되지 않았다면, `rules` 메서드가 실행되는 동안 `self`은 해당 필드의 기본값을 가질 수 있습니다. 예를 들어 비어 있는 정수 입력의 경우 `0`이 될 수 있습니다.
+
+<a name="handling-file-uploads"></a>
+<!-- #### Handling file uploads -->
+#### Handling file uploads
+
+<!-- Inertia omits file inputs from live validation requests by default so large uploads aren't sent every time a user tabs between fields. If your form requires an uploaded file (like a post's cover image), declare the field as `Option<UploadedFile>` and only require it when the form is actually submitted by checking `request.is_precognitive()` in your [`rules` function](#adding-rules-from-the-request): -->
+Inertia는 사용자가 필드 사이를 탭으로 이동할 때마다 대용량 파일을 업로드하지 않도록 기본적으로 실시간 유효성 검증 요청에서 파일 입력을 제외합니다. 폼에 업로드된 파일이 필요한 경우(예: 게시물의 커버 이미지), 필드를 `Option<UploadedFile>`로 선언하고 [`rules` function](#adding-rules-from-the-request)에서 `request.is_precognitive()`을 확인하여 폼이 실제로 제출될 때만 해당 필드를 필수로 지정합니다:
+
+```rust
+use laravel::http::UploadedFile;
+use laravel::prelude::*;
+use laravel::validation::{Rule, Rules};
+
+#[laravel::input]
+#[validate(authenticated, rules = Self::rules)]
+pub struct StorePost {
+    #[validate(required, max_length(255))]
+    pub title: String,
+    #[validate(image, max_kilobytes(2048))]
+    pub cover: Option<UploadedFile>,
+}
+
+impl StorePost {
+    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        if request.is_precognitive() {
+            return Ok(rules);
+        }
+
+        Ok(rules.field("cover", [Rule::required()]))
+    }
+}
+```
+
+<!-- If you do want to validate uploaded files live (for example, to check an image's file type or size before the user submits the form), call `validateFiles` on your Inertia form: -->
+업로드된 파일을 실시간으로 검증하려면(예: 사용자가 폼을 제출하기 전에 이미지의 파일 타입이나 크기를 확인하려는 경우), Inertia 폼에서 `validateFiles`을 호출합니다:
+
+```tsx
+const form = useForm("post", "/posts", {
+    title: "",
+    cover: null as File | null,
+});
+
+form.validateFiles();
+```
+
+<a name="managing-middleware-side-effects"></a>
+<!-- #### Managing middleware side effects -->
+#### Managing middleware side effects
+
+<!-- Because Precognition runs your route's middleware before stopping, you should check whether any middleware performs side effects that shouldn't happen during live validation, such as recording user activity or incrementing an analytics counter. In route middleware, call `request.is_precognitive()` to skip that work: -->
+Precognition은 중단하기 전에 라우트의 미들웨어를 실행하므로, 사용자 활동 기록이나 분석 카운터 증가처럼 실시간 유효성 검증 중에 발생해서는 안 되는 부작용을 수행하는 미들웨어가 있는지 확인해야 합니다. 라우트 미들웨어에서는 `request.is_precognitive()`을 호출하여 해당 작업을 건너뜁니다:
+
+```rust
+use laravel::http::{Next, Request, Response, middleware};
+
+#[middleware]
+pub async fn record_activity(request: Request, next: Next) -> Response {
+    if !request.is_precognitive() {
+        // Record the user's activity...
+    }
+
+    next.run(request).await
+}
+```
+
+<!-- Global middleware runs before Laravel matches a route, so `request.is_precognitive()` isn't known yet. In global middleware, call `request.is_attempting_precognition()` instead to check whether the client sent the `Precognition: true` header (though the header alone doesn't guarantee the matched route enables Precognition). -->
+전역 미들웨어는 Laravel이 라우트를 매칭하기 전에 실행되므로 `request.is_precognitive()`은 아직 알려져 있지 않습니다. 전역 미들웨어에서는 대신 `request.is_attempting_precognition()`을 호출하여 클라이언트가 `Precognition: true` 헤더를 보냈는지 확인합니다. 단, 헤더만으로는 매칭된 라우트에서 Precognition이 활성화되어 있음을 보장할 수 없습니다.
+
+<a name="testing-precognition"></a>
+<!-- #### Testing Precognition -->
+#### Testing Precognition
+
+<!-- You can test live validation in your [HTTP tests](testing.md) by chaining `.precognitive()` onto a test request. Calling `.precognitive()` attaches the `Precognition: true` and `Accept: application/json` headers, matching what Inertia sends from the browser. -->
+테스트 요청에 `.precognitive()`을 체이닝하여 [HTTP tests](testing.md)에서 실시간 유효성 검증을 테스트할 수 있습니다. `.precognitive()`을 호출하면 Inertia가 브라우저에서 보내는 것과 동일하게 `Precognition: true` 및 `Accept: application/json` 헤더가 추가됩니다.
+
+<!-- To verify that a single field passes validation while the rest of the form is still empty, include the `Precognition-Validate-Only` header and call `assert_successful_precognition()`. That assertion confirms Laravel responded with `204 No Content` and the `Precognition: true` and `Precognition-Success: true` headers, meaning the field passed validation and the route handler didn't run: -->
+폼의 나머지 필드가 아직 비어 있는 상태에서 단일 필드가 유효성 검증을 통과하는지 확인하려면 `Precognition-Validate-Only` 헤더를 포함하고 `assert_successful_precognition()`을 호출합니다. 이 단언은 Laravel이 `204 No Content`과 `Precognition: true` 및 `Precognition-Success: true` 헤더로 응답했는지 확인합니다. 이는 해당 필드가 유효성 검증을 통과했고 라우트 핸들러가 실행되지 않았음을 의미합니다:
+
+```rust
+app.post("/posts")
+    .precognitive()
+    .header("Precognition-Validate-Only", "title")
+    .json(json!({ "title": "A day in Kyoto", "body": "" }))
+    .await
+    .assert_successful_precognition();
+```
+
+<!-- When a checked field fails validation, Laravel returns a `422` response containing only the errors for the requested fields, leaving errors on untouched fields out of the response: -->
+검사한 필드의 유효성 검증에 실패하면 Laravel은 요청한 필드의 오류만 포함하고 건드리지 않은 필드의 오류는 제외한 `422` 응답을 반환합니다:
+
+```rust
+app.post("/posts")
+    .precognitive()
+    .header("Precognition-Validate-Only", "title")
+    .json(json!({ "title": "", "body": "" }))
+    .await
+    .assert_status(422)
+    .assert_invalid(&["title"])
+    .assert_valid(&["body"]);
 ```
 
 <a name="validating-in-a-handler"></a>
@@ -1024,7 +1194,7 @@ pub async fn index(Query(filters): Query<IssueFilters>) -> Page {
 pub struct StorePost {
     #[validate(required, max_length(100))]
     title: String,
-    #[validate(required, one_of("draft", "published"))]
+    #[validate(required, one_of(["draft", "published"]))]
     status: String,
 }
 ```
@@ -1051,8 +1221,8 @@ rules
 | `string` | Text. `String` fields have this rule already |
 | `min_length(3)` | Text of at least 3 characters |
 | `max_length(255)` | Text of at most 255 characters |
-| `one_of("draft", "published")` | One of the choices |
-| `not_one_of("admin", "root")` | None of the choices |
+| `one_of(["draft", "published"])` | One of the choices |
+| `not_one_of(["admin", "root"])` | None of the choices |
 | `confirmed` | The same as the `<name>_confirmation` field (for example, `password_confirmation`) |
 | `same(email)` | The same as another field |
 | `different(username)` | Different from another field |
@@ -1073,26 +1243,26 @@ rules
 -->
 | 속성 | 값이 다음 조건을 만족하면 통과 |
 | --- | --- |
-| `string` | 텍스트인 경우. `String` 필드에는 이미 이 규칙이 적용되어 있음 |
-| `min_length(3)` | 최소 3자 길이의 텍스트 |
+| `string` | 텍스트입니다. `String` 필드에는 이미 이 규칙이 적용되어 있습니다 |
+| `min_length(3)` | 최소 3자의 텍스트 |
 | `max_length(255)` | 최대 255자의 텍스트 |
-| `one_of("draft", "published")` | 선택 항목 중 하나일 때 |
-| `not_one_of("admin", "root")` | 어떤 선택지에도 해당하지 않음 |
-| `confirmed` | `<name>_confirmation` 필드와 같음(예: `password_confirmation`) |
-| `same(email)` | 다른 필드와 같음 |
+| `one_of(["draft", "published"])` | 선택 항목 중 하나 |
+| `not_one_of(["admin", "root"])` | 선택 항목에 해당하지 않음 |
+| `confirmed` | `<name>_confirmation` 필드와 동일함(예: `password_confirmation`) |
+| `same(email)` | 다른 필드와 동일함 |
 | `different(username)` | 다른 필드와 다름 |
-| `alpha` | 언어에 관계없이 문자로만 구성됨(예: `José`) |
-| `alpha_num` | 모든 언어의 문자 및 숫자 |
+| `alpha` | 모든 언어의 문자만 허용(예: `José`) |
+| `alpha_num` | 모든 언어의 문자와 숫자 |
 | `alpha_dash` | 모든 언어의 문자, 숫자, 대시 및 밑줄 |
-| `ascii` | ASCII 문자만 포함하는 경우. `jane_doe` 같은 사용자 이름에는 `alpha_dash`에 이 규칙을 추가하세요 |
-| `lowercase` | 이미 소문자인 경우 |
-| `uppercase` | 이미 대문자인 경우 |
+| `ascii` | ASCII 문자만 허용합니다. `jane_doe` 같은 사용자 이름을 사용하려면 `alpha_dash`에 이 규칙을 추가합니다 |
+| `lowercase` | 이미 소문자임 |
+| `uppercase` | 이미 대문자임 |
 | `starts_with("+1", "+44")` | 접두사 중 하나로 시작함 |
-| `ends_with(".jpg", ".png")` | 접미사 중 하나로 끝날 때 |
-| `doesnt_start_with("_")` | 지정된 접두사 중 어느 것으로도 시작하지 않음 |
-| `doesnt_end_with(".exe")` | 지정된 접미사 중 어느 것으로도 끝나지 않음 |
-| `digits(4)` | 정확히 4자리 숫자인 경우 |
-| `digits_between(4, 6)` | 자릿수가 4에서 6 사이 |
+| `ends_with(".jpg", ".png")` | 접미사 중 하나로 끝남 |
+| `doesnt_start_with("_")` | 어떤 접두사로도 시작하지 않음 |
+| `doesnt_end_with(".exe")` | 어떤 접미사로도 끝나지 않음 |
+| `digits(4)` | 정확히 4자리 숫자 |
+| `digits_between(4, 6)` | 4자리 이상 6자리 이하의 숫자 |
 | `min_digits(4)` | 최소 4자리 숫자 |
 | `max_digits(6)` | 최대 6자리 숫자 |
 
@@ -1510,8 +1680,12 @@ pub async fn update(
 }
 ```
 
-<!-- The rule finds the team as a `team: Team` handler argument would, so it also works for a team route that uses a slug. -->
-이 규칙은 핸들러의 `team: Team` 인수처럼 팀을 찾으므로 슬러그를 사용하는 팀 라우트에서도 동작합니다.
+<!-- The rule finds the team as a `team: Team` handler argument would, so it also works for a team route that uses a slug. If you omit the parameter name, Laravel uses the model's name in snake case. Here, `Team::name` tells Laravel to look for `{team}`: -->
+이 규칙은 `team: Team` 핸들러 인수가 팀을 찾는 것과 같은 방식으로 팀을 찾으므로, 슬러그를 사용하는 팀 라우트에서도 동작합니다. 파라미터 이름을 생략하면 Laravel은 모델 이름을 스네이크 케이스로 변환해 사용합니다. 여기서 `Team::name`은 Laravel에 `{team}`을 찾도록 지시합니다:
+
+```rust
+#[validate(required, unique(Team::name, ignore = route))]
+```
 
 <!-- `ignore = user` reads the user from the session, so it needs a route with a session or a [request guard](authentication.md). When the ID comes from somewhere else, add the rule with `Rule::unique(..).ignore(id)` in a [`rules` function](#adding-rules-from-the-request), or check the record in your handler and return an error with [`invalid!`](#adding-errors-after-validation). -->
 `ignore = user`는 세션에서 사용자를 읽으므로 세션이 있는 라우트나 [request guard](authentication.md)가 필요합니다. ID를 다른 곳에서 가져오면 [`rules` function](#adding-rules-from-the-request)에서 `Rule::unique(..).ignore(id)`를 추가하거나 핸들러에서 확인한 후 [`invalid!`](#adding-errors-after-validation)로 오류를 반환합니다.
@@ -1552,7 +1726,10 @@ pub struct StoreIssue {
     #[serde(default)]
     #[validate(
         max_items(10),
-        each(exists(Label::id, filter = Label::project_id.eq(route::<Project>("project")))),
+        each(exists(
+            Label::id,
+            filter = Label::project_id.eq(route::<Project>("project")),
+        )),
     )]
     label_ids: Vec<i64>,
 }
@@ -1571,31 +1748,35 @@ pub async fn store(
 <!-- A label from another project fails with "The selected label_ids.0 is invalid." -->
 다른 프로젝트의 레이블은 "The selected label_ids.0 is invalid."로 실패합니다.
 
+<!-- Since `{project}` matches `Project` in snake case, you may shorten `route::<Project>("project")` to `route::<Project>()`: -->
+`{project}`이 스네이크 케이스로 `Project`과 일치하므로, `route::<Project>("project")`를 `route::<Project>()`으로 줄일 수 있습니다:
+
+```rust
+#[validate(each(exists(
+    Label::id,
+    filter = Label::project_id.eq(route::<Project>()),
+)))]
+```
+
 <!-- When a condition needs a route parameter that isn't a model, add the rule in your [`rules` function](#adding-rules-from-the-request). For example, if an invitation's email address must be unique within the team named in the route, read the route parameter and filter `Rule::unique` with it: -->
 모델이 아닌 라우트 파라미터가 조건에 필요하면 [`rules` function](#adding-rules-from-the-request)에서 규칙을 추가합니다. 예를 들어 초대 이메일이 라우트가 지정한 팀 안에서 고유해야 한다면 파라미터를 읽어 `Rule::unique`를 필터링합니다.
 
 ```rust
 use laravel::prelude::*;
-use laravel::validation::{Rule, Rules, ValidatesRequest};
+use laravel::validation::{Rule, Rules};
 
 use crate::models::Member;
 
 #[laravel::input]
+#[validate(authenticated, rules = Self::rules)]
 pub struct StoreInvitation {
     #[validate(required, email)]
     email: String,
 }
 
-impl ValidatesRequest for StoreInvitation {
-    async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
-    }
-
+impl StoreInvitation {
     async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
-        let team: i64 = request
-            .route("team")
-            .and_then(|id| id.parse().ok())
-            .or_abort(404)?;
+        let team: i64 = request.route_as("team")?;
 
         Ok(rules.field(
             "email",
@@ -1773,7 +1954,7 @@ CSV와 같은 텍스트 형식은 내용에 해당 형식을 식별할 수 있�
 ```rust
 #[laravel::input]
 pub struct StoreShipment {
-    #[validate(required, one_of("ship", "pickup"))]
+    #[validate(required, one_of(["ship", "pickup"]))]
     delivery: String,
     #[validate(required_if(delivery, "ship"))]
     address: Option<String>,
@@ -1868,6 +2049,18 @@ pub struct StoreOrder {
 
 <!-- Rules you add in code, for example in a [`rules` function](#adding-rules-from-the-request), work on the request's input directly, so they name fields as the request sends them (like `"phoneNumber"`). -->
 코드에서 추가하는 규칙(예: [`rules` function](#adding-rules-from-the-request)에서 추가하는 규칙)은 요청의 입력에 직접 적용되므로, 요청에서 보내는 필드 이름(예: `"phoneNumber"`)을 사용합니다.
+
+<!-- Pass an array to `prohibited_unless` to skip prohibition if the input value matches any value in the array: -->
+입력값이 배열의 값 중 하나와 일치하면 금지 규칙을 건너뛰도록 `prohibited_unless`에 배열을 전달합니다:
+
+```rust
+#[laravel::input]
+pub struct UpdateOrder {
+    status: String,
+    #[validate(prohibited_unless(status, ["shipped", "delivered"]))]
+    tracking_number: Option<String>,
+}
+```
 
 <!-- The value a rule compares with must match exactly, so `required_if(country, "US")` doesn't apply when the request sends `"us"`. -->
 규칙이 비교하는 값은 정확히 일치해야 하므로, 요청에서 `"us"`을 보내면 `required_if(country, "US")`은 적용되지 않습니다.
@@ -1977,18 +2170,18 @@ pub struct OrderItem {
 | `min_items(1)` | Has at least 1 item |
 | `max_items(10)` | Has at most 10 items |
 | `distinct` | Has no duplicate items |
-| `contains("editor")` | Includes every one of the listed values |
-| `doesnt_contain("admin")` | Includes none of the listed values |
+| `contains(["editor", "reviewer"])` | Includes every one of the listed values |
+| `doesnt_contain(["admin", "owner"])` | Includes none of the listed values |
 | `list` | Has keys `0`, `1`, `2`, and so on, in order |
 -->
-| 속성 | 목록이 통과하는 조건 |
+| 속성 | 목록이 다음 조건을 충족하면 통과 |
 | --- | --- |
-| `min_items(1)` | 항목이 최소 1개 있음 |
-| `max_items(10)` | 항목이 최대 10개일 때 |
-| `distinct` | 중복 항목이 없음 |
-| `contains("editor")` | 나열된 값을 모두 포함할 때 |
-| `doesnt_contain("admin")` | 나열된 값을 하나도 포함하지 않음 |
-| `list` | `0`, `1`, `2` 등의 키가 순서대로 있음 |
+| `min_items(1)` | 항목이 1개 이상 있음 |
+| `max_items(10)` | 항목이 10개 이하임 |
+| `distinct` | 중복된 항목이 없음 |
+| `contains(["editor", "reviewer"])` | 나열된 값을 모두 포함함 |
+| `doesnt_contain(["admin", "owner"])` | 나열된 값을 하나도 포함하지 않음 |
+| `list` | 키가 `0`, `1`, `2` 등의 순서로 있음 |
 
 <!-- `Option<Vec<T>>` accepts a missing list, and `Vec<Option<T>>` accepts `null` items. -->
 `Option<Vec<T>>`는 누락된 목록을, `Vec<Option<T>>`는 `null` 항목을 허용합니다.
@@ -2003,7 +2196,7 @@ pub struct OrderItem {
 ```rust
 #[laravel::input]
 pub struct UpdateRoles {
-    #[validate(required, contains("member"), doesnt_contain("owner"), distinct)]
+    #[validate(required, contains(["member"]), doesnt_contain(["owner"]), distinct)]
     roles: Vec<String>,
 }
 ```
@@ -2192,6 +2385,40 @@ slug: String,
 
 <!-- Like most built-in rules, a custom rule skips missing fields, blank strings, and `null` on nullable fields. To check those values too, return `true` from the rule's `implicit` method. -->
 사용자 지정 규칙도 대부분의 내장 규칙처럼 누락된 필드, 빈 문자열, nullable 필드의 `null`을 건너뜁니다. 이 값도 검사하려면 `implicit` 메서드에서 `true`를 반환합니다.
+
+<a name="deserializing-field-values"></a>
+<!-- #### Deserializing field values -->
+#### Deserializing field values
+
+<!-- If your rule compares several values in an object, you may use `deserialize` to read the object as a struct. For example, a price range may arrive as numbers in JSON or as text from a form. Laravel accepts both when decoding the minimum and maximum as integers: -->
+규칙에서 객체의 여러 값을 비교하는 경우, `deserialize`를 사용하여 객체를 구조체로 읽을 수 있습니다. 예를 들어 가격 범위는 JSON의 숫자나 폼의 텍스트로 전달될 수 있습니다. Laravel은 최솟값과 최댓값을 정수로 디코딩할 때 두 형식을 모두 허용합니다:
+
+```rust
+#[derive(Deserialize)]
+struct Range {
+    min: u32,
+    max: u32,
+}
+
+struct Ordered;
+
+impl ValidationRule for Ordered {
+    async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
+        let Some(value) = field.value else {
+            return Ok(());
+        };
+
+        let range = value.deserialize::<Range>()
+            .map_err(|_| field.reject("Enter two whole numbers."))?;
+
+        if range.min > range.max {
+            return Err(field.reject("The minimum exceeds the maximum."));
+        }
+
+        Ok(())
+    }
+}
+```
 
 <a name="async-rules"></a>
 <!-- ### Asynchronous checks -->

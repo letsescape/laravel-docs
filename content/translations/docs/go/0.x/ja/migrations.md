@@ -118,19 +118,21 @@ var All = []db.Migration{
 <!--
 | Helper | Creates |
 | --- | --- |
+| `auth.CreateTokensTable` | The [personal access tokens](api-authentication.md#the-tokens-table) table |
 | `cache.CreateTables` | The [cache store's](cache.md#the-database-store) `cache` and `cache_locks` tables |
 | `feature.CreateTable` | The [feature flag store's](feature-flags.md#the-features-table) `features` table |
 | `queue.CreateTables` | The [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches`, and `job_batch_jobs` tables |
 | `session.CreateTable` | The [session driver's](session.md#the-database-session-table) `sessions` table |
 | `workflow.CreateTables` | The [workflow store's](workflows.md#the-workflow-tables) five `workflow_*` tables |
 -->
-| ヘルパー | 作成するもの |
+| ヘルパ | 作成するもの |
 | --- | --- |
-| `cache.CreateTables` | [cache store's](cache.md#the-database-store)、`cache`、`cache_locks` テーブル |
-| `feature.CreateTable` | [feature flag store's](feature-flags.md#the-features-table) `features` テーブル |
-| `queue.CreateTables` | [queue's](queues.md#the-jobs-table) `jobs`、`failed_jobs`、`job_batches`、`job_batch_jobs` テーブル |
-| `session.CreateTable` | [session driver's](session.md#the-database-session-table) `sessions` テーブル |
-| `workflow.CreateTables` | [workflow store's](workflows.md#the-workflow-tables) 5 つの `workflow_*` テーブル |
+| `auth.CreateTokensTable` | [personal access tokens](api-authentication.md#the-tokens-table)テーブル |
+| `cache.CreateTables` | [cache store's](cache.md#the-database-store) `cache`と`cache_locks`テーブル |
+| `feature.CreateTable` | [feature flag store's](feature-flags.md#the-features-table) `features`テーブル |
+| `queue.CreateTables` | [queue's](queues.md#the-jobs-table) `jobs`、`failed_jobs`、`job_batches`、`job_batch_jobs`テーブル |
+| `session.CreateTable` | [session driver's](session.md#the-database-session-table) `sessions`テーブル |
+| `workflow.CreateTables` | [workflow store's](workflows.md#the-workflow-tables)の5つの`workflow_*`テーブル |
 
 <!-- If you'd like to customize one of these tables later (adding an index or a column, for instance), write a new forward migration after it has run. -->
 後でこれらのテーブルのいずれかをカスタマイズする場合（インデックスやカラムの追加など）は、そのマイグレーションの実行後に、新しい前進用のマイグレーションを作成してください。

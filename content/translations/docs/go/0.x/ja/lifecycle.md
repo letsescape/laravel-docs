@@ -102,13 +102,15 @@ Laravelは状態をグローバル変数に持たず、各リクエスト、ジ�
 ルート決定後に [timeout](routing.md#timeouts) が始まり、ルートのミドルウェアとハンドラーを通ります。
 
 <!--
-1. **The route file's middleware group.** Routes in `routes/web.go` run the middleware in the `web` [middleware group](middleware.md#laravels-default-middleware), which decrypt cookies, start the session, and check the CSRF token. Your application also adds session authentication and the Inertia middleware to the `web` group in `bootstrap/app.go`. Routes in `routes/api.go` run the `api` middleware group instead, which has no middleware until you add some, so API routes have no session or cookies.
+1. **The route file's middleware group.** Routes in `routes/web.go` run the middleware in the `web` [middleware group](middleware.md#laravels-default-middleware), which decrypt cookies, start the session, and check the CSRF token. Your application also adds session authentication and the Inertia middleware to the `web` group in `bootstrap/app.go`. Routes in `routes/api.go` run the `api` middleware group instead.
 2. **The route's own middleware.** These are the [middleware you assign](middleware.md#assigning-middleware-to-routes) to the route or to a route group that contains it, such as `auth.Authenticate`.
 3. **The handler.** Laravel reads the request's body first, so a body that's malformed or [too large](routing.md#request-limits) fails before your code sees it. Then your [handler](handlers.md) does your application's work and returns a `*web.Response`.
+
+<a name="sending-the-response"></a>
 -->
-1. **ルートファイルのミドルウェアグループ。** `routes/web.go` はCookie復号、セッション開始、CSRF確認を行う `web` [middleware group](middleware.md#laravels-default-middleware) を使います。`bootstrap/app.go` では `web` に認証とInertiaも追加します。`routes/api.go` の `api` グループは追加するまで空で、セッションやCookieはありません。
-2. **ルート固有のミドルウェア。** `auth.Authenticate` などルートやグループに指定した [middleware you assign](middleware.md#assigning-middleware-to-routes) です。
-3. **ハンドラー。** 先に本文を読むため、不正または大きすぎる本文（[too large](routing.md#request-limits)）はコード到達前に失敗します。その後 [handler](handlers.md) が処理し、`*web.Response` を返します。
+1. **ルートファイルのミドルウェアグループ。** `routes/web.go`内のルートは`web` [middleware group](middleware.md#laravels-default-middleware)のミドルウェアを実行します。これらのミドルウェアはCookieを復号し、セッションを開始し、CSRFトークンを検証します。また、アプリケーションは`bootstrap/app.go`内の`web`グループにセッション認証とInertiaミドルウェアを追加します。`routes/api.go`内のルートは、代わりに`api`ミドルウェアグループを実行します。
+2. **ルート独自のミドルウェア。** これらは、`auth.Authenticate`のように、ルートまたはそのルートを含むルートグループに[middleware you assign](middleware.md#assigning-middleware-to-routes)ものです。
+3. **ハンドラ。** Laravelは最初にリクエストのボディを読み取るため、ボディの形式が不正な場合や[too large](routing.md#request-limits)場合は、コードに渡される前に失敗します。その後、[handler](handlers.md)がアプリケーションの処理を実行し、`*web.Response`を返します。
 
 <a name="sending-the-response"></a>
 <!-- ### Sending the response -->

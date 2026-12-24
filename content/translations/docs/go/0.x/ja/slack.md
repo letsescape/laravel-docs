@@ -33,6 +33,8 @@
 package notifications
 
 import (
+	"context"
+
 	"go.laravel.com/notification"
 	"go.laravel.com/slack"
 
@@ -45,7 +47,7 @@ type Deployed struct {
 	URL    string
 }
 
-func (n Deployed) Messages(team *models.Team) (notification.Messages, error) {
+func (n Deployed) Messages(ctx context.Context, team *models.Team) (notification.Messages, error) {
 	return notification.Messages{
 		Channels: []any{slack.Message{
 			Text: slack.Markdownf("%s was deployed", n.Site),

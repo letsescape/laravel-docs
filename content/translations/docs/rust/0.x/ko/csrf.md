@@ -78,8 +78,8 @@ HTML 폼은 숨겨진 `_token` 필드로 토큰을 보냅니다. 이 필드를 �
 <!-- ### JavaScript and Inertia -->
 ### JavaScript and Inertia
 
-<!-- JavaScript requests usually need no extra work. On every response from a route in the `web` group, the `PreventRequestForgery` middleware puts the CSRF token in an `XSRF-TOKEN` cookie. HTTP clients such as Axios, and the [Inertia](inertia.md) client, read that cookie and automatically send its value back in an `X-XSRF-TOKEN` header. -->
-JavaScript 요청은 대개 추가 작업이 필요하지 않습니다. `web` 그룹의 라우트가 응답할 때마다 `PreventRequestForgery` 미들웨어는 CSRF 토큰을 `XSRF-TOKEN` 쿠키에 넣습니다. Axios와 같은 HTTP 클라이언트 및 [Inertia](inertia.md) 클라이언트는 해당 쿠키를 읽어 그 값을 `X-XSRF-TOKEN` 헤더로 자동 전송합니다.
+<!-- The `PreventRequestForgery` middleware in the `web` group puts the CSRF token in an `XSRF-TOKEN` cookie. Axios and [Inertia](inertia.md) read that cookie and automatically send its value back in an `X-XSRF-TOKEN` header. -->
+`web` 그룹의 `PreventRequestForgery` 미들웨어는 CSRF 토큰을 `XSRF-TOKEN` 쿠키에 저장합니다. Axios와 [Inertia](inertia.md)는 해당 쿠키를 읽고 그 값을 `X-XSRF-TOKEN` 헤더에 담아 자동으로 다시 보냅니다.
 
 <!-- Some clients, such as the browser's built-in `fetch`, don't read the cookie. For those, send the token in an `X-CSRF-TOKEN` header instead. First, render the token in a `<meta>` tag in your layout view with `csrf_token()`: -->
 브라우저에 내장된 `fetch` 등 일부 클라이언트는 쿠키를 읽지 않습니다. 이러한 클라이언트에서는 `X-CSRF-TOKEN` 헤더로 토큰을 보내세요. 먼저 레이아웃 뷰에서 `csrf_token()`을 사용해 토큰을 `<meta>` 태그로 렌더링합니다.

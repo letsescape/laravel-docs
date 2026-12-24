@@ -34,8 +34,8 @@
 <!-- Laravel includes session-based authentication for checking passwords, keeping users logged in with the [session](session.md) and a "remember me" cookie, [resetting forgotten passwords](passwords.md), and [verifying email addresses](verification.md). Your application provides the pages and forms. If you'd like users to log in with Google, GitHub, or Microsoft, check out the [social login guide](social-login.md). -->
 Laravel은 비밀번호 확인, [session](session.md)과 "자동 로그인" 쿠키를 통한 로그인 유지, [resetting forgotten passwords](passwords.md), [verifying email addresses](verification.md)를 위한 세션 기반 인증을 제공합니다. 페이지와 폼은 애플리케이션에서 만듭니다. 사용자가 Google, GitHub, Microsoft로 로그인하게 하려면 [social login guide](social-login.md)를 확인하세요.
 
-<!-- Authentication works through middleware and a set of user queries. The `auth.Session` middleware identifies the user for each request from the session cookie on `web` routes, while the queries load that user from storage, typically your `users` table. For API clients that send a token instead of a session cookie, you may write a [request guard](#stateless-authentication). -->
-인증은 미들웨어와 사용자 쿼리 집합으로 동작합니다. `auth.Session` 미들웨어는 `web` 라우트에서 세션 쿠키로 각 요청의 사용자를 식별합니다. 쿼리는 일반적으로 `users` 테이블인 스토리지에서 사용자를 불러옵니다. 세션 쿠키 대신 토큰을 보내는 API 클라이언트에는 [request guard](#stateless-authentication)를 작성할 수 있습니다.
+<!-- Authentication works through a "guard" and a "user provider". The guard identifies the user for each incoming request, while the provider loads that user from storage, typically your `users` table. The `auth.Session` middleware uses a cookie on `web` routes. On `api` routes, you may [issue personal access tokens or share your frontend's session](api-authentication.md). -->
+인증은 "가드"와 "사용자 프로바이더"를 통해 작동합니다. 가드는 들어오는 각 요청의 사용자를 식별하고, 프로바이더는 스토리지에서 해당 사용자를 불러옵니다. 일반적으로 `users` 테이블에서 불러옵니다. `auth.Session` 미들웨어는 `web` 라우트에서 쿠키를 사용합니다. `api` 라우트에서는 [issue personal access tokens or share your frontend's session](api-authentication.md)할 수 있습니다.
 
 <!-- Once authentication determines who the user is, [authorization](authorization.md) decides which actions they may perform. -->
 인증으로 사용자를 식별한 후에는 [authorization](authorization.md)으로 사용자가 수행할 수 있는 동작을 결정합니다.
@@ -804,8 +804,8 @@ func Update(r *web.Request) *web.Response {
 <!-- ## Stateless authentication -->
 ## Stateless authentication
 
-<!-- API clients, such as mobile apps or other servers, usually authenticate each request with a bearer token, an API key header, or a signed credential instead of a session cookie. To authenticate these stateless requests, write a request guard. A request guard is a function that inspects the incoming request and returns the matching user, or `nil` when the request can't be authenticated. -->
-모바일 앱이나 다른 서버 같은 API 클라이언트는 보통 세션 쿠키 대신 Bearer 토큰, API 키 헤더, 서명된 자격 증명으로 각 요청을 인증합니다. 이러한 무상태 요청을 인증하려면 요청 가드를 작성하세요. 요청 가드는 들어오는 요청을 검사하여 일치하는 사용자를 반환하고, 인증할 수 없으면 `nil`을 반환하는 함수입니다.
+<!-- For most mobile apps and integrations, [personal access tokens](api-authentication.md) are all you need. If your application already issues its own credentials, you may write a request guard. A request guard is a function that inspects the incoming `*web.Request` and returns the matching user, or `nil` if the request cannot be authenticated. -->
+대부분의 모바일 앱과 연동에는 [personal access tokens](api-authentication.md)만 있으면 됩니다. 애플리케이션이 이미 자체 자격 증명을 발급한다면 요청 가드를 작성할 수 있습니다. 요청 가드는 들어오는 `*web.Request`을 검사하여 일치하는 사용자를 반환하거나, 요청을 인증할 수 없으면 `nil`를 반환하는 함수입니다.
 
 <!-- Store a hash of each API token rather than the API token itself, so a leaked database doesn't leak working tokens. A SHA-256 hash is enough for a long random token, and unlike a bcrypt hash, the database can look a row up by it. For example, say your `users` table has an `api_token` column that holds the SHA-256 hash. This guard, in `handlers/apitokens/apitokens.go`, reads the API token from the `Authorization: Bearer` header: -->
 데이터베이스 유출로 유효한 토큰까지 유출되지 않도록 API 토큰 자체가 아니라 각 토큰의 해시를 저장하세요. 긴 무작위 토큰에는 SHA-256 해시로 충분하며, bcrypt 해시와 달리 데이터베이스에서 이 해시로 행을 조회할 수 있습니다. 예를 들어 `users` 테이블에 SHA-256 해시를 저장하는 `api_token` 컬럼이 있다고 가정하겠습니다. `handlers/apitokens/apitokens.go`의 다음 가드는 `Authorization: Bearer` 헤더에서 API 토큰을 읽습니다.
@@ -855,8 +855,8 @@ func Me(r *web.Request) *web.Response {
 }
 ```
 
-<!-- A request guard needs no session, so it works on routes in the `api` group. Because there's no session there, `Attempt`, `Login`, `Logout`, `LogoutCurrentDevice`, and `UpdatePassword` return an error on those routes. -->
-요청 가드는 세션이 필요하지 않으므로 `api` 그룹의 라우트에서 작동합니다. 해당 라우트에는 세션이 없으므로 `Attempt`, `Login`, `Logout`, `LogoutCurrentDevice`, `UpdatePassword`는 오류를 반환합니다.
+<!-- A request guard works without a session. When a custom guard authenticates a stateless request, `Login`, `Attempt`, `Logout`, `LogoutCurrentDevice`, and `UpdatePassword` return an error. Laravel's built-in [personal access tokens](api-authentication.md) also let users change their password without a session. -->
+요청 가드는 세션 없이 작동합니다. 커스텀 가드가 상태 비저장 요청을 인증하면 `Login`, `Attempt`, `Logout`, `LogoutCurrentDevice`, `UpdatePassword`는 오류를 반환합니다. Laravel에 내장된 [personal access tokens](api-authentication.md)를 사용하면 세션 없이도 사용자가 비밀번호를 변경할 수 있습니다.
 
 <a name="fallback-guards"></a>
 <!-- ### Fallback guards -->
@@ -870,8 +870,8 @@ route.Middleware(auth.Via(apitokens.User).Or(devicetokens.User)).
 	Get("/items", items.Index)
 ```
 
-<!-- To fall back to the session guard when no request guard matches, chain `.OrSession()`. Because session fallback reads the session, use it on routes that run `auth.Session`, such as routes in the `web` group. Note that on `web` routes, `ValidateCSRFToken` runs before route middleware, so state-changing (`POST`, `PUT`, `PATCH`, `DELETE`) requests from non-browser token clients need CSRF handling or a separate stateless `api` route: -->
-일치하는 요청 가드가 없을 때 세션 가드로 대체하려면 `.OrSession()`을 체이닝합니다. 세션 대체는 세션을 읽으므로 `web` 그룹의 라우트처럼 `auth.Session`을 실행하는 라우트에서 사용합니다. `web` 라우트에서는 `ValidateCSRFToken`가 라우트 미들웨어보다 먼저 실행되므로, 브라우저가 아닌 토큰 클라이언트의 상태 변경 요청(`POST`, `PUT`, `PATCH`, `DELETE`)에는 CSRF 처리 또는 별도의 스테이트리스 `api` 라우트가 필요합니다.
+<!-- To fall back to the session guard when no request guard matches, chain `.OrSession()`. Because session fallback reads the session, use it on routes that have one, such as routes in the `web` group or `api` routes with `m.StatefulAPI` enabled. On API routes, Laravel ignores session cookies whenever the request includes an `Authorization` header. Note that on `web` routes, `ValidateCSRFToken` runs before route middleware, so state-changing (`POST`, `PUT`, `PATCH`, `DELETE`) requests from non-browser token clients need CSRF handling or a separate stateless `api` route: -->
+일치하는 요청 가드가 없을 때 세션 가드로 대체하려면 `.OrSession()`를 체이닝합니다. 세션 폴백은 세션을 읽으므로 `web` 그룹의 라우트나 `m.StatefulAPI`이 활성화된 `api` 라우트처럼 세션이 있는 라우트에서 사용합니다. API 라우트에서는 요청에 `Authorization` 헤더가 포함되어 있으면 Laravel이 항상 세션 쿠키를 무시합니다. `web` 라우트에서는 `ValidateCSRFToken`가 라우트 미들웨어보다 먼저 실행되므로, 브라우저가 아닌 토큰 클라이언트에서 보내는 상태 변경 요청(`POST`, `PUT`, `PATCH`, `DELETE`)에는 CSRF 처리 또는 별도의 상태 비저장 `api` 라우트가 필요합니다:
 
 ```go
 route.Middleware(auth.Via(apitokens.User).OrSession()).
@@ -936,7 +936,7 @@ Laravel은 `auth` 패키지에서 다음 이벤트를 제공합니다. 사용자
 | `CredentialsValidated[U]` | A login attempt or `Validate` accepts the credentials, before login. |
 | `LoginFailed[U]` | A login attempt fails because the credentials are wrong. `User` is nil if no account matches the login. |
 | `LoggedIn[U]` | A login attempt succeeds, you call `Login`, or a remember cookie logs the user back in. |
-| `UserAuthenticated[U]` | A request loads the user from the session, or the user logs in through `Attempt`, `AttemptThrottled`, or `Login`. |
+| `UserAuthenticated[U]` | A request loads its user from a session or personal access token, or `Login`, `Attempt`, or `AttemptThrottled` logs a user in. |
 | `LoggedOut[U]` | `Logout` signs the user out. |
 | `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice` signs the user out, or a password change on another device invalidates this session. |
 | `OtherDevicesLoggedOut[U]` | `UpdatePassword` signs the user out of their other devices. |
@@ -946,19 +946,19 @@ Laravel은 `auth` 패키지에서 다음 이벤트를 제공합니다. 사용자
 -->
 | 이벤트 | 발생 시점 |
 | --- | --- |
-| `Registered[U]` | [registration handler](#logging-in-a-user-you-already-have)이 계정을 생성한 후 이 이벤트를 디스패치합니다. |
-| `LoginThrottled` | `AttemptThrottled`이 자격 증명을 확인하기 전에 시도를 차단합니다. |
-| `AttemptingLogin` | `Attempt` 또는 `AttemptThrottled`이 자격 증명을 확인하려고 합니다. |
-| `CredentialsValidated[U]` | 로그인 시도 또는 `Validate`이 자격 증명을 수락한 후, 로그인하기 전입니다. |
-| `LoginFailed[U]` | 자격 증명이 잘못되어 로그인 시도가 실패합니다. 로그인 정보와 일치하는 계정이 없으면 `User`은 nil입니다. |
-| `LoggedIn[U]` | 로그인 시도가 성공하거나, `Login`을 호출하거나, 로그인 유지 쿠키로 사용자가 다시 로그인합니다. |
-| `UserAuthenticated[U]` | 요청이 세션에서 사용자를 로드하거나, 사용자가 `Attempt`, `AttemptThrottled` 또는 `Login`을 통해 로그인합니다. |
-| `LoggedOut[U]` | `Logout`이 사용자를 로그아웃합니다. |
-| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice`이 사용자를 로그아웃하거나, 다른 기기에서 비밀번호를 변경하여 이 세션이 무효화됩니다. |
-| `OtherDevicesLoggedOut[U]` | `UpdatePassword`이 사용자의 다른 기기를 로그아웃합니다. |
-| `PasswordResetLinkSent[U]` | Laravel이 재설정 이메일을 큐에 넣거나 사용자 정의 발송자가 성공합니다. |
-| `PasswordReset[U]` | `ResetPassword`이 유효한 재설정 토큰을 사용하여 비밀번호를 변경합니다. |
-| `EmailVerified[U]` | `VerifyEmail`이 이전에 확인되지 않은 주소를 확인합니다. |
+| `Registered[U]` | [registration handler](#logging-in-a-user-you-already-have)가 계정을 생성한 후 이 이벤트를 디스패치합니다. |
+| `LoginThrottled` | `AttemptThrottled`가 인증 정보를 확인하기 전에 시도를 차단합니다. |
+| `AttemptingLogin` | `Attempt` 또는 `AttemptThrottled`가 인증 정보를 확인하려고 합니다. |
+| `CredentialsValidated[U]` | 로그인 시도 또는 `Validate`가 로그인 전에 인증 정보를 수락합니다. |
+| `LoginFailed[U]` | 인증 정보가 잘못되어 로그인 시도가 실패합니다. 로그인 정보와 일치하는 계정이 없으면 `User`은 nil입니다. |
+| `LoggedIn[U]` | 로그인 시도가 성공하거나, `Login`을 호출하거나, 로그인 유지 쿠키가 사용자를 다시 로그인시킵니다. |
+| `UserAuthenticated[U]` | 요청이 세션 또는 개인 액세스 토큰에서 사용자를 로드하거나, `Login`, `Attempt` 또는 `AttemptThrottled`가 사용자를 로그인시킵니다. |
+| `LoggedOut[U]` | `Logout`가 사용자를 로그아웃시킵니다. |
+| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice`가 사용자를 로그아웃시키거나, 다른 기기에서 비밀번호를 변경하여 이 세션이 무효화됩니다. |
+| `OtherDevicesLoggedOut[U]` | `UpdatePassword`가 다른 기기에서 사용자를 로그아웃시킵니다. |
+| `PasswordResetLinkSent[U]` | Laravel이 재설정 이메일을 큐에 추가하거나 사용자 정의 발신자가 성공합니다. |
+| `PasswordReset[U]` | `ResetPassword`가 유효한 재설정 토큰을 사용하여 비밀번호를 변경합니다. |
+| `EmailVerified[U]` | `VerifyEmail`가 이전에 확인되지 않은 주소를 확인합니다. |
 
 <!-- When Laravel dispatches an authentication event automatically, it reports listener errors and panics without interrupting authentication. Events you dispatch yourself, such as `Registered`, follow the usual [error handling rules](events.md#failures). -->
 Laravel이 인증 이벤트를 자동으로 디스패치할 때는 인증을 중단하지 않고 리스너 오류와 패닉을 보고합니다. `Registered`처럼 직접 디스패치하는 이벤트는 일반적인 [error handling rules](events.md#failures)을 따릅니다.

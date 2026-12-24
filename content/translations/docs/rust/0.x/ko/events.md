@@ -6,6 +6,7 @@
 - [Defining listeners](#defining-listeners)
     - [Discovering tagged listeners](#discovering-tagged-listeners)
     - [Registering listeners](#registering-listeners)
+    - [Listing listeners](#listing-listeners)
 - [Dispatching events](#dispatching-events)
     - [Failures](#failures-and-cancellation)
     - [Background dispatch](#background-dispatch)
@@ -129,6 +130,27 @@ Application::configure()
 > [!WARNING]
 > `#[listener]` 함수를 `events.listen`에도 전달하지 마세요. 그러면 디스패치할 때마다 두 번 실행됩니다.
 
+<a name="listing-listeners"></a>
+<!-- ### Listing listeners -->
+### Listing listeners
+
+<!-- The `event:list` command lists every registered listener under its event, in the order the listeners run. It marks listeners that run [at dispatch](#running-listeners-in-the-transaction) and [queued listeners](#queued-listeners): -->
+`event:list` 명령어는 등록된 모든 리스너를 실행 순서에 따라 해당 이벤트 아래에 나열합니다. [at dispatch](#running-listeners-in-the-transaction) 및 [queued listeners](#queued-listeners) 실행되는 리스너에는 표시가 붙습니다:
+
+```shell
+laravel event:list
+```
+
+<!-- Names are shortened to their last path segments. Pass `-vv` to show full paths, `--event` to show only events whose name contains some text, or `--json` to print the listeners as JSON: -->
+이름은 경로의 마지막 세그먼트로 줄여서 표시합니다. 전체 경로를 표시하려면 `-vv`, 이름에 특정 텍스트가 포함된 이벤트만 표시하려면 `--event`, 리스너를 JSON으로 출력하려면 `--json`를 전달합니다:
+
+```shell
+laravel event:list --event=OrderPlaced
+```
+
+<!-- A listener that appears twice runs twice, which `event:list` makes easy to spot. -->
+두 번 나타나는 리스너는 두 번 실행되며, `event:list`을 사용하면 이를 쉽게 확인할 수 있습니다.
+
 <a name="dispatching-events"></a>
 <!-- ## Dispatching events -->
 ## Dispatching events
@@ -163,6 +185,17 @@ pub async fn place_order(user: &User, total: i64) -> laravel::Result<Order> {
 
 <!-- `dispatch` invokes the event's listeners sequentially and resolves once all of them finish. -->
 `dispatch`는 이벤트 리스너를 순서대로 호출하고 모두 끝나면 완료됩니다.
+
+<!-- To determine whether an event has any registered listeners, you may use the `has_listeners` function: -->
+이벤트에 등록된 리스너가 있는지 확인하려면 `has_listeners` 함수를 사용할 수 있습니다:
+
+```rust
+use laravel::event;
+
+if event::has_listeners::<OrderPlaced>() {
+    // ...
+}
+```
 
 <a name="failures-and-cancellation"></a>
 <!-- ### Failures -->

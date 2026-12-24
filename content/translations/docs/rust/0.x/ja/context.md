@@ -7,6 +7,7 @@
 - [Memoizing with once](#memoizing-with-once)
     - [Keyed values](#keyed-values)
     - [Once closures](#once-closures)
+- [Finish callbacks](#finish-callbacks)
 - [Spawned tasks](#spawned-tasks)
 
 <a name="introduction"></a>
@@ -155,6 +156,57 @@ pub async fn find_user(id: i64) -> laravel::Result<Option<User>> {
 
 <!-- The closure can't capture variables, so pass whatever the value depends on as the key instead. -->
 クロージャーは変数をキャプチャできないため、値が依存するデータはキーとして渡してください。
+
+<a name="finish-callbacks"></a>
+<!-- ## Finish callbacks -->
+## Finish callbacks
+
+<!-- Sometimes you need to run async cleanup or flush buffered work when a request, command, or queued job wraps up. For example, a file import might create a temporary directory that should be removed even if an error interrupts the import. Register a callback with `context::on_finish`: -->
+リクエスト、コマンド、またはキューに投入されたジョブの終了時に、非同期のクリーンアップを実行したり、バッファリングされた処理をフラッシュしたりする必要がある場合があります。たとえば、ファイルのインポートで一時ディレクトリが作成された場合、エラーによってインポートが中断されても、そのディレクトリを削除する必要があります。`context::on_finish`でコールバックを登録します:
+
+```rust
+use std::path::PathBuf;
+
+use laravel::context;
+
+pub async fn import_contacts(working_dir: PathBuf) -> laravel::Result<()> {
+    context::on_finish(async move || {
+        tokio::fs::remove_dir_all(&working_dir).await?;
+
+        Ok(())
+    });
+
+    // Read and import the contacts...
+
+    Ok(())
+}
+```
+
+<!-- Laravel runs each callback in registration order within the same context, even if the handler returns an error. If a callback fails or panics, Laravel reports it and continues running the remaining callbacks without affecting the response or exit code. -->
+ハンドラがエラーを返した場合でも、Laravelは同じコンテキスト内で各コールバックを登録順に実行します。コールバックが失敗またはパニックした場合、Laravelはそれを報告し、レスポンスや終了コードに影響を与えることなく、残りのコールバックを引き続き実行します。
+
+<!-- For HTTP requests, finish callbacks run before the response is sent. If you don't want a callback to delay the response, spawn a [background task](tasks.md#managed-background-work) instead. -->
+HTTPリクエストでは、終了時のコールバックはレスポンスが送信される前に実行されます。コールバックによってレスポンスが遅延しないようにするには、代わりに[background task](tasks.md#managed-background-work)を起動してください。
+
+<a name="deduplicating-callbacks"></a>
+<!-- #### Deduplicating callbacks -->
+#### Deduplicating callbacks
+
+<!-- When code runs repeatedly within a single request or job (such as a model listener buffering writes during a bulk import), pass a key to `context::on_finish_for` so Laravel only keeps one pending callback for that key: -->
+単一のリクエストやジョブ内でコードが繰り返し実行される場合（一括インポート中にモデルのリスナが書き込みをバッファリングする場合など）は、`context::on_finish_for`にキーを渡すことで、Laravelがそのキーに対して保留中のコールバックを1つだけ保持するようにします:
+
+```rust
+use laravel::context;
+
+context::on_finish_for("bulk-ops", async || {
+    // Flush buffered changes...
+
+    Ok(())
+});
+```
+
+<!-- Calling `on_finish_for` again with the same key replaces the earlier pending callback in place. -->
+同じキーで`on_finish_for`を再度呼び出すと、以前の保留中のコールバックがその位置で置き換えられます。
 
 <a name="spawned-tasks"></a>
 <!-- ## Spawned tasks -->

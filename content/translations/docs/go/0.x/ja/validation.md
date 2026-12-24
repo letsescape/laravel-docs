@@ -2089,8 +2089,8 @@ func (f *StoreUser) Rules() validation.Rules {
 }
 ```
 
-<!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. -->
-これでメール未入力時は "Please enter your email address.", 不正時は "The email address field must be a valid email address." になります。ラベルはメッセージだけを変え、`errors` のキーは変えません。
+<!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. To show messages and labels in your users' languages, add their translations as the [Localization](localization.md#validation-messages) guide describes. -->
+メールアドレスが入力されていない場合は「Please enter your email address.」、無効な場合は「The email address field must be a valid email address.」と表示されます。ラベルはメッセージだけを変更し、`errors`内のフィールドのキーは変更しません。ユーザーの言語でメッセージとラベルを表示するには、[Localization](localization.md#validation-messages)ガイドの説明に従って翻訳を追加してください。
 
 <!-- When a rule's message mentions another field, it uses that field's label too. For example, if `StartsOn` has `Label("arrival date")` and `EndsOn` has `Label("departure date")`, the `After(&f.StartsOn)` rule on `EndsOn` fails with "The departure date field must be a date after arrival date." -->
 ルールのメッセージが別のフィールドに言及するときは、そのフィールドのラベルも使います。たとえば、`StartsOn` に `Label("arrival date")`、`EndsOn` に `Label("departure date")` がある場合、`EndsOn` の `After(&f.StartsOn)` ルールは "The departure date field must be a date after arrival date."で失敗します。

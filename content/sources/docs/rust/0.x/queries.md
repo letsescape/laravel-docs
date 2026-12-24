@@ -82,7 +82,9 @@ let users: Vec<User> = active.order_by("id").limit(20).get().await?;
 | --- | --- |
 | `get::<T>()` | Every row, as `Vec<T>` |
 | `first::<T>()` | The first row, or `None` |
+| `first_or_fail::<T>()` | The first row, or a `404` if no row matches |
 | `find::<T>(id)` | The row whose `id` column equals `id`, or `None` |
+| `find_or_fail::<T>(id)` | The row with the given `id`, or a `404` if no row matches |
 | `sole::<T>()` | The only matching row. Fails with a `404` when no row matches, and a `500` when several do |
 | `value::<T>(column)` | One column of the first row, or `None` |
 | `pluck::<T>(column)` | One column of every row, as `Vec<T>` |
@@ -104,14 +106,23 @@ let titles: Vec<String> = db::table("posts")
     .await?;
 ```
 
-To turn a missing row into a `404` response, use `or_abort` from the prelude:
+If the page needs a particular row, use `find_or_fail` to look it up by ID. When the row is missing, Laravel returns a `404` response:
 
 ```rust
 pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<User>> {
-    let user: User = db::table("users").find(id).await?.or_abort(404)?;
+    let user: User = db::table("users").find_or_fail(id).await?;
 
     Ok(Json(user))
 }
+```
+
+To return a `404` when no row matches another condition, use `first_or_fail`:
+
+```rust
+let user: User = db::table("users")
+    .filter(col("email").eq("taylor@laravel.com"))
+    .first_or_fail()
+    .await?;
 ```
 
 You may also decode rows into a tuple, matching the selected columns in order. For example, you can select two columns as pairs and collect them into a `HashMap`:
@@ -152,7 +163,7 @@ A `sum` of integers decodes into `i64` or `Decimal`, and a sum of decimals into 
 <a name="chunking-and-streaming"></a>
 ### Chunking and streaming
 
-When you need to work through thousands of rows, you don't want them all in memory at once. `chunk_by_id` returns a stream of pages of rows, ordered by an integer key. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads:
+When you need to work through thousands of rows, you don't want them all in memory at once. `chunk_by_id` returns a stream of pages of rows ordered by a unique, non-null key, such as an integer, UUID, ULID, or string. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads:
 
 ```rust
 use laravel::db::{self, col, values};
@@ -292,32 +303,32 @@ where "published" = $1
 
 Multiple `filter` calls are combined with `and`, and each call is wrapped in its own parentheses in the generated SQL. Because each call is isolated this way, an `or` (`|`) inside one `filter` call will never bypass constraints added by another `filter` call.
 
-A condition is a value, so you may name it, pass it to a function, and build it in a loop. `db::any` and `db::all` combine a list of conditions, and `filter` skips `None` values, which is handy when building search forms with optional filters:
+A condition is a value, so you may name it, pass it to a function, and build it in a loop. To match any condition in a list, use `db::any`. To match every condition, use `db::all`.
+
+On a search form, you usually want to skip fields the user left blank. `eq_if_some` and `contains_if_some` apply `eq` and `contains` only when you supply a value. For `None`, they return `None`, which `filter` skips.
+
+For example, this handler reads its filters from the [query string](requests.md#query-string-input). A request to `/users?role=admin&name=Taylor` finds admins whose names contain "Taylor". If you supply both a name and an email address, `db::any_present` joins those conditions with `or`. If you supply neither, Laravel filters only by role:
 
 ```rust
-use laravel::db::{self, Condition, col};
+use laravel::db::{self, col};
 use laravel::prelude::*;
 
-#[laravel::input]
-#[validate(anyone)]
+#[laravel::query]
 pub struct UserSearch {
     role: Option<String>,
     name: Option<String>,
     email: Option<String>,
 }
 
-pub async fn index(search: Valid<UserSearch>) -> laravel::Result<Json<Vec<User>>> {
-    let terms: Vec<Condition> = [
-        search.name.as_deref().map(|name| col("name").contains(name)),
-        search.email.as_deref().map(|email| col("email").contains(email)),
-    ]
-    .into_iter()
-    .flatten()
-    .collect();
-
+pub async fn index(
+    Query(search): Query<UserSearch>,
+) -> laravel::Result<Json<Vec<User>>> {
     let users = db::table("users")
-        .filter(search.role.as_deref().map(|role| col("role").eq(role)))
-        .when(!terms.is_empty(), |query| query.filter(db::any(terms)))
+        .filter(col("role").eq_if_some(search.role))
+        .filter(db::any_present([
+            col("name").contains_if_some(search.name),
+            col("email").contains_if_some(search.email),
+        ]))
         .get()
         .await?;
 
@@ -325,7 +336,7 @@ pub async fn index(search: Valid<UserSearch>) -> laravel::Result<Json<Vec<User>>
 }
 ```
 
-The handler checks for an empty list before it filters, because `db::any` of no conditions matches no rows, while an empty search form should show everyone. `db::all` of no conditions matches every row.
+An empty search form shows everyone. In contrast, `db::any` with no conditions matches no rows. `db::all` with no conditions matches every row.
 
 <a name="lists-and-ranges"></a>
 ### Lists and ranges
@@ -513,22 +524,22 @@ A query that uses another database's method fails when it runs. PostgreSQL stems
 <a name="vector-similarity"></a>
 ### Vector similarity
 
-Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row (for example, an embedding returned by an AI model) and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later.
+Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later.
 
-To store an embedding, wrap it in `db::vector`:
+With the [AI SDK](ai.md#querying-embeddings) (`ai` feature) enabled, you can pass a plain string directly to `db::vector` when inserting rows, and Laravel generates the embedding automatically before running the query:
 
 ```rust
 use laravel::db::{self, values};
 
-// The embedding your AI provider returns for the document's text...
-let embedding: Vec<f32> = vec![0.12, -0.53, 0.88];
-
 db::table("documents")
-    .insert(values! { title: "Napa Valley wineries", embedding: db::vector(&embedding) })
+    .insert(values! {
+        title: "Napa Valley Guide",
+        embedding: db::vector("Napa Valley has great wine."),
+    })
     .await?;
 ```
 
-`similar_to(column, embedding, min_similarity)` filters to rows whose similarity to the embedding is at least `min_similarity`, ordering the closest matches first. Cosine similarity ranges from -1 to 1. Vectors pointing in the same direction score 1, perpendicular vectors score 0, and vectors pointing in opposite directions score -1:
+`similar_to(column, embedding, min_similarity)` filters to rows whose similarity to the target is at least `min_similarity`, ordering the closest matches first. Cosine similarity ranges from -1 to 1, where vectors pointing in the same direction score 1, perpendicular vectors score 0, and opposite vectors score -1. Passing a plain string generates and caches the search embedding automatically:
 
 ```rust
 #[derive(db::FromRow)]
@@ -538,13 +549,25 @@ pub struct Document {
 }
 
 let documents: Vec<Document> = db::table("documents")
+    .similar_to("embedding", "best wineries in Napa Valley", 0.4)
+    .limit(10)
+    .get()
+    .await?;
+```
+
+If you already have an embedding vector (such as an `ai::Embedding`, `Vec<f32>`, `&[f32]`, or a `db::Vector` read back from another row), pass it directly to `db::vector` or `similar_to` instead:
+
+```rust
+let embedding: Vec<f32> = vec![0.12, -0.53, 0.88];
+
+let documents: Vec<Document> = db::table("documents")
     .similar_to("embedding", &embedding, 0.4)
     .limit(10)
     .get()
     .await?;
 ```
 
-The embedding you search with must have as many dimensions as the column. For more control, `col("embedding").cosine_distance(&embedding)` is an expression you may select, filter, and order by. To read a stored vector back, decode it into `db::Vector`, which you may pass to `similar_to` as it is.
+The embedding you search with must have as many dimensions as the column. For more control, `col("embedding").cosine_distance(...)` accepts either a string or a vector and returns an expression you may select, filter, and order by. To learn more about generating, caching, and querying embeddings, check out the [AI SDK guide](ai.md#querying-embeddings).
 
 <a name="ordering-grouping-limit-and-offset"></a>
 ## Ordering, grouping, limit, and offset
@@ -604,6 +627,14 @@ db::table("users").order_by("id").for_page(3, 15); // limit 15 offset 30
 ```
 
 To read the current page from the request and generate pagination links automatically, use `paginate` instead. To learn more, check out the [Pagination](pagination.md) guide.
+
+To remove a limit or offset that a query already has, such as one set by a shared helper, call `without_limit` or `without_offset`:
+
+```rust
+let page = db::table("users").order_by("id").for_page(3, 15);
+
+let every_user = page.without_limit().without_offset();
+```
 
 <a name="conditional-clauses"></a>
 ## Conditional clauses

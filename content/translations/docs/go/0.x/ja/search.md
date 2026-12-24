@@ -629,8 +629,11 @@ table.Vector("embedding", 1536).Nullable().Index()
 <!-- #### Registering an embedder -->
 #### Registering an embedder
 
-<!-- Laravel doesn't call an embedding provider itself, so implement `search.Embedder` (returning one `db.Vector` per input text in the same order) and register it as `SearchEmbedder` in `bootstrap/app.go`: -->
-Laravel は埋め込みプロバイダを直接呼び出しません。そのため、各入力テキストに対して同じ順序で 1 つの `db.Vector` を返す `search.Embedder` を実装し、`bootstrap/app.go` の `SearchEmbedder` として登録してください。
+<!-- Laravel generates embeddings automatically using the [AI SDK](ai.md#embeddings) with your configured `AI_EMBEDDINGS_PROVIDER` and the dimensions returned by `SearchEmbeddingDimensions`, with document and query hints and caching handled for you. No extra setup in `bootstrap/app.go` is needed. -->
+Laravelは、設定された`AI_EMBEDDINGS_PROVIDER`と`SearchEmbeddingDimensions`が返す次元数を使用して、[AI SDK](ai.md#embeddings)で埋め込みを自動的に生成します。ドキュメントとクエリのヒント、およびキャッシュも自動的に処理されます。`bootstrap/app.go`で追加の設定は必要ありません。
+
+<!-- If you want to override the embedder used by search (for example, to target a different provider or model), implement `search.Embedder` (returning one `db.Vector` per input text in the same order) and register it as `SearchEmbedder` in `bootstrap/app.go`: -->
+検索で使用する埋め込み生成器を上書きする場合（別のプロバイダやモデルを対象にする場合など）は、`search.Embedder`を実装し（入力テキストごとに`db.Vector`を同じ順序で1つずつ返します）、`bootstrap/app.go`で`SearchEmbedder`として登録します。
 
 ```go
 // services/embedder.go
@@ -639,14 +642,22 @@ package services
 import (
 	"context"
 
+	"go.laravel.com/ai"
 	"go.laravel.com/db"
 )
 
 type Embedder struct{}
 
 func (Embedder) Embed(ctx context.Context, texts []string) ([]db.Vector, error) {
-	// Generate embeddings with OpenAI or another provider...
-	return nil, nil
+	res, err := ai.Embeddings(texts...).
+		Provider("openai").
+		Dimensions(1536).
+		Run(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return res.Embeddings, nil
 }
 ```
 
@@ -658,8 +669,8 @@ return laravel.Options{
 }
 ```
 
-<!-- Once registered, Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `model.Create` and after updates to tagged fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
-登録すると、Laravel はモデルが [syncs](#keeping-the-index-in-sync) されるたびに、1 回の呼び出しで最大 100 行を埋め込みます。`database` エンジンでも、`model.Create` の後やタグ付きフィールドの更新後にモデルを埋め込み、別の同期を発生させずにベクトルを `embedding` カラムへ保存します。既存の行を埋め込むには、[`search:import`](#importing-and-flushing) を実行してください。
+<!-- Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `model.Create` and after updates to tagged fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
+Laravelはモデルが[syncs](#keeping-the-index-in-sync)たびに埋め込みを生成します（呼び出しごとに最大100行）。`database`エンジンでは、Laravelは`model.Create`の後とタグ付けされたフィールドの更新後にもモデルの埋め込みを生成し、別の同期をトリガーせずにベクトルを`embedding`カラムに保存します。既存の行の埋め込みを生成するには、[`search:import`](#importing-and-flushing)を実行します。
 
 <a name="customizing-the-embedded-text"></a>
 <!-- #### Customizing the embedded text -->

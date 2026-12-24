@@ -78,8 +78,8 @@ HTMLフォームは非表示の `_token` フィールドでトークンを送信
 <!-- ### JavaScript and Inertia -->
 ### JavaScript and Inertia
 
-<!-- JavaScript requests usually need no extra work. On every response from a route in the `web` group, the `PreventRequestForgery` middleware puts the CSRF token in an `XSRF-TOKEN` cookie. HTTP clients such as Axios, and the [Inertia](inertia.md) client, read that cookie and automatically send its value back in an `X-XSRF-TOKEN` header. -->
-JavaScriptリクエストでは通常、追加の作業は不要です。`web` グループのルートから応答するたびに、`PreventRequestForgery` ミドルウェアはCSRFトークンを `XSRF-TOKEN` Cookieに設定します。AxiosなどのHTTPクライアントや [Inertia](inertia.md) クライアントはそのCookieを読み取り、値を `X-XSRF-TOKEN` ヘッダーで自動的に送り返します。
+<!-- The `PreventRequestForgery` middleware in the `web` group puts the CSRF token in an `XSRF-TOKEN` cookie. Axios and [Inertia](inertia.md) read that cookie and automatically send its value back in an `X-XSRF-TOKEN` header. -->
+`web`グループの`PreventRequestForgery`ミドルウェアは、CSRFトークンを`XSRF-TOKEN` Cookieに格納します。Axiosと[Inertia](inertia.md)はそのCookieを読み取り、その値を`X-XSRF-TOKEN`ヘッダで自動的に送り返します。
 
 <!-- Some clients, such as the browser's built-in `fetch`, don't read the cookie. For those, send the token in an `X-CSRF-TOKEN` header instead. First, render the token in a `<meta>` tag in your layout view with `csrf_token()`: -->
 ブラウザ組み込みの `fetch` など、一部のクライアントはCookieを読み取りません。その場合は `X-CSRF-TOKEN` ヘッダーでトークンを送信します。まず、レイアウトビューで `csrf_token()` を使用し、トークンを `<meta>` タグに描画します。

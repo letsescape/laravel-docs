@@ -389,7 +389,19 @@ pub async fn update(post: Post, Valid(input): Valid<UpdatePost>) -> laravel::Res
 
 `Valid<UpdatePost>` checks `PostPolicy::update` for the current user before it validates the input. A user who may not update the post gets the denial's response, not validation errors.
 
-For an ability without a record, leave out the arguments: `#[validate(authorize(PostPolicy::create))]`. To authorize against several records, list them in the method's parameter order: `authorize(PostPolicy::move_to, route("post"), route("category"))`.
+If the route parameter matches the model's name in snake case, you may write `route` instead of `route("post")`. Here, Laravel looks for `{post}` because `PostPolicy::update` expects a `Post`:
+
+```rust
+#[validate(authorize(PostPolicy::update, route))]
+```
+
+To authorize against several records, list them in the method's parameter order. For example, on `/posts/{post}/categories/{destination}`, Laravel can infer `{post}`, but you need to tell it which parameter names the destination category:
+
+```rust
+#[validate(authorize(PostPolicy::move_to, route, route("destination")))]
+```
+
+For an ability without a record, leave out the arguments: `#[validate(authorize(PostPolicy::create))]`.
 
 <a name="checking-types-other-than-users"></a>
 ### Checking types other than users

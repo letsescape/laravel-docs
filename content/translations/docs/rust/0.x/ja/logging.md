@@ -382,7 +382,7 @@ tracing-subscriber = "0.3"
 ```rust
 // src/app.rs
 use laravel::prelude::*;
-use sentry::integrations::tracing::{ErrorLayer, LogLayer, SpanLayer};
+use sentry::integrations::tracing::{LogLayer, SpanLayer};
 use tracing_subscriber::Layer;
 use tracing_subscriber::filter::LevelFilter;
 
@@ -390,12 +390,16 @@ Application::configure()
     .with_logging(|logging, _| {
         logging
             .layer(SpanLayer::new().with_filter(LevelFilter::DEBUG))
-            .layer(LogLayer::new().with_filter(LevelFilter::INFO))
-            .layer(ErrorLayer::new().with_filter(LevelFilter::ERROR));
+            .layer(LogLayer::new().with_filter(LevelFilter::INFO));
     })
     .with_services(|app| {
         app.singleton(|_| async {
-            Ok(sentry::init(sentry::ClientOptions::new().traces_sample_rate(1.0)))
+            Ok(sentry::init(
+                sentry::ClientOptions::new()
+                    // Set the release to your crate's name and version, like `my-app@0.1.0`...
+                    .maybe_release(sentry::release_name!())
+                    .traces_sample_rate(1.0),
+            ))
         });
     })
     .booted(|app| async move { app.resolve::<sentry::ClientInitGuard>().await.map(drop) })
@@ -407,11 +411,9 @@ Application::configure()
 <!--
 - `SpanLayer` records each request, console command, and queued job as a trace (named by route, like `GET /users/{user}`), with database queries, cache operations, and outgoing HTTP requests as child spans. The `DEBUG` filter includes database, cache, and Redis spans.
 - `LogLayer` forwards log lines at `info` and above to Sentry's logs, linked to the active trace.
-- `ErrorLayer` opens a Sentry issue for each line logged at `error`, capturing both unhandled server failures and errors you log yourself.
 -->
-- `SpanLayer`は各リクエスト、コンソールコマンド、キューに入れられたジョブをトレースとして記録します。トレースには`GET /users/{user}`のようにルートに基づいて名前が付けられ、データベースクエリ、キャッシュ操作、外部へのHTTPリクエストが子スパンとして記録されます。`DEBUG`フィルタにはデータベース、キャッシュ、Redisのスパンが含まれます。
-- `LogLayer`は、`info`以上のログ行をアクティブなトレースに関連付けてSentryのログに転送します。
-- `ErrorLayer`は、`error`で記録されたログ行ごとにSentryのissueを作成し、未処理のサーバ障害と自分でログに記録したエラーの両方を取得します。
+- `SpanLayer`は、各リクエスト、コンソールコマンド、キューに入れられたジョブをトレース（`GET /users/{user}`のようにルートに基づいて命名されます）として記録し、データベースクエリ、キャッシュ操作、送信HTTPリクエストを子スパンとして記録します。`DEBUG`フィルタには、データベース、キャッシュ、Redisのスパンが含まれます。
+- `LogLayer`は、`info`以上のログ行をSentryのログに転送し、アクティブなトレースに関連付けます。
 
 <!-- A `traces_sample_rate` of `1.0` captures every trace; in production, lower it (for example, `0.1` for 10%) to control volume. -->
 `traces_sample_rate`を`1.0`にすると、すべてのトレースが取得されます。本番環境では、量を制御するためにこの値を下げてください（例えば、10%の場合は`0.1`）。

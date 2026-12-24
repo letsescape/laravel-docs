@@ -5,6 +5,7 @@
 - [Defining listeners](#defining-listeners)
     - [Discovering tagged listeners](#discovering-tagged-listeners)
     - [Registering listeners](#registering-listeners)
+    - [Listing listeners](#listing-listeners)
 - [Dispatching events](#dispatching-events)
     - [Failures](#failures-and-cancellation)
     - [Background dispatch](#background-dispatch)
@@ -108,6 +109,23 @@ Packages can register listeners manually in their service provider's `register` 
 > [!WARNING]
 > Do not also pass a `#[listener]` function to `events.listen`, or it will run twice for every dispatch.
 
+<a name="listing-listeners"></a>
+### Listing listeners
+
+The `event:list` command lists every registered listener under its event, in the order the listeners run. It marks listeners that run [at dispatch](#running-listeners-in-the-transaction) and [queued listeners](#queued-listeners):
+
+```shell
+laravel event:list
+```
+
+Names are shortened to their last path segments. Pass `-vv` to show full paths, `--event` to show only events whose name contains some text, or `--json` to print the listeners as JSON:
+
+```shell
+laravel event:list --event=OrderPlaced
+```
+
+A listener that appears twice runs twice, which `event:list` makes easy to spot.
+
 <a name="dispatching-events"></a>
 ## Dispatching events
 
@@ -139,6 +157,16 @@ pub async fn place_order(user: &User, total: i64) -> laravel::Result<Order> {
 ```
 
 `dispatch` invokes the event's listeners sequentially and resolves once all of them finish.
+
+To determine whether an event has any registered listeners, you may use the `has_listeners` function:
+
+```rust
+use laravel::event;
+
+if event::has_listeners::<OrderPlaced>() {
+    // ...
+}
+```
 
 <a name="failures-and-cancellation"></a>
 ### Failures

@@ -6,6 +6,7 @@
     - [Arguments and options](#arguments-and-options)
     - [Exit status](#exit-status)
     - [Command structs](#command-structs)
+    - [Isolatable commands](#isolatable-commands)
 - [Registering commands](#registering-commands)
 - [Writing output](#writing-output)
     - [Styled text](#styled-text)
@@ -13,6 +14,7 @@
 - [Prompting for input](#prompting-for-input)
     - [Validating answers](#validating-answers)
     - [Menus](#menus)
+    - [Searching](#searching)
     - [Autocomplete and multiline answers](#autocomplete-and-multiline-answers)
     - [Running unattended](#running-unattended)
 - [Showing progress](#showing-progress)
@@ -236,6 +238,118 @@ impl PublishPost {
 <!-- Unlike command functions, command structs must be [registered explicitly](#registering-commands). -->
 명령어 함수와 달리 명령어 구조체는 명시적으로 등록해야 합니다([registered explicitly](#registering-commands)).
 
+<a name="isolatable-commands"></a>
+<!-- ### Isolatable commands -->
+### Isolatable commands
+
+<!-- Sometimes you may want to ensure that only one instance of a command can run at a time. To opt a command into isolation, add `isolatable` to the `#[command]` attribute on a command function or a command struct's `impl` block: -->
+명령어의 인스턴스가 한 번에 하나만 실행되도록 해야 할 때가 있습니다. 명령어에 격리를 적용하려면 명령어 함수 또는 명령어 구조체의 `impl` 블록에 있는 `#[command]` 속성에 `isolatable`를 추가합니다:
+
+```rust
+use laravel::console::command;
+
+#[command("posts:publish", isolatable)]
+async fn publish_posts() {
+    // ...
+}
+```
+
+<!--
+> [!WARNING]
+> To coordinate locks across separate processes or servers, configure a shared cache store like `database` or `redis` as your application's default cache driver. The default `memory` store only coordinates runs within a single process.
+-->
+> [!WARNING]
+> 별도의 프로세스나 서버 간에 락을 조정하려면 `database` 또는 `redis`와 같은 공유 캐시 스토어를 애플리케이션의 기본 캐시 드라이버로 설정합니다. 기본 `memory` 스토어는 단일 프로세스 내의 실행만 조정합니다.
+
+<!-- Marking a command as `isolatable` automatically adds an `--isolated` option to the command without you having to declare it yourself. When you run the command with `--isolated`, Laravel tries to acquire an [atomic lock](cache.md#atomic-locks) using your application's default cache store: -->
+명령어를 `isolatable`로 표시하면 직접 선언하지 않아도 명령어에 `--isolated` 옵션이 자동으로 추가됩니다. `--isolated` 옵션으로 명령어를 실행하면 Laravel은 애플리케이션의 기본 캐시 스토어를 사용하여 [atomic lock](cache.md#atomic-locks)을 획득하려고 시도합니다:
+
+```shell
+laravel posts:publish --isolated
+```
+
+<!-- If another instance of the command is already running, Laravel prints `The [posts:publish] command is already running.` and skips executing the handler. Without the `--isolated` flag, the command runs normally without checking or acquiring the lock. -->
+명령어의 다른 인스턴스가 이미 실행 중이면 Laravel은 `The [posts:publish] command is already running.`를 출력하고 핸들러 실행을 건너뜁니다. `--isolated` 플래그가 없으면 락을 확인하거나 획득하지 않고 명령어가 정상적으로 실행됩니다.
+
+<!-- If you want a command to always acquire the lock on every run without callers needing to pass `--isolated`, use `isolated` instead of `isolatable`: -->
+호출자가 `--isolated`를 전달하지 않아도 명령어가 실행될 때마다 항상 락을 획득하도록 하려면 `isolatable` 대신 `isolated`을 사용합니다:
+
+```rust
+use laravel::console::command;
+
+#[command("posts:publish", isolated)]
+async fn publish_posts() {
+    // ...
+}
+```
+
+<a name="customizing-the-exit-code"></a>
+<!-- #### Customizing the exit code -->
+#### Customizing the exit code
+
+<!-- By default, when an isolated command is skipped because another instance is already running, it still exits with status code `0` (success). If a script or monitoring job needs to know that the command was skipped, you can pass a custom exit code (between `0` and `255`) to the `--isolated` option: -->
+기본적으로 격리된 명령어가 다른 인스턴스의 실행으로 인해 건너뛰어져도 상태 코드 `0`(성공)으로 종료됩니다. 스크립트나 모니터링 잡에서 명령어가 건너뛰어졌는지 알아야 한다면 `--isolated` 옵션에 사용자 지정 종료 코드(`0`부터 `255`까지)를 전달할 수 있습니다:
+
+```shell
+laravel posts:publish --isolated=12
+```
+
+<a name="lock-id"></a>
+<!-- #### Lock ID -->
+#### Lock ID
+
+<!-- By default, Laravel keys the lock on the command's name, so only one instance of the command can run at a time regardless of its arguments. Sometimes you may want to allow concurrent runs for different inputs, such as letting two different teams run `users:import` at the same time while still preventing duplicate imports for the same team. -->
+기본적으로 Laravel은 명령어 이름을 락의 키로 사용하므로 인수와 관계없이 한 번에 하나의 명령어 인스턴스만 실행할 수 있습니다. 같은 팀의 중복 가져오기는 방지하면서 서로 다른 두 팀이 동시에 `users:import`를 실행하도록 허용하는 등, 입력이 다르면 동시 실행을 허용하고 싶을 때가 있습니다.
+
+<!-- On a command struct, define an `isolatable_id` method returning a value that scopes the lock (any type implementing `Display`): -->
+명령어 구조체에서 락의 범위를 지정하는 값을 반환하는 `isolatable_id` 메서드를 정의합니다(`Display`을 구현하는 모든 타입 가능):
+
+```rust
+use laravel::console::clap;
+
+#[derive(clap::Parser)]
+#[command(name = "users:import")]
+struct ImportUsers {
+    team: u64,
+}
+
+#[laravel::console::command(isolated)]
+impl ImportUsers {
+    fn isolatable_id(&self) -> u64 {
+        self.team
+    }
+
+    async fn handle(self) {
+        // ...
+    }
+}
+```
+
+<a name="lock-expiration"></a>
+<!-- #### Lock expiration -->
+#### Lock expiration
+
+<!-- Laravel automatically releases the lock as soon as your command finishes, even if it returns an error. If the process is killed or interrupted before it can release the lock, the lock expires automatically after one hour. -->
+Laravel은 명령어가 오류를 반환하더라도 실행이 끝나는 즉시 락을 자동으로 해제합니다. 락을 해제하기 전에 프로세스가 강제 종료되거나 중단되면 락은 한 시간 후에 자동으로 만료됩니다.
+
+<!-- To change that fallback expiration, define an `isolation_lock_expires_at` method on your command struct. Choose a duration longer than the command's expected runtime, since another instance can start once the lock expires: -->
+이 대체 만료 시간을 변경하려면 명령어 구조체에 `isolation_lock_expires_at` 메서드를 정의합니다. 락이 만료되면 다른 인스턴스가 시작될 수 있으므로 명령어의 예상 실행 시간보다 긴 기간을 선택합니다:
+
+```rust
+use laravel::time::{Span, ToSpan};
+
+#[laravel::console::command(isolated)]
+impl ImportUsers {
+    fn isolation_lock_expires_at(&self) -> Span {
+        15.minutes()
+    }
+
+    async fn handle(self) {
+        // ...
+    }
+}
+```
+
 <a name="registering-commands"></a>
 <!-- ## Registering commands -->
 ## Registering commands
@@ -428,6 +542,15 @@ let queue = console.ask("Which queue?").default("default").await?;
 <!-- If the user presses Ctrl+C during a prompt, Laravel returns `PromptError::Cancelled`. Propagating it with `?` exits the command with status `130` without reporting an error. -->
 프롬프트 도중 사용자가 Ctrl+C를 누르면 Laravel은 `PromptError::Cancelled`를 반환합니다. `?`로 전파하면 오류 보고 없이 상태 `130`으로 명령어를 종료합니다.
 
+<!-- For destructive commands that should pause before running in production, call `confirm_to_proceed` with your command's `--force` flag. When `APP_ENV` is `production` and `force` is `false`, Laravel warns that the application is in production and asks for confirmation with a default of no, returning `false` after printing `"Command cancelled."` if the user declines: -->
+프로덕션에서 실행하기 전에 확인을 위해 일시 중지해야 하는 파괴적인 명령어의 경우, 명령어의 `--force` 플래그를 인수로 전달하여 `confirm_to_proceed`를 호출합니다. `APP_ENV`이 `production`이고 `force`가 `false`이면 Laravel은 애플리케이션이 프로덕션 환경에 있다고 경고하고 기본값이 아니요인 확인 메시지를 표시합니다. 사용자가 거부하면 `"Command cancelled."`을 출력한 후 `false`을 반환합니다:
+
+```rust
+if !console.confirm_to_proceed(force).await? {
+    return Ok(1);
+}
+```
+
 <a name="validating-answers"></a>
 <!-- ### Validating answers -->
 ### Validating answers
@@ -484,8 +607,8 @@ let roles = console
     .await?;
 ```
 
-<!-- Defaults match an option's value rather than its index. Chain `.searchable()` on either menu to let users filter options by typing, and `.required(true)` on `multiselect` to require at least one selection. -->
-기본값은 옵션의 인덱스가 아니라 값과 일치해야 합니다. 두 메뉴 중 어느 것이든 `.searchable()`를 체이닝하면 사용자가 입력하여 옵션을 필터링할 수 있고, `multiselect`에 `.required(true)`를 체이닝하면 하나 이상 선택하도록 요구할 수 있습니다.
+<!-- Defaults match an option's value rather than its index. Chain `.searchable()` on either menu to let users filter options by typing, and `.required(true)` on `multiselect` to require at least one selection. To pick from a large table without loading every row up front, use a [search prompt](#searching) instead. -->
+기본값은 옵션의 인덱스가 아닌 값과 일치합니다. 어느 메뉴에서든 `.searchable()`을 체이닝하면 사용자가 입력하여 옵션을 필터링할 수 있고, `multiselect`에서 `.required(true)`을 체이닝하면 하나 이상 선택하도록 요구할 수 있습니다. 큰 테이블에서 모든 행을 미리 로드하지 않고 선택하려면 대신 [search prompt](#searching)을 사용합니다.
 
 <!-- When you want an option's display label to differ from its returned value, pass `Choice` items. Each `Choice` can also include a hint and preserves your value's Rust type, like an enum: -->
 옵션의 표시 레이블을 반환 값과 다르게 하려면 `Choice` 항목을 전달하세요. 각 `Choice`에는 힌트도 포함할 수 있으며, 열거형과 같은 값의 Rust 타입이 유지됩니다:
@@ -515,6 +638,52 @@ let environment = console
 
 <!-- Defaults, validation callbacks, and scripted test answers all operate on the underlying choice values rather than their display labels. -->
 기본값, 유효성 검증 콜백, 테스트에서 지정한 답은 모두 표시 라벨이 아닌 실제 선택값을 사용합니다.
+
+<a name="searching"></a>
+<!-- ### Searching -->
+### Searching
+
+<!-- A `searchable` menu filters options you've already loaded into memory, which isn't practical when picking from a large table. Instead, use `search` to query matching options as the user types. Laravel calls your closure with the current search text (starting with an empty string when the prompt opens) and displays the `Choice` items you return: -->
+`searchable` 메뉴는 이미 메모리에 로드된 옵션을 필터링하므로 큰 테이블에서 선택할 때는 실용적이지 않습니다. 대신 `search`을 사용하면 사용자가 입력할 때 일치하는 옵션을 조회할 수 있습니다. Laravel은 현재 검색 텍스트를 인수로 전달하여 클로저를 호출하고 반환된 `Choice` 항목을 표시합니다. 프롬프트가 열릴 때 검색 텍스트는 빈 문자열로 시작합니다:
+
+```rust
+use laravel::console::Choice;
+
+let user_id = console
+    .search("Which user?", |query: String| async move {
+        let users = User::query()
+            .filter(User::name.contains(&query))
+            .limit(10)
+            .get()
+            .await?;
+
+        Ok(users.into_iter().map(|user| Choice::new(user.id, user.name)))
+    })
+    .placeholder("Search by name")
+    .await?;
+```
+
+<!-- Laravel waits for each query to finish before redrawing the list, so keep the query fast and limit the number of rows returned. If your closure returns an error, the prompt fails with `PromptError::Search`. -->
+Laravel은 목록을 다시 그리기 전에 각 쿼리가 끝날 때까지 기다리므로 쿼리를 빠르게 유지하고 반환되는 행 수를 제한합니다. 클로저가 오류를 반환하면 프롬프트가 실패하고 `PromptError::Search`이 반환됩니다.
+
+<!-- You may also chain `.validate(...)` to check the chosen value before the prompt accepts it: -->
+프롬프트가 선택된 값을 받아들이기 전에 해당 값을 확인하도록 `.validate(...)`을 체이닝할 수도 있습니다:
+
+```rust
+let user_id = console
+    .search("Which user?", search_users)
+    .validate(|&id| {
+        if id == 1 {
+            Err("That user is protected.")
+        } else {
+            Ok(())
+        }
+    })
+    .await?;
+```
+
+<!-- Because a search prompt can't define a default value, it fails with `PromptError::NonInteractive` when the command [runs unattended](#running-unattended). Accept the value as a command argument as well, and only prompt when the caller omits it. -->
+검색 프롬프트는 기본값을 정의할 수 없으므로 명령어가 [runs unattended](#running-unattended)인 경우 `PromptError::NonInteractive`과 함께 실패합니다. 이 값을 명령어 인수로도 받고 호출자가 값을 생략한 경우에만 프롬프트를 표시합니다.
 
 <a name="autocomplete-and-multiline-answers"></a>
 <!-- ### Autocomplete and multiline answers -->
@@ -557,8 +726,8 @@ let description = console.ask("Describe your project").multiline().await?;
 <!-- ### Running unattended -->
 ### Running unattended
 
-<!-- When a deploy script or cron job runs your command, nobody is present to answer interactive prompts. Pass `--no-interaction` (`-n`) to automatically answer every prompt with its default value. Laravel also enters non-interactive mode automatically when stdin is not attached to a terminal. Every prompt (including confirmations) must define a `.default(..)` in non-interactive mode, or the command fails with `PromptError::NonInteractive`. -->
-배포 스크립트나 cron 잡에서 명령어를 실행하면 대화형 프롬프트에 답할 사람이 없습니다. `--no-interaction`(`-n`)을 전달하면 모든 질문에 기본값으로 자동 응답합니다. stdin이 터미널에 연결되지 않아도 Laravel은 자동으로 비대화형 모드에 진입합니다. 이 모드에서는 확인 질문을 포함한 모든 프롬프트에 `.default(..)`가 있어야 하며, 없으면 `PromptError::NonInteractive`로 명령어가 실패합니다.
+<!-- When a deploy script or cron job runs your command, nobody is present to answer interactive prompts. Pass `--no-interaction` (`-n`) to automatically answer every prompt with its default value. Laravel also enters non-interactive mode automatically when stdin is not attached to a terminal. Every prompt that runs in non-interactive mode (including confirmations) needs a `.default(..)`, or the command fails with `PromptError::NonInteractive`. Because `search` prompts can't have a default, skip them when the caller supplies the value on the command line. -->
+배포 스크립트나 cron 잡에서 명령어를 실행할 때는 대화형 프롬프트에 답할 사람이 없습니다. 모든 프롬프트에 기본값으로 자동 응답하려면 `--no-interaction`(`-n`)를 전달합니다. stdin이 터미널에 연결되어 있지 않은 경우에도 Laravel은 자동으로 비대화형 모드에 진입합니다. 비대화형 모드에서 실행되는 모든 프롬프트에는 확인 프롬프트를 포함해 `.default(..)`가 필요하며, 그렇지 않으면 명령어가 `PromptError::NonInteractive`와 함께 실패합니다. `search` 프롬프트에는 기본값을 설정할 수 없으므로 호출자가 명령줄에서 값을 제공하면 해당 프롬프트를 건너뜁니다.
 
 <!-- Because `--quiet` does not disable prompts on its own, pass both flags for fully unattended runs: -->
 `--quiet`만으로 프롬프트가 꺼지지는 않으므로 완전한 무인 실행에는 두 플래그를 함께 전달하세요.
@@ -865,8 +1034,11 @@ async fn it_creates_a_user(app: Application) {
 }
 ```
 
-<!-- Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values (like `Environment::Staging`). Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default. -->
-메뉴에는 `expects_choice`와 `expects_multiselect`를 사용하고, 실제 선택 값(예: `Environment::Staging`)을 전달하세요. 답변을 하나라도 스크립트로 지정하면 명령이 표시하는 모든 프롬프트의 답변을 스크립트로 지정해야 합니다. 사용되지 않은 기대값, 예상치 못한 프롬프트 또는 유효성 검사에서 거부된 답변이 있으면 테스트가 실패합니다. 스크립트로 지정한 답변이 없으면 각 프롬프트는 기본값을 사용합니다.
+<!-- Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values (like `Environment::Staging`). For search prompts, call `expects_search` with the prompt text, search query, and selected value (for example, `.expects_search("Which user?", "tay", 1)`). Laravel runs your search closure with that query and fails the test if the selected value isn't among the results. -->
+메뉴에는 `expects_choice`과 `expects_multiselect`을 사용하고, `Environment::Staging`와 같은 실제 선택값을 전달합니다. 검색 프롬프트에는 프롬프트 텍스트, 검색 쿼리, 선택한 값을 인수로 `expects_search`을 호출합니다(예: `.expects_search("Which user?", "tay", 1)`). Laravel은 해당 쿼리로 검색 클로저를 실행하며, 선택한 값이 결과에 없으면 테스트가 실패합니다.
+
+<!-- Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default. -->
+응답을 하나라도 스크립트로 지정하면 명령어가 표시하는 모든 프롬프트의 응답을 스크립트로 지정해야 합니다. 사용되지 않은 기대값, 예상하지 못한 프롬프트 또는 유효성 검증에서 거부된 응답이 있으면 테스트가 실패합니다. 스크립트로 지정한 응답이 없으면 각 프롬프트는 기본값을 사용합니다.
 
 <!-- To test signal traps, send a simulated signal with `sends_signal`: -->
 시그널 트랩을 테스트하려면 `sends_signal`로 모의 시그널을 보내세요:

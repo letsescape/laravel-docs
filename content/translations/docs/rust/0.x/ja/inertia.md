@@ -74,8 +74,8 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Building a single-page application usually means maintaining two separate applications: a JSON API on the server and a frontend client that manages routing and data fetching. [Inertia](https://inertiajs.com) lets you skip the API. You define routes and handlers as you would for server-rendered views, and each handler renders a React, Vue, or Svelte page component with the props it needs. -->
-シングルページアプリケーションでは通常、サーバーのJSON APIと、ルーティングやデータ取得を管理するフロントエンドという2つのアプリケーションを保守します。[Inertia](https://inertiajs.com) ならAPIを省けます。サーバーレンダリングのビューと同じようにルートとハンドラーを定義し、必要なpropsを持つReact、Vue、Svelteのページをレンダリングします。
+<!-- Building a single-page application usually means maintaining two separate applications: a JSON API on the server and a frontend client that manages routing and data fetching. [Inertia](https://laravel.com/inertia) lets you skip the API. You define routes and handlers as you would for server-rendered views, and each handler renders a React, Vue, or Svelte page component with the props it needs. -->
+シングルページアプリケーションの構築では通常、サーバ上の JSON API と、ルーティングやデータの取得を管理するフロントエンドクライアントという、2つの独立したアプリケーションを保守する必要があります。[Inertia](https://laravel.com/inertia)を使えば、API を省略できます。サーバでレンダリングするビューと同じようにルートとハンドラを定義し、各ハンドラが必要な props を渡して React、Vue、または Svelte のページコンポーネントをレンダリングします。
 
 <!-- For example, a handler in `src/http/handlers/posts.rs` loads a post and passes it to the `Posts/Show` component: -->
 たとえば `src/http/handlers/posts.rs` のハンドラーが投稿を読み込み、`Posts/Show` へ渡します。
@@ -115,10 +115,10 @@ Laravelには、標準で有効な `inertia` Cargo機能としてInertiaが組�
 
 <!--
 > [!NOTE]
-> This guide covers how Inertia integrates with Laravel and its most common features. For complete details on client-side features such as persistent layouts, manual visits, scroll management, and Vue or Svelte adapters, check out the [Inertia documentation](https://inertiajs.com/docs/v3).
+> This guide covers how Inertia integrates with Laravel and its most common features. For complete details on client-side features such as persistent layouts, manual visits, scroll management, and Vue or Svelte adapters, check out the [Inertia documentation](https://laravel.com/inertia/docs).
 -->
 > [!NOTE]
-> このガイドでは、InertiaとLaravelの統合方法と、よく使われる機能について説明します。永続的なレイアウト、手動でのページ遷移、スクロール管理、VueやSvelteのアダプターなど、クライアント側の機能の詳細については、[Inertia documentation](https://inertiajs.com/docs/v3)を参照してください。
+> このガイドでは、Inertia と Laravel の統合方法と、Inertia の最も一般的な機能について説明します。永続的なレイアウト、手動訪問、スクロール管理、Vue や Svelte のアダプタなど、クライアント側の機能の詳細については、[Inertia documentation](https://laravel.com/inertia/docs)を参照してください。
 
 <a name="the-inertia-middleware"></a>
 <!-- ## The Inertia middleware -->
@@ -672,10 +672,10 @@ pub async fn store(
 
 <!--
 > [!NOTE]
-> To learn more about file uploads, resetting fields, dirty state, and other client-side form options, check out the [Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms).
+> To learn more about file uploads, resetting fields, dirty state, and other client-side form options, check out the [Inertia forms documentation](https://laravel.com/inertia/docs/forms).
 -->
 > [!NOTE]
-> ファイルのアップロード、フィールドのリセット、変更状態、その他のクライアント側のフォームオプションについて詳しくは、[Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms) を参照してください。
+> ファイルのアップロード、フィールドのリセット、変更状態など、クライアント側のフォームオプションの詳細については、[Inertia forms documentation](https://laravel.com/inertia/docs/forms)を参照してください。
 
 <a name="validation-errors"></a>
 <!-- ### Validation errors -->
@@ -1160,8 +1160,8 @@ SSRサーバーに到達できないか描画に失敗すると、自動で通�
 <!-- ## Inspecting requests with DevTools -->
 ## Inspecting requests with DevTools
 
-<!-- Use the [Inertia DevTools extension](https://inertiajs.com/docs/devtools) to inspect the props, status, and matched route for a visit. To start recording, set `INERTIA_DEVTOOLS_ENABLED=true` in `.env` and restart the application. Open the app on `localhost` or `127.0.0.1`, then select the **Inertia** tab in your browser's developer tools. -->
-[Inertia DevTools extension](https://inertiajs.com/docs/devtools)を使用して、訪問時のprops、ステータス、一致したルートを確認できます。記録を開始するには、`.env`に`INERTIA_DEVTOOLS_ENABLED=true`を設定し、アプリケーションを再起動します。`localhost`または`127.0.0.1`でアプリケーションを開き、ブラウザの開発者ツールで**Inertia**タブを選択します。
+<!-- Use the [Inertia DevTools extension](https://laravel.com/inertia/docs/devtools) to inspect the props, status, and matched route for a visit. To start recording, set `INERTIA_DEVTOOLS_ENABLED=true` in `.env` and restart the application. Open the app on `localhost` or `127.0.0.1`, then select the **Inertia** tab in your browser's developer tools. -->
+[Inertia DevTools extension](https://laravel.com/inertia/docs/devtools)を使うと、訪問の props、ステータス、一致したルートを確認できます。記録を開始するには、`.env`で`INERTIA_DEVTOOLS_ENABLED=true`を設定し、アプリケーションを再起動します。`localhost`または`127.0.0.1`でアプリケーションを開き、ブラウザの開発者ツールで**Inertia**タブを選択してください。
 
 <!-- Laravel records only when `APP_ENV=local` and the browser connects over loopback. It keeps recent entries in memory and does not record request bodies or credential headers. For client-side details such as visit grouping, run the Vite development server. -->
 Laravelは、`APP_ENV=local`であり、ブラウザがループバック経由で接続している場合にのみ記録します。最近のエントリをメモリに保持し、リクエストボディや認証情報を含むヘッダは記録しません。訪問のグループ化など、クライアント側の詳細を確認するには、Vite開発サーバを実行します。

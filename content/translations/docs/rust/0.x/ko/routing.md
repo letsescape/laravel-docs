@@ -345,6 +345,20 @@ pub async fn show(post: Post) -> String {
 let post: Post = request.model("post").await?;
 ```
 
+<!-- You may also call `request.bound()` without naming the parameter. Laravel uses the model's name in snake case: `{post}` for `Post` or `{blog_post}` for `BlogPost`. For example, on `/posts/{post}`, this retrieves the same post as `request.model("post")`: -->
+파라미터 이름을 지정하지 않고 `request.bound()`을 호출할 수도 있습니다. Laravel은 모델 이름을 스네이크 케이스로 사용합니다. 즉, `Post`에는 `{post}`을, `BlogPost`에는 `{blog_post}`을 사용합니다. 예를 들어 `/posts/{post}`에서 다음 코드는 `request.model("post")`과 동일한 게시물을 가져옵니다:
+
+```rust
+let post: Post = request.bound().await?;
+```
+
+<!-- On `/posts/{post}/compare/{other}`, `request.bound()` still uses `{post}`. To retrieve the post named by `{other}`, pass `"other"` to `request.model`: -->
+`/posts/{post}/compare/{other}`에서 `request.bound()`은 여전히 `{post}`을 사용합니다. `{other}`으로 지정된 게시물을 가져오려면 `"other"`을 `request.model`에 전달합니다:
+
+```rust
+let other: Post = request.model("other").await?;
+```
+
 <!-- A handler may take a model and other route parameters together. Take the model as its own argument, and the other parameters with `Params`. A struct works best here, because it only names the parameters you want and leaves out the model's. For example, for a route on `/posts/{post}/comments/{sort}`: -->
 핸들러는 모델과 다른 라우트 파라미터를 함께 받을 수 있습니다. 모델은 별도의 인수로 받고, 나머지 파라미터는 `Params`으로 받습니다. 구조체는 원하는 파라미터의 이름만 지정하고 모델의 파라미터는 제외하므로 이 경우에 가장 적합합니다. 예를 들어 `/posts/{post}/comments/{sort}`의 라우트에서는 다음과 같습니다:
 

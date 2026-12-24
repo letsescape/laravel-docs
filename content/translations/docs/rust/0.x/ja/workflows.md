@@ -1000,11 +1000,39 @@ pub async fn show(Params(run_id): Params<RunId>) -> laravel::Result<Json<RunInfo
 <!-- `RunInfo` provides `status()`, `steps()` with attempt counts and timing, `output::<T>()`, `error()`, `attributes()`, and `waiting_for()`. On a wait record, `timed_out()` distinguishes timed-out waits from resumed ones. -->
 `RunInfo`は、`status()`、試行回数と時間情報を含む`steps()`、`output::<T>()`、`error()`、`attributes()`、`waiting_for()`を提供します。待機レコードの`timed_out()`は、タイムアウトした待機と再開された待機を区別します。
 
+<!-- You may use `workflow::runs()` to read all recent runs, newest first. By default, Laravel returns up to 50 matches. Use `limit` to request more or fewer runs. For example, you may want to show only the last ten failed charges for a tenant: -->
+`workflow::runs()`を使用すると、最近の実行をすべて新しい順に読み取れます。デフォルトでは、Laravelは一致する実行を最大50件返します。`limit`を使用すると、取得する実行の件数を増減できます。たとえば、あるテナントの失敗した課金処理のうち、最新の10件のみを表示できます。
+
+```rust
+use laravel::workflow::{self, RunSummary, Status};
+
+pub async fn failed_charges() -> laravel::Result<Vec<RunSummary>> {
+    workflow::runs()
+        .workflow("orders.charge")
+        .status(Status::Failed)
+        .attribute("tenant", "acme")
+        .limit(10)
+        .await
+}
+```
+
+<!-- Each `RunSummary` includes the run's ID, workflow name, status, attributes, and timestamps. Pass `summary.id` to `workflow::find` when you need the steps, output, or error. -->
+各`RunSummary`には、実行のID、ワークフロー名、ステータス、属性、タイムスタンプが含まれます。ステップ、出力、エラーが必要な場合は、`workflow::find`に`summary.id`を渡してください。
+
 <!-- Call `workflow::cancel(run_id)` to stop an active run and dispatch `RunCancelled`, matching the `workflow:cancel` command. Any currently executing step finishes, and no further steps start. You can optionally attach a reason that appears in `workflow:show`, `RunInfo::error()`, and the `RunCancelled` event: -->
 アクティブな実行を停止し、`RunCancelled`をディスパッチするには、`workflow::cancel(run_id)`を呼び出してください。これは`workflow:cancel`コマンドと同じ動作です。現在実行中のステップは完了しますが、それ以降のステップは開始されません。任意で理由を付けることができ、`workflow:show`、`RunInfo::error()`、`RunCancelled`イベントに表示されます。
 
 ```rust
 workflow::cancel(run_id).reason("the customer closed their account").await?;
+```
+
+<!-- If a run failed during a service outage, you can retry it once the service recovers. `workflow::retry` queues the run again and reuses the results of completed steps. It returns `false` if the run doesn't exist, hasn't failed, or Laravel has purged its data: -->
+サービスの停止中に実行が失敗した場合は、サービスの復旧後に再試行できます。`workflow::retry`は実行を再びキューに入れ、完了したステップの結果を再利用します。実行が存在しない場合、失敗していない場合、またはLaravelがそのデータを削除した場合は、`false`を返します。
+
+```rust
+if !laravel::workflow::retry(run_id).await? {
+    return Err(laravel::abort_with(409, "This run can't be retried."));
+}
 ```
 
 <!-- `RunId` is a UUID that binds and decodes directly as a `uuid` database column, so you can store it on a model to track or inspect a run later. Add a `table.uuid("onboarding_run_id").nullable()` column in your migration, then add a `RunId` field to your model: -->

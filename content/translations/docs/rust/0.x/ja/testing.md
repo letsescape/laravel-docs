@@ -506,12 +506,12 @@ app.get("/custom").await.assert_status(418);
 app.post("/posts")
     .form([("title", "Hello")])
     .await
-    .assert_redirect_to(route!(posts::index)?);
+    .assert_redirect_to_route(posts::index, ());
 
 app.post("/orders")
     .form([("plan", "pro")])
     .await
-    .assert_redirect_to(route!(orders::show, &order)?);
+    .assert_redirect_to_route(orders::show, &order);
 
 app.post("/invitations")
     .form([("email", "abigail@laravel.com")])
@@ -551,23 +551,24 @@ app.get("/api/posts")
     .assert_header_present("etag")
     .assert_header_missing("x-powered-by");
 
-app.get("/invoices/1/download")
-    .await
-    .assert_ok()
-    .assert_download("invoice-1.pdf");
+let response = app.get("/invoices/1/download").await;
+
+response.assert_ok().assert_download("invoice-1.pdf");
+
+assert!(response.bytes().starts_with(b"%PDF-"));
 ```
 
 <!--
 | Method | Asserts |
 | --- | --- |
-| `assert_header(name, value)`, `assert_header_contains(name, text)` | A header's exact value, or a substring of it |
+| `assert_header(name, value)`, `assert_header_contains(name, text)` | A header's exact value, or a substring of any of its values |
 | `assert_header_present(name)`, `assert_header_missing(name)` | That a header is present, or absent |
 | `assert_download(name)` | That the response downloads a file with the given filename |
 -->
-| メソッド | 検証内容 |
+| メソッド | アサーション内容 |
 | --- | --- |
-| `assert_header(name, value)`, `assert_header_contains(name, text)` | ヘッダーの値の完全一致、またはその部分文字列 |
-| `assert_header_present(name)`, `assert_header_missing(name)` | ヘッダーが存在すること、または存在しないこと |
+| `assert_header(name, value)`, `assert_header_contains(name, text)` | ヘッダの正確な値、またはいずれかの値に含まれる部分文字列 |
+| `assert_header_present(name)`, `assert_header_missing(name)` | ヘッダが存在すること、または存在しないこと |
 | `assert_download(name)` | レスポンスが指定されたファイル名でファイルをダウンロードすること |
 
 <a name="content-assertions"></a>
@@ -592,13 +593,17 @@ app.get("/posts")
 | --- | --- |
 | `assert_see(text)`, `assert_dont_see(text)` | That the body contains the text (or doesn't), matching both plain and HTML-escaped text |
 | `assert_see_in_order(&[..])` | That the body contains each string in sequence |
+| `assert_see_text(text)`, `assert_dont_see_text(text)` | That the body's text contains the text (or doesn't), ignoring tags, decoding character references, and collapsing whitespace. Since tags are removed first, use `assert_dont_see_html` to assert that markup is absent |
+| `assert_see_text_in_order(&[..])` | That the body's text contains each string in sequence |
 | `assert_see_html(markup)`, `assert_dont_see_html(markup)` | That the body contains the raw HTML markup verbatim (or doesn't) |
 -->
-| メソッド | 検証内容 |
+| メソッド | アサーション内容 |
 | --- | --- |
-| `assert_see(text)`, `assert_dont_see(text)` | プレーンテキストと HTML エスケープされたテキストの両方に一致する形で、本文にそのテキストが含まれる（または含まれない）こと |
+| `assert_see(text)`, `assert_dont_see(text)` | ボディにテキストが含まれていること（または含まれていないこと）。プレーンテキストとHTMLエスケープされたテキストの両方にマッチします |
 | `assert_see_in_order(&[..])` | ボディに各文字列が順番に含まれていること |
-| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | 本文に生の HTML マークアップがそのまま含まれている（または含まれていない）こと |
+| `assert_see_text(text)`, `assert_dont_see_text(text)` | ボディのテキストに指定したテキストが含まれていること（または含まれていないこと）。タグを無視し、文字参照をデコードし、連続する空白をまとめます。タグは最初に除去されるため、マークアップが存在しないことを検証するには`assert_dont_see_html`を使用します |
+| `assert_see_text_in_order(&[..])` | ボディのテキストに各文字列が順番に含まれていること |
+| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | ボディに生のHTMLマークアップがそのまま含まれていること（または含まれていないこと） |
 
 <a name="validation-assertions"></a>
 <!-- ### Validation assertions -->
@@ -638,8 +643,11 @@ app.post("/settings/password")
 <!-- ### Inspecting responses directly -->
 ### Inspecting responses directly
 
-<!-- For custom assertions beyond these helpers, inspect the response directly with `status()`, `header(name)`, `cookie(name)`, `text()`, and `json()`. Because each assertion borrows the response, bind it to a variable if you also want to reuse its cookies or print its body while debugging: -->
-独自の検証では `status()`、`header(name)`、`cookie(name)`、`text()`、`json()` でレスポンスを直接調べます。アサーションはレスポンスを借用するため、Cookie の再利用やデバッグ時の本文表示も行うなら変数に束縛します。
+<!-- For custom assertions, inspect the response directly with `status()`, `header(name)`, `cookie(name)`, `bytes()`, `text()`, and `json()`. Use `bytes()` for binary downloads because `text()` replaces invalid UTF-8. -->
+カスタムアサーションでは、`status()`、`header(name)`、`cookie(name)`、`bytes()`、`text()`、`json()`を使ってレスポンスを直接確認できます。`text()`は無効なUTF-8を置換するため、バイナリのダウンロードには`bytes()`を使用してください。
+
+<!-- Because each assertion borrows the response, bind it to a variable if you also want to reuse its cookies or print its body while debugging: -->
+各アサーションはレスポンスを借用するため、Cookieを再利用したり、デバッグ中に本文を出力したりする場合は、レスポンスを変数にバインドしてください。
 
 ```rust
 let response = app.get("/posts").await;

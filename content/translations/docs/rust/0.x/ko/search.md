@@ -707,25 +707,33 @@ table.vector("embedding", 1536).nullable().index();
 <!-- #### Registering an embedder -->
 #### Registering an embedder
 
-<!-- Laravel doesn't call an embedding provider itself, so register an embedder function with `app.search().embed_with` in `src/app.rs`. Your embedder receives a `Vec<String>` and returns one `laravel::db::Vector` per input text in the same order: -->
-Laravel은 임베딩 프로바이더를 직접 호출하지 않으므로, `src/app.rs`에서 `app.search().embed_with`로 임베더 함수를 등록하세요. 임베더는 `Vec<String>`을 받아 입력 텍스트마다 하나의 `laravel::db::Vector`를 같은 순서로 반환합니다:
+<!-- When the [AI SDK](ai.md#embeddings) (`ai` feature) is enabled, Laravel generates embeddings automatically using your configured `AI_EMBEDDINGS_PROVIDER` and the dimensions declared on your model, with document and query hints and caching handled for you. No extra setup in `src/app.rs` is needed. -->
+[AI SDK](ai.md#embeddings)(`ai` 기능)가 활성화되면 Laravel은 설정된 `AI_EMBEDDINGS_PROVIDER`와 모델에 선언된 차원을 사용해 임베딩을 자동으로 생성하며, 문서 및 쿼리 힌트와 캐싱도 처리합니다. `src/app.rs`에서 별도로 설정할 필요는 없습니다.
+
+<!-- If you aren't using the `ai` feature, or you want to override the embedder used by search (for example, to target a different provider or model), register an embedder function with `app.search().embed_with` in `src/app.rs`. Your embedder receives a `Vec<String>` and returns one `laravel::db::Vector` per input text in the same order: -->
+`ai` 기능을 사용하지 않거나 검색에 사용되는 임베더를 재정의하려면(예를 들어 다른 프로바이더나 모델을 대상으로 지정하려면) `src/app.rs`에서 `app.search().embed_with`로 임베더 함수를 등록합니다. 임베더는 `Vec<String>`을 받아 각 입력 텍스트에 대해 `laravel::db::Vector`을 하나씩 같은 순서로 반환합니다:
 
 ```rust
 // src/app.rs
+use laravel::ai;
 use laravel::db::Vector;
 
 Application::configure()
     .with_services(|app| {
         app.search().embed_with(|texts: Vec<String>| async move {
-            // Generate embeddings with OpenAI or another provider...
-            Ok(Vec::<Vector>::new())
+            let response = ai::embeddings(texts)
+                .provider("openai")
+                .dimensions(1536)
+                .await?;
+
+            Ok(response.embeddings.into_iter().map(Vector::from).collect())
         });
     })
     // ...
 ```
 
-<!-- Once registered, Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `create!` and after updates to marked fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
-등록이 완료되면 Laravel은 모델을 동기화([syncs](#keeping-the-index-in-sync))할 때마다 한 번에 최대 100개의 행을 임베딩합니다. `database` 엔진에서도 `create!` 호출 후와 표시된 필드를 업데이트한 후 모델을 임베딩하며, 추가 동기화를 유발하지 않고 `embedding` 컬럼에 벡터를 저장합니다. 이미 존재하는 행을 임베딩하려면 [`search:import`](#importing-and-flushing)를 실행하세요.
+<!-- Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `create!` and after updates to marked fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
+Laravel은 모델이 [syncs](#keeping-the-index-in-sync) 때마다 임베딩합니다(호출당 최대 100개 행). `database` 엔진에서도 Laravel은 `create!` 이후와 표시된 필드가 업데이트된 이후에 모델을 임베딩하고, 다른 동기화를 트리거하지 않고 벡터를 `embedding` 컬럼에 저장합니다. 이미 존재하는 행을 임베딩하려면 [`search:import`](#importing-and-flushing)을 실행합니다.
 
 <a name="customizing-the-embedded-text"></a>
 <!-- #### Customizing the embedded text -->
@@ -849,6 +857,17 @@ impl Searchable for Post {}
 ```ini
 TYPESENSE_EMBEDDING_MODEL=ts/all-MiniLM-L12-v2
 ```
+
+<!-- An OpenAI model also requires `TYPESENSE_EMBEDDING_API_KEY`, which Typesense uses to embed your documents and search terms: -->
+OpenAI 모델에는 `TYPESENSE_EMBEDDING_API_KEY`도 필요하며, Typesense는 이를 사용해 문서와 검색어를 임베딩합니다:
+
+```ini
+TYPESENSE_EMBEDDING_MODEL=openai/text-embedding-3-small
+TYPESENSE_EMBEDDING_API_KEY=sk-...
+```
+
+<!-- After changing `TYPESENSE_EMBEDDING_API_KEY`, rebuild the collection with `search:delete-index`, `search:index`, and `search:import`, which embeds every document again. -->
+`TYPESENSE_EMBEDDING_API_KEY`을 변경한 후 `search:delete-index`, `search:index`, `search:import`으로 컬렉션을 다시 빌드하면 모든 문서가 다시 임베딩됩니다.
 
 <a name="turbopuffer-embeddings"></a>
 <!-- #### Turbopuffer -->

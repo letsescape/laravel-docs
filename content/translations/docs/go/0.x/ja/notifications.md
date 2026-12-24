@@ -44,6 +44,7 @@ Laravel は、メール、SMS、Slack、および Discord などの [package cha
 package notifications
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/notification"
@@ -57,7 +58,7 @@ type InvoicePaid struct {
 	Invoice models.Invoice
 }
 
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	return notification.Messages{
 		Mail: mails.InvoicePaidEmail{Name: user.Name, InvoiceID: n.Invoice.ID},
 		Channels: []any{
@@ -67,11 +68,11 @@ func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) 
 }
 ```
 
-<!-- The method's argument is the notifiable that receives the messages, here a `*models.User`, and its type decides who the notification can go to. To send the same news to teams too, write a second notification type whose `Messages` method takes a `*models.Team`, as the [Slack example](#slack-messages) does. -->
-メソッドの引数はメッセージを受け取る通知対象で、ここでは `*models.User` です。その型によって通知を送れる対象が決まります。同じ情報をチームにも送るには、[Slack example](#slack-messages) と同様に、`Messages` メソッドが `*models.Team` を受け取る2つ目の通知型を作成してください。
+<!-- The method's second argument is the notifiable that receives the messages, here a `*models.User`, and its type decides who the notification can go to. To send the same news to teams too, write a second notification type whose `Messages` method takes a `*models.Team`, as the [Slack example](#slack-messages) does. -->
+このメソッドの第2引数はメッセージを受け取る通知対象で、ここでは `*models.User` です。その型によって、通知を送信できる相手が決まります。同じ知らせをチームにも送信するには、[Slack example](#slack-messages)のように、`Messages` メソッドが `*models.Team` を受け取る別の通知型を作成します。
 
-<!-- Laravel calls `Messages` once for each notifiable, in the handler or job that sends the notification, before it sends anything. `Messages` receives no `ctx`, so it can't query the database or build route URLs. Load the related models you need and build any URLs before you send the notification, and give the notification a field for each one. If `Messages` returns an error, the send stops before any message goes out. -->
-Laravelは通知を送信するハンドラやジョブで、何かを送信する前に通知対象ごとに `Messages` を1回呼び出します。`Messages` は `ctx` を受け取らないため、データベースのクエリやルートURLの生成はできません。通知を送る前に必要な関連モデルを取得してURLを作成し、それぞれを通知のフィールドに渡してください。`Messages` がエラーを返すと、メッセージが1件も送られる前に送信が止まります。
+<!-- Laravel calls `Messages` once for each notifiable, in the handler or job that sends the notification, before it sends anything. Use its `ctx` to build URLs or read your configuration. Load the models you need before you send the notification, and give the notification a field for each one, because a query in `Messages` runs again for every notifiable. If `Messages` returns an error, the send stops before any message goes out. -->
+Laravel は、通知を送信するハンドラまたはジョブ内で、何かを送信する前に、通知対象ごとに `Messages` を1回呼び出します。その `ctx` を使用して URL を生成したり、設定を読み取ったりできます。`Messages` 内のクエリは通知対象ごとに再実行されるため、通知を送信する前に必要なモデルを読み込み、それぞれに対応するフィールドを通知に用意します。`Messages` がエラーを返した場合、メッセージが送信される前に送信処理が停止します。
 
 <a name="mail-messages"></a>
 <!-- ### Mail messages -->
@@ -85,6 +86,7 @@ Laravelは通知を送信するハンドラやジョブで、何かを送信す�
 package mails
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/mail"
@@ -95,7 +97,7 @@ type InvoicePaidEmail struct {
 	InvoiceID int64
 }
 
-func (m InvoicePaidEmail) Build() mail.Message {
+func (m InvoicePaidEmail) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: fmt.Sprintf("Invoice #%d is paid", m.InvoiceID),
 		View:    "mails.invoice-paid",
@@ -122,26 +124,32 @@ sms.Text{Body: fmt.Sprintf("Invoice #%d is paid.", n.Invoice.ID), From: "+155555
 <!-- ### Slack messages -->
 ### Slack messages
 
-<!-- A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. Because `Messages` can't build route URLs, the handler builds the invoice's URL with `urls.Route(r, "invoices.show", "invoice", invoice.ID)` and passes it in: -->
-Slack メッセージは、通知の `Channels` に含まれる [`slack.Message`](slack.md#writing-messages) で、セクションやボタンなどのブロックを持ちます。Slack メッセージは通常、1人のユーザーではなくチームのチャンネルに送られるため、`Messages` メソッドがチームを受け取る通知に配置します。たとえば、アプリケーションに `slack_channel_id` カラムを持つ `Team` モデルがあるとします。`Messages` はルートの URL を構築できないため、ハンドラーが `urls.Route(r, "invoices.show", "invoice", invoice.ID)` を使って請求書の URL を構築し、それを渡します。
+<!-- A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. This notification posts the invoice's amount with a button that links to its page: -->
+Slack メッセージは、通知の `Channels` 内にある [`slack.Message`](slack.md#writing-messages) で、セクションやボタンなどのブロックを含みます。Slack メッセージは通常、1人のユーザーではなくチームのチャネルに送信されるため、`Messages` メソッドがチームを受け取る通知に含めます。たとえば、アプリケーションに `slack_channel_id` カラムを持つ `Team` モデルがあるとします。この通知は、請求書の金額と、そのページへのリンクを含むボタンを投稿します。
 
 ```go
 // notifications/team_invoice_paid.go
 package notifications
 
 import (
+	"context"
+
 	"go.laravel.com/notification"
 	"go.laravel.com/slack"
+	"go.laravel.com/urls"
 
 	"app/models"
 )
 
 type TeamInvoicePaid struct {
 	Invoice models.Invoice
-	URL     string
 }
 
-func (n TeamInvoicePaid) Messages(team *models.Team) (notification.Messages, error) {
+func (n TeamInvoicePaid) Messages(ctx context.Context, team *models.Team) (notification.Messages, error) {
+	link, err := urls.Route(ctx, "invoices.show", n.Invoice.ID)
+	if err != nil {
+		return notification.Messages{}, err
+	}
 	amount := slack.Markdownf("$%.2f", float64(n.Invoice.Total)/100)
 
 	return notification.Messages{
@@ -153,7 +161,7 @@ func (n TeamInvoicePaid) Messages(team *models.Team) (notification.Messages, err
 					Fields: []slack.Field{{Label: "Amount", Value: amount}},
 				},
 				slack.Actions{Elements: []slack.Element{
-					slack.Button{Label: "View invoice", URL: n.URL},
+					slack.Button{Label: "View invoice", URL: link},
 				}},
 			},
 		}},
@@ -282,7 +290,7 @@ err := notification.Send(ctx, notifications.ImportFinished{Rows: count}, ops)
 `"mail"` には `mail.Address`、`"sms"` には電話番号の文字列、`"slack"` には `slack.Route` を使ってください。Laravelはルートに指定されていないチャネルをスキップします。オンデマンドで送る通知は、`Messages` の引数に `notification.Routes` を受け取ります。
 
 ```go
-func (n ImportFinished) Messages(ops notification.Routes) (notification.Messages, error) {
+func (n ImportFinished) Messages(ctx context.Context, ops notification.Routes) (notification.Messages, error) {
 	return notification.Messages{
 		Mail:     mail.Message{Subject: fmt.Sprintf("Imported %d rows", n.Rows)},
 		Channels: []any{slack.Message{Text: slack.Markdownf("Imported %d rows", n.Rows)}},
@@ -298,7 +306,7 @@ func (n ImportFinished) Messages(ops notification.Routes) (notification.Messages
 通知対象はデフォルトで、`Messages` が設定したすべてのチャネルでメッセージを受け取ります。ただし、ユーザーごとに特定チャネルの受信を選択させたり、通知のデータに基づいてチャネルを決めたりしたい場合があります。`Messages` は通知対象を受け取るため、その対象向けのチャネルメッセージを省略できます。たとえば、usersテーブルに設定ページで変更する `sms_alerts` カラムがあるとします。
 
 ```go
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	messages := notification.Messages{
 		Mail: mails.InvoicePaidEmail{Name: user.Name, InvoiceID: n.Invoice.ID},
 	}
@@ -330,7 +338,7 @@ func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) 
 パッケージチャネルで送信するには、通知の `Channels` にそのチャネルのメッセージを追加してください。Laravelはメッセージの型からチャネルを見つけます。たとえば、`github.com/example/discord` パッケージが、Webhook URLへ `discord.Message` を送るチャネルを提供するとします。
 
 ```go
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	return notification.Messages{
 		Mail: mails.InvoicePaidEmail{Name: user.Name, InvoiceID: n.Invoice.ID},
 		Channels: []any{

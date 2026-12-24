@@ -592,23 +592,30 @@ table.vector("embedding", 1536).nullable().index();
 <a name="registering-an-embedder"></a>
 #### Registering an embedder
 
-Laravel doesn't call an embedding provider itself, so register an embedder function with `app.search().embed_with` in `src/app.rs`. Your embedder receives a `Vec<String>` and returns one `laravel::db::Vector` per input text in the same order:
+When the [AI SDK](ai.md#embeddings) (`ai` feature) is enabled, Laravel generates embeddings automatically using your configured `AI_EMBEDDINGS_PROVIDER` and the dimensions declared on your model, with document and query hints and caching handled for you. No extra setup in `src/app.rs` is needed.
+
+If you aren't using the `ai` feature, or you want to override the embedder used by search (for example, to target a different provider or model), register an embedder function with `app.search().embed_with` in `src/app.rs`. Your embedder receives a `Vec<String>` and returns one `laravel::db::Vector` per input text in the same order:
 
 ```rust
 // src/app.rs
+use laravel::ai;
 use laravel::db::Vector;
 
 Application::configure()
     .with_services(|app| {
         app.search().embed_with(|texts: Vec<String>| async move {
-            // Generate embeddings with OpenAI or another provider...
-            Ok(Vec::<Vector>::new())
+            let response = ai::embeddings(texts)
+                .provider("openai")
+                .dimensions(1536)
+                .await?;
+
+            Ok(response.embeddings.into_iter().map(Vector::from).collect())
         });
     })
     // ...
 ```
 
-Once registered, Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `create!` and after updates to marked fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing).
+Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `create!` and after updates to marked fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing).
 
 <a name="customizing-the-embedded-text"></a>
 #### Customizing the embedded text
@@ -712,6 +719,15 @@ Set `TYPESENSE_EMBEDDING_MODEL` to a model Typesense supports (like its built-in
 ```ini
 TYPESENSE_EMBEDDING_MODEL=ts/all-MiniLM-L12-v2
 ```
+
+An OpenAI model also requires `TYPESENSE_EMBEDDING_API_KEY`, which Typesense uses to embed your documents and search terms:
+
+```ini
+TYPESENSE_EMBEDDING_MODEL=openai/text-embedding-3-small
+TYPESENSE_EMBEDDING_API_KEY=sk-...
+```
+
+After changing `TYPESENSE_EMBEDDING_API_KEY`, rebuild the collection with `search:delete-index`, `search:index`, and `search:import`, which embeds every document again.
 
 <a name="turbopuffer-embeddings"></a>
 #### Turbopuffer

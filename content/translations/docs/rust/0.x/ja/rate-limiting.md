@@ -10,6 +10,7 @@
     - [Choosing a limit for each request](#choosing-a-limit-for-each-request)
     - [Responses](#responses)
 - [Limiting your own code](#limiting-your-own-code)
+    - [Clearing attempts](#clearing-attempts)
     - [Counting only some attempts](#counting-only-some-attempts)
     - [Outside a request](#outside-a-request)
 - [Testing](#testing)
@@ -85,11 +86,11 @@ route.get("/status", status::show).without_middleware::<Throttle>();
 <!-- ### How requests are counted -->
 ### How requests are counted
 
-<!-- Throttles track a separate counter for each client. For authenticated users, Laravel keys the counter by user ID so all of their requests share one limit across devices and IP addresses. For guests, Laravel keys the counter by IP address as resolved by your [trusted proxies](middleware.md#trusting-proxies). -->
-スロットルはクライアントごとに個別のカウンターを管理します。認証済みユーザーの場合、LaravelはユーザーIDをカウンターのキーにするため、そのユーザーのすべてのリクエストは、デバイスやIPアドレスをまたいで1つの制限を共有します。ゲストの場合、Laravelは[trusted proxies](middleware.md#trusting-proxies)によって解決されたIPアドレスをカウンターのキーにします。
+<!-- For authenticated users, Laravel counts requests by user ID across devices and IP addresses. For guests, Laravel uses the client address reported by your [trusted proxies](middleware.md#trusting-proxies). Each IPv4 address gets its own limit. IPv6 addresses on the same `/64` network share a limit, so changing addresses within that network doesn't reset the count. -->
+認証済みユーザーの場合、Laravel はデバイスや IP アドレスにかかわらず、ユーザー ID ごとにリクエストをカウントします。ゲストの場合、Laravel は[trusted proxies](middleware.md#trusting-proxies)によって報告されたクライアントアドレスを使用します。IPv4 アドレスにはそれぞれ個別の制限が適用されます。同じ `/64` ネットワーク上の IPv6 アドレスは制限を共有するため、そのネットワーク内でアドレスを変更してもカウントはリセットされません。
 
-<!-- Laravel resolves the authenticated user from the session or from a [request guard](authentication.md#request-guards) like `ApiTokens`. Because request guards authenticate inside `Authenticate::via`, attach `Throttle` after it so the throttle can identify the user rather than falling back to their IP address: -->
-Laravelは、セッションまたは`ApiTokens`のような[request guard](authentication.md#request-guards)から認証済みユーザーを解決します。リクエストガードは`Authenticate::via`内で認証を行うため、その後に`Throttle`を追加して、スロットルがIPアドレスにフォールバックせずにユーザーを識別できるようにします。
+<!-- Laravel resolves the authenticated user from the session or from a [request guard](authentication.md#request-guards) like `ApiTokens`. Because request guards authenticate inside `Authenticate::via`, attach `Throttle` after it so the throttle can identify the user rather than counting them as a guest: -->
+Laravel はセッションまたは `ApiTokens` のような[request guard](authentication.md#request-guards)から認証済みユーザーを解決します。リクエストガードは `Authenticate::via` 内で認証を行うため、その後に `Throttle` を適用してください。これにより、スロットルはユーザーをゲストとしてカウントするのではなく、識別できるようになります。
 
 ```rust
 use laravel::auth::Authenticate;
@@ -139,8 +140,8 @@ route
 <!-- When the appropriate limit depends on the caller (for example, offering higher API quotas on paid plans), write a [`#[middleware]` function](middleware.md#defining-middleware) that constructs a `Throttle` dynamically and delegates to its `handle` method. -->
 適切な制限が呼び出し元によって異なる場合（たとえば、有料プランでAPIの利用上限を引き上げる場合）は、`Throttle`を動的に構築し、その`handle`メソッドに処理を委譲する[`#[middleware]` function](middleware.md#defining-middleware)を記述します。
 
-<!-- For example, suppose each `User` is a member of a `Team` whose plan sets `api_requests_per_minute`. This middleware calls `by` to share a per-team limit across all members of a signed-in user's team, and falls back to a lower per-IP limit for guests: -->
-たとえば、各`User`が`Team`のメンバーであり、そのプランで`api_requests_per_minute`が設定されているとします。このミドルウェアは`by`を呼び出し、サインイン済みユーザーのチームの全メンバーでチーム単位の制限を共有し、ゲストの場合は、より低いIP単位の制限にフォールバックします。
+<!-- For example, suppose each `User` is a member of a `Team` whose plan sets `api_requests_per_minute`. This middleware calls `by` to share a limit across all members of a signed-in user's team and sets a lower limit for guests: -->
+例えば、各 `User` が、プランで `api_requests_per_minute` を設定する `Team` のメンバーであるとします。このミドルウェアは `by` を呼び出して、サインインしたユーザーのチームの全メンバーで制限を共有し、ゲストにはより低い制限を設定します。
 
 ```rust
 use laravel::auth::Auth;
@@ -174,8 +175,8 @@ pub async fn throttle_api(
 }
 ```
 
-<!-- Whereas `bucket` names the feature or group of routes being counted, `by` chooses who the counter tracks in place of the authenticated user or IP address, and `global` shares one counter across all clients. You may combine `bucket` and `by` to keep separate counters per feature for the same key, or to carry over a team's usage when their plan limit changes. -->
-`bucket` は集計対象の機能やルートグループに名前を付け、`by` は認証ユーザーや IP アドレスの代わりにカウンターが追跡する対象を選び、`global` は全クライアントで 1 つのカウンターを共有します。`bucket` と `by` を組み合わせれば、同じキーでも機能ごとにカウンターを分けたり、チームのプラン上限変更時に使用量を引き継いだりできます。
+<!-- Whereas `bucket` names the feature or group of routes being counted, `by` chooses who the counter tracks in place of the authenticated user or client network, and `global` shares one counter across all clients. You may combine `bucket` and `by` to keep separate counters per feature for the same key, or to carry over a team's usage when their plan limit changes. -->
+`bucket` はカウント対象の機能またはルートグループに名前を付けるのに対し、`by` は認証済みユーザーまたはクライアントネットワークの代わりにカウンタが追跡する対象を選択し、`global` はすべてのクライアントで単一のカウンタを共有します。`bucket` と `by` を組み合わせると、同じキーに対して機能ごとに別々のカウンタを維持したり、チームのプランの制限が変更されたときに使用量を引き継いだりできます。
 
 <!-- Then attach `throttle_api` to your routes or route groups: -->
 続いてルートやルートグループに `throttle_api` を付加します。
@@ -256,15 +257,15 @@ pub async fn store(user: Authenticated<User>) -> laravel::Result<Redirect> {
 }
 ```
 
-<a name="counting-only-some-attempts"></a>
-<!-- ### Counting only some attempts -->
-### Counting only some attempts
+<a name="clearing-attempts"></a>
+<!-- ### Clearing attempts -->
+### Clearing attempts
 
-<!-- Sometimes only failed attempts should count against a limit. On a login form, for example, you want to throttle repeated wrong passwords without counting successful logins. Call `check` to verify remaining capacity without incrementing the counter, call `hit` only when an attempt fails, and call `clear` to reset the counter on success. -->
-失敗した試行だけを制限に数える場合もあります。たとえばログインフォームでは、成功したログインを数えず、間違ったパスワードの繰り返しだけを制限したい場合があります。`check` でカウンターを増やさず残容量を確認し、失敗時だけ `hit` を呼び、成功時は `clear` でカウンターをリセットします。
+<!-- Sometimes a successful action should reset a client's rate limit. On a login form, for example, [calling `throttle` on the login attempt](authentication.md#throttling-login-attempts) clears the count when the user signs in and reports any wait as a validation error. -->
+アクションが成功したときに、クライアントのレート制限をリセットすべき場合があります。例えば、ログインフォームでは、[calling `throttle` on the login attempt](authentication.md#throttling-login-attempts)により、ユーザーがサインインするとカウントがクリアされ、待機が必要な場合はバリデーションエラーとして報告されます。
 
-<!-- This login handler allows 5 failed attempts per minute per email address and IP address, clearing the counter once the user signs in: -->
-次のログインハンドラーは、メールアドレスと IP アドレスの組み合わせごとに毎分 5 回の失敗を許可し、ログインするとカウンターをリセットします。
+<!-- If you'd rather return a `429` response, you may manage the count yourself. Call `rate_limit::attempt` before checking the password so concurrent requests can't slip past the limit, then call `rate_limit::clear` after login succeeds: -->
+代わりに `429` レスポンスを返したい場合は、自分でカウントを管理できます。同時リクエストが制限をすり抜けないように、パスワードを確認する前に `rate_limit::attempt` を呼び出し、ログインが成功した後に `rate_limit::clear` を呼び出します。
 
 ```rust
 use laravel::auth::Auth;
@@ -285,14 +286,11 @@ pub struct Login {
 pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
     let limit = Limit::per_minute(5);
 
-    let key = format!("login:{}|{}", login.email.to_lowercase(), login.request().ip());
+    let key = format!("login:{}|{}", login.email.ascii().to_lowercase(), login.request().ip_network());
 
-    rate_limit::check(&key, limit).await??;
+    rate_limit::attempt(&key, limit).await??;
 
-    if let Err(error) = auth.attempt(&login.email, &login.password).await {
-        rate_limit::hit(&key, limit).await?;
-        return Err(error);
-    }
+    auth.attempt(&login.email, &login.password).await?;
 
     rate_limit::clear(&key).await?;
 
@@ -300,8 +298,57 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 }
 ```
 
-<!-- The handler extracts [`ValidRequest`](validation.md#reading-the-request-with-the-input) instead of `Valid` so it has access to both the validated `Login` fields and the client's IP address on the underlying request. -->
-ハンドラーは `Valid` の代わりに [`ValidRequest`](validation.md#reading-the-request-with-the-input) を抽出するため、検証済みの `Login` フィールドと、元のリクエストにあるクライアント IP アドレスの両方にアクセスできます。
+<!-- The handler extracts [`ValidRequest`](validation.md#reading-the-request-with-the-input) instead of `Valid` so it can read both the validated `Login` fields and the client's network. `ip_network()` returns the IPv4 address or the IPv6 `/64` network, such as `2001:db8::/64`. -->
+ハンドラは、バリデーション済みの `Login` フィールドとクライアントのネットワークの両方を読み取れるように、`Valid` ではなく [`ValidRequest`](validation.md#reading-the-request-with-the-input) を取得します。`ip_network()` は IPv4 アドレス、または `2001:db8::/64` のような IPv6 の `/64` ネットワークを返します。
+
+<a name="counting-only-some-attempts"></a>
+<!-- ### Counting only some attempts -->
+### Counting only some attempts
+
+<!-- Other times you only want to count failed attempts without letting a valid request clear previous failures. When redeeming a coupon code, for example, valid codes shouldn't count against the user's limit, and a valid code shouldn't reset their failed guesses. Call `check` to verify remaining capacity without incrementing the counter, then call `hit` only when the attempt fails. -->
+有効なリクエストによって過去の失敗をクリアせず、失敗した試行だけをカウントしたい場合もあります。例えば、クーポンコードを使用する場合、有効なコードはユーザーの制限に対してカウントせず、有効なコードによって推測の失敗もリセットしないようにすべきです。`check` を呼び出してカウンタを増やさずに残りの容量を確認し、試行が失敗した場合にのみ `hit` を呼び出します。
+
+<!-- This handler allows 5 invalid coupon codes per hour for each user: -->
+このハンドラは、ユーザーごとに1時間あたり5回まで無効なクーポンコードの入力を許可します:
+
+```rust
+use laravel::prelude::*;
+use laravel::rate_limit::{self, Limit};
+use laravel::validation::invalid;
+
+use crate::models::{Coupon, User};
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct RedeemCoupon {
+    #[validate(required, max_length(64))]
+    code: String,
+}
+
+pub async fn redeem(
+    user: Authenticated<User>,
+    input: Valid<RedeemCoupon>,
+) -> laravel::Result<Redirect> {
+    let limit = Limit::per_hour(5);
+
+    let key = format!("coupon-failures:{}", user.id);
+
+    rate_limit::check(&key, limit).await??;
+
+    let Some(coupon) = Coupon::query()
+        .filter(Coupon::code.eq(&input.code))
+        .first()
+        .await?
+    else {
+        rate_limit::hit(&key, limit).await?;
+        invalid!(code => "That coupon code is invalid.");
+    };
+
+    // Apply the coupon...
+
+    Ok(Redirect::back())
+}
+```
 
 <a name="outside-a-request"></a>
 <!-- ### Outside a request -->

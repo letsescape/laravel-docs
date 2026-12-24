@@ -226,6 +226,16 @@ Laravelは`debug`レベル以上のスパンをエクスポートするため、
 <!-- When one service calls another, Laravel propagates traces automatically using W3C Trace Context headers. An incoming request carrying a `traceparent` header continues that upstream trace, and every [outgoing HTTP request](http-client.md) sends a `traceparent` header so downstream services can join your trace. -->
 サービス間の呼び出しでは、LaravelがW3C Trace Contextヘッダーでトレースを自動伝播します。`traceparent` ヘッダーを持つ受信リクエストは上流のトレースを継続し、すべての[outgoing HTTP request](http-client.md)は `traceparent` ヘッダーを送信するため、下流サービスも同じトレースに参加できます。
 
+<!-- If your application serves untrusted clients directly and shouldn't adopt caller-supplied `traceparent` or `tracestate` headers (which would otherwise let clients choose trace IDs, influence `parentbased_*` sampling, or forward `tracestate` to downstream services), disable incoming trace continuation inside `with_logging` in `src/app.rs`: -->
+アプリケーションが信頼できないクライアントに直接サービスを提供し、呼び出し元が指定した `traceparent` または `tracestate` ヘッダーを採用すべきでない場合（採用すると、クライアントがトレース ID を選択したり、`parentbased_*` のサンプリングに影響を与えたり、`tracestate` を下流のサービスに転送したりできるようになるため）、`src/app.rs` の `with_logging` 内で受信トレースの継続を無効にします:
+
+```rust
+Application::configure()
+    .with_logging(|logging, _| {
+        logging.continue_incoming_traces(false);
+    })
+```
+
 <!-- A [queued job](queues.md) also continues the trace of the request or command that dispatched it, even when a worker on another server processes the job. Likewise, when the [scheduler](scheduling.md) runs a scheduled console command, Laravel links the command's span beneath the scheduled task so the entire `schedule:run` appears in a single trace. Because Laravel passes the trace context through the `TRACEPARENT` and `TRACESTATE` environment variables, external programs run via `exec` or `shell` that read those variables join the same trace automatically. -->
 [queued job](queues.md)は、別サーバーのワーカーが処理する場合でも、ジョブをディスパッチしたリクエストやコマンドのトレースを継続します。同様に、[scheduler](scheduling.md)が予約済みコンソールコマンドを実行すると、Laravelはコマンドのスパンを予約タスクの下に接続し、`schedule:run` 全体を一つのトレースとして表示します。`TRACEPARENT` と `TRACESTATE` 環境変数でコンテキストを渡すため、`exec` や `shell` で起動した外部プログラムがこれらを読むと、自動で同じトレースに参加します。
 

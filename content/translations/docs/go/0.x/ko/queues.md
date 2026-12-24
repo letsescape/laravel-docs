@@ -537,8 +537,8 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `Dispatch` returns the job's `queue.JobID`, matching the ID that `queue.AttemptOf(ctx).ID()` returns and the [failed jobs](#failed-jobs) commands show. You may dispatch jobs from handlers, commands, scheduled tasks, listeners, or other jobs. A handler passes `r`, and the others pass the `ctx` they received. -->
-`Dispatch`는 `queue.AttemptOf(ctx).ID()` 및 [failed jobs](#failed-jobs) 명령어에 표시되는 것과 같은 `queue.JobID`를 반환합니다. 핸들러·명령어·예약 태스크·리스너·다른 잡에서 디스패치할 수 있습니다. 핸들러는 `r`, 나머지는 받은 `ctx`를 전달합니다.
+<!-- `Dispatch` returns the job's `queue.JobID`, or an empty `queue.JobID` when a [unique job](#unique-jobs) already holds its lock. You may dispatch jobs from handlers, commands, scheduled tasks, listeners, or other jobs. A handler passes `r`, and the others pass the `ctx` they received. -->
+`Dispatch`는 잡의 `queue.JobID`를 반환하거나, [unique job](#unique-jobs)가 이미 해당 락을 보유하고 있으면 빈 `queue.JobID`를 반환합니다. 핸들러, 명령어, 예약된 작업, 리스너 또는 다른 잡에서 잡을 디스패치할 수 있습니다. 핸들러는 `r`를 전달하고, 나머지는 전달받은 `ctx`를 전달합니다.
 
 <a name="connections-queues-and-delays"></a>
 <!-- ### Connections, queues, and delays -->

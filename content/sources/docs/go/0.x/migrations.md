@@ -101,6 +101,7 @@ var All = []db.Migration{
 
 | Helper | Creates |
 | --- | --- |
+| `auth.CreateTokensTable` | The [personal access tokens](api-authentication.md#the-tokens-table) table |
 | `cache.CreateTables` | The [cache store's](cache.md#the-database-store) `cache` and `cache_locks` tables |
 | `feature.CreateTable` | The [feature flag store's](feature-flags.md#the-features-table) `features` table |
 | `queue.CreateTables` | The [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches`, and `job_batch_jobs` tables |

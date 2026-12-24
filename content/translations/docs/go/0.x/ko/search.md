@@ -629,8 +629,11 @@ table.Vector("embedding", 1536).Nullable().Index()
 <!-- #### Registering an embedder -->
 #### Registering an embedder
 
-<!-- Laravel doesn't call an embedding provider itself, so implement `search.Embedder` (returning one `db.Vector` per input text in the same order) and register it as `SearchEmbedder` in `bootstrap/app.go`: -->
-Laravel은 임베딩 프로바이더를 직접 호출하지 않습니다. 따라서 각 입력 텍스트에 대해 같은 순서로 하나의 `db.Vector`를 반환하도록 `search.Embedder`를 구현하고 `bootstrap/app.go`의 `SearchEmbedder`로 등록하세요.
+<!-- Laravel generates embeddings automatically using the [AI SDK](ai.md#embeddings) with your configured `AI_EMBEDDINGS_PROVIDER` and the dimensions returned by `SearchEmbeddingDimensions`, with document and query hints and caching handled for you. No extra setup in `bootstrap/app.go` is needed. -->
+Laravel은 설정된 `AI_EMBEDDINGS_PROVIDER`와 `SearchEmbeddingDimensions`가 반환하는 차원 수를 사용하여 [AI SDK](ai.md#embeddings)로 임베딩을 자동 생성하며, 문서 및 쿼리 힌트와 캐싱도 처리합니다. `bootstrap/app.go`에서 별도로 설정할 필요는 없습니다.
+
+<!-- If you want to override the embedder used by search (for example, to target a different provider or model), implement `search.Embedder` (returning one `db.Vector` per input text in the same order) and register it as `SearchEmbedder` in `bootstrap/app.go`: -->
+검색에 사용되는 임베더를 재정의하려면(예를 들어 다른 프로바이더나 모델을 대상으로 지정하려면) `search.Embedder`를 구현하고(입력 텍스트마다 하나의 `db.Vector`를 동일한 순서로 반환) `bootstrap/app.go`에 `SearchEmbedder`로 등록합니다:
 
 ```go
 // services/embedder.go
@@ -639,14 +642,22 @@ package services
 import (
 	"context"
 
+	"go.laravel.com/ai"
 	"go.laravel.com/db"
 )
 
 type Embedder struct{}
 
 func (Embedder) Embed(ctx context.Context, texts []string) ([]db.Vector, error) {
-	// Generate embeddings with OpenAI or another provider...
-	return nil, nil
+	res, err := ai.Embeddings(texts...).
+		Provider("openai").
+		Dimensions(1536).
+		Run(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return res.Embeddings, nil
 }
 ```
 
@@ -658,8 +669,8 @@ return laravel.Options{
 }
 ```
 
-<!-- Once registered, Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `model.Create` and after updates to tagged fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
-등록하면 Laravel은 모델이 [syncs](#keeping-the-index-in-sync)될 때마다 호출당 최대 100행을 임베딩합니다. `database` 엔진에서도 `model.Create` 후나 태그가 있는 필드가 갱신된 후 모델을 임베딩하며, 추가 동기화를 일으키지 않고 벡터를 `embedding` 컬럼에 저장합니다. 기존 행을 임베딩하려면 [`search:import`](#importing-and-flushing)를 실행하세요.
+<!-- Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `model.Create` and after updates to tagged fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
+Laravel은 모델이 [syncs](#keeping-the-index-in-sync)될 때마다 임베딩합니다(호출당 최대 100개 행). `database` 엔진에서도 Laravel은 `model.Create` 후와 태그가 지정된 필드를 업데이트한 후에 모델을 임베딩하며, 추가 동기화를 트리거하지 않고 벡터를 `embedding` 컬럼에 저장합니다. 이미 존재하는 행을 임베딩하려면 [`search:import`](#importing-and-flushing)를 실행합니다.
 
 <a name="customizing-the-embedded-text"></a>
 <!-- #### Customizing the embedded text -->

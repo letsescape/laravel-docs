@@ -414,15 +414,17 @@ pub struct User {
 }
 ```
 
-<!-- A filtered relationship behaves like any `#[has_many]`: `user.published_posts()`, `with`, `with_count`, `has`, `has_where`, and `doesnt_have_where` all restrict themselves to matching rows automatically. For example, this query retrieves every user with at least one published post along with those published posts: -->
-필터 연관관계도 `#[has_many]`처럼 동작합니다. `user.published_posts()`, `with`, `with_count`, `has`, `has_where`, `doesnt_have_where` 모두 일치하는 행으로 자동 제한됩니다. 다음 쿼리는 공개 게시물이 하나 이상인 사용자와 그 공개 게시물을 가져옵니다.
+<!-- Laravel applies the relationship's filter whenever you query, count, or load its records. For example, `with(User::published_posts)` loads only published posts but still returns users who haven't published anything. -->
+Laravel은 연관된 레코드를 쿼리하거나, 개수를 세거나, 로드할 때마다 연관관계의 필터를 적용합니다. 예를 들어 `with(User::published_posts)`는 게시된 포스트만 로드하지만, 아무것도 게시하지 않은 사용자도 반환합니다.
+
+<!-- To eager load a relationship and exclude models that have no related records, use `with_required`. Here, Laravel retrieves only users with at least one published post and loads their published posts: -->
+연관관계를 즉시 로드하면서 연관된 레코드가 없는 모델을 제외하려면 `with_required`를 사용합니다. 이 예제에서 Laravel은 게시된 포스트가 하나 이상인 사용자만 조회하고 해당 사용자의 게시된 포스트를 로드합니다:
 
 ```rust
 use crate::models::User;
 
 let authors = User::query()
-    .has(User::published_posts)
-    .with(User::published_posts)
+    .with_required(User::published_posts)
     .get()
     .await?;
 ```
@@ -460,8 +462,8 @@ user.admin_roles().attach(&role).await?;
 <!-- Non-equality filters like `!Post::published_at.is_null()` are not populated automatically, so a post created via `user.published_posts()` remains a draft unless you set `published_at` yourself. -->
 `!Post::published_at.is_null()` 같은 동등 비교가 아닌 필터는 값을 자동으로 채우지 않으므로, `user.published_posts()`을 통해 생성한 게시물은 `published_at`을 직접 설정하지 않는 한 초안으로 남습니다.
 
-<!-- On a filtered `#[belongs_to_many]` relationship, write methods (`detach`, `sync`, `toggle`, and `update_join_row`) affect only join rows matching the filter, leaving other roles untouched: -->
-필터가 적용된 `#[belongs_to_many]` 관계에서 쓰기 메서드(`detach`, `sync`, `toggle`, `update_join_row`)는 필터와 일치하는 조인 행에만 영향을 주며, 다른 역할은 그대로 유지합니다:
+<!-- On a filtered `#[belongs_to_many]` relationship, Laravel only updates or removes join rows that match the filter: -->
+필터가 적용된 `#[belongs_to_many]` 연관관계에서 Laravel은 필터와 일치하는 조인 행만 업데이트하거나 삭제합니다:
 
 ```rust
 // Replaces only the user's admin roles, leaving non-admin roles intact...
@@ -706,12 +708,39 @@ let users = User::query()
 <!-- ### Constraining eager loads -->
 ### Constraining eager loads
 
-<!-- To filter, sort, or limit the related records fetched during eager loading, pass a closure to the relationship's `query` method. For example, this loads each user's three most recent published posts: -->
-즉시 로딩할 관련 레코드에 필터, 정렬, 개수 제한을 적용하려면 연관관계의 `query`에 클로저를 전달합니다. 다음은 사용자마다 최근 공개 게시물 세 개를 가져옵니다.
+<!-- An author directory might show only published posts. Use `with_where` to load those posts for every user. Users who haven't published anything still appear in the directory with an empty list of posts: -->
+작성자 디렉터리에 게시된 포스트만 표시할 수 있습니다. `with_where`를 사용하면 모든 사용자의 해당 포스트를 로드합니다. 아무것도 게시하지 않은 사용자도 빈 포스트 목록과 함께 디렉터리에 표시됩니다:
 
 ```rust
 use crate::models::{Post, User};
 
+let users = User::query()
+    .with_where(User::posts, Post::published_at.is_not_null())
+    .get()
+    .await?;
+```
+
+<!-- To list only users who have at least one post, use `with_required`. Laravel loads all of their posts, including drafts: -->
+포스트가 하나 이상인 사용자만 나열하려면 `with_required`를 사용합니다. Laravel은 임시 저장된 포스트를 포함하여 해당 사용자의 모든 포스트를 로드합니다:
+
+```rust
+let authors = User::query().with_required(User::posts).get().await?;
+```
+
+<!-- If the directory should include only authors with at least one published post, use `with_required_where`. Laravel applies the condition both when finding authors and when loading their posts, so drafts never appear: -->
+디렉터리에 게시된 포스트가 하나 이상인 작성자만 포함해야 한다면 `with_required_where`를 사용합니다. Laravel은 작성자를 찾을 때와 포스트를 로드할 때 모두 조건을 적용하므로 임시 저장된 포스트는 표시되지 않습니다:
+
+```rust
+let authors = User::query()
+    .with_required_where(User::posts, Post::published_at.is_not_null())
+    .get()
+    .await?;
+```
+
+<!-- To sort or limit the posts as well, pass a closure to the relationship's `query` method. For example, this loads each user's three most recent published posts: -->
+포스트를 정렬하거나 개수를 제한하려면 연관관계의 `query` 메서드에 클로저를 전달합니다. 예를 들어 다음 코드는 각 사용자가 게시한 포스트 중 가장 최근의 포스트 세 개를 로드합니다:
+
+```rust
 let users = User::query()
     .with(User::posts.query(|posts| {
         posts
@@ -766,16 +795,14 @@ for post in &posts {
 }
 ```
 
-<!-- Pass a constrained relationship to count only a subset of related rows. For example, this counts each post's approved comments: -->
-일부 관련 행만 세려면 조건을 적용한 연관관계를 전달합니다. 다음은 게시물별 승인된 댓글을 셉니다.
+<!-- Use `with_count_where` to count only the rows that meet a condition. For example, this counts each post's approved comments: -->
+`with_count_where`를 사용하면 조건을 충족하는 행만 셀 수 있습니다. 예를 들어 다음 코드는 각 포스트의 승인된 댓글 수를 셉니다:
 
 ```rust
 use crate::models::{Comment, Post};
 
 let posts = Post::query()
-    .with_count(Post::comments.query(|comments| {
-        comments.filter(Comment::approved.eq(true))
-    }))
+    .with_count_where(Post::comments, Comment::approved.eq(true))
     .get()
     .await?;
 ```
@@ -866,8 +893,15 @@ let mut users = User::all().await?;
 users.load((User::posts, User::profile)).await?;
 ```
 
-<!-- You may also constrain `load` with `.query(..)`, as shown in [constrained eager loads](#constraining-eager-loads): -->
-[constrained eager loads](#constraining-eager-loads)처럼 `.query(..)`로 `load`에도 제약을 줄 수 있습니다.
+<!-- To load only published posts, call `load_where` on a single user or a list of users: -->
+게시된 게시물만 로드하려면 단일 사용자 또는 사용자 목록에서 `load_where`를 호출합니다:
+
+```rust
+users.load_where(User::posts, Post::published_at.is_not_null()).await?;
+```
+
+<!-- To sort or limit the posts as well, pass a [constrained relationship](#constraining-eager-loads) to `load`: -->
+게시물을 정렬하거나 개수도 제한하려면 `load`에 [constrained relationship](#constraining-eager-loads)를 전달합니다:
 
 ```rust
 user.load(User::posts.query(|posts| {
@@ -1108,6 +1142,13 @@ pub async fn update(post: Post, Valid(input): Valid<PostTags>) -> laravel::Resul
 }
 ```
 
+<!-- If the post may already have some of the tags, use `attach_missing` to add the others without removing any existing tags: -->
+게시물에 일부 태그가 이미 있을 수 있다면 `attach_missing`를 사용하여 기존 태그를 제거하지 않고 나머지 태그를 추가합니다:
+
+```rust
+post.tags().attach_missing([2, 3]).await?;
+```
+
 <!-- If you want to flip the link state for a set of records, detaching any that are currently linked and attaching any that are not, call `toggle`: -->
 현재 연결된 레코드는 해제하고 연결되지 않은 레코드는 연결하는 식으로 상태를 뒤집으려면 `toggle`을 호출합니다.
 
@@ -1115,8 +1156,8 @@ pub async fn update(post: Post, Valid(input): Valid<PostTags>) -> laravel::Resul
 post.tags().toggle([&rust, &release]).await?;
 ```
 
-<!-- Both `sync` and `toggle` return a `model::SyncChanges` struct listing the `attached`, `detached`, and `updated` keys: -->
-`sync`와 `toggle`은 모두 `attached`, `detached`, `updated` 키를 나열한 `model::SyncChanges` 구조체를 반환합니다.
+<!-- `attach_missing`, `sync`, and `toggle` return a `model::SyncChanges` struct listing the `attached`, `detached`, and `updated` keys: -->
+`attach_missing`, `sync`, `toggle`는 `attached`, `detached`, `updated` 키를 나열하는 `model::SyncChanges` 구조체를 반환합니다:
 
 ```rust
 let changes = post.tags().sync([2, 3]).await?;
@@ -1126,8 +1167,8 @@ if !changes.attached.is_empty() {
 }
 ```
 
-<!-- To set extra columns on join rows as you link them, pair each model or key with `db::values!`. `attach` and `toggle` write those columns on newly inserted rows, while `sync` updates them on every retained row as well: -->
-연결할 때 조인 행의 추가 컬럼을 설정하려면 각 모델이나 키를 `db::values!`와 짝지어 전달합니다. `attach`, `toggle`은 새로 삽입한 행에 쓰고 `sync`는 유지되는 기존 행도 갱신합니다.
+<!-- To set extra columns on join rows as you link them, pair each model or key with `db::values!`. `attach` and `toggle` write those columns on new rows. `attach_missing` and `sync` also update existing rows for the keys you pass: -->
+연결할 때 조인 행에 추가 컬럼을 설정하려면 각 모델 또는 키를 `db::values!`와 짝지어 전달합니다. `attach`와 `toggle`는 새 행에 해당 컬럼을 기록합니다. `attach_missing`와 `sync`는 전달한 키에 해당하는 기존 행도 업데이트합니다:
 
 ```rust
 use laravel::db;
@@ -1362,8 +1403,8 @@ let newest: Vec<String> = user
 <!-- ### Writing join-row columns -->
 ### Writing join-row columns
 
-<!-- To populate join-table columns in `attach`, `sync`, `toggle`, or `update_join_row` with compile-time type checking, pair each related model with `joined!`. Standard Rust field shorthand works here as well: -->
-컴파일 시 타입 검사를 적용해 `attach`, `sync`, `toggle`, `update_join_row`에서 조인 컬럼을 채우려면 관련 모델과 `joined!`를 짝지어 전달합니다. Rust 필드 축약 문법도 사용할 수 있습니다.
+<!-- To populate join-table columns with compile-time type checking, pair each related model with `joined!`. Standard Rust field shorthand works here as well: -->
+컴파일 시점에 타입을 검사하면서 조인 테이블의 컬럼을 채우려면 각 관련 모델을 `joined!`와 짝지어 전달합니다. 여기서도 표준 Rust 필드 축약 구문을 사용할 수 있습니다:
 
 ```rust
 use laravel::model::joined;

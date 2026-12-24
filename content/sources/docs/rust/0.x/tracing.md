@@ -160,6 +160,15 @@ A background task spawned with [`task::spawn`](tasks.md#spawned-tasks) inherits 
 
 When one service calls another, Laravel propagates traces automatically using W3C Trace Context headers. An incoming request carrying a `traceparent` header continues that upstream trace, and every [outgoing HTTP request](http-client.md) sends a `traceparent` header so downstream services can join your trace.
 
+If your application serves untrusted clients directly and shouldn't adopt caller-supplied `traceparent` or `tracestate` headers (which would otherwise let clients choose trace IDs, influence `parentbased_*` sampling, or forward `tracestate` to downstream services), disable incoming trace continuation inside `with_logging` in `src/app.rs`:
+
+```rust
+Application::configure()
+    .with_logging(|logging, _| {
+        logging.continue_incoming_traces(false);
+    })
+```
+
 A [queued job](queues.md) also continues the trace of the request or command that dispatched it, even when a worker on another server processes the job. Likewise, when the [scheduler](scheduling.md) runs a scheduled console command, Laravel links the command's span beneath the scheduled task so the entire `schedule:run` appears in a single trace. Because Laravel passes the trace context through the `TRACEPARENT` and `TRACESTATE` environment variables, external programs run via `exec` or `shell` that read those variables join the same trace automatically.
 
 <a name="exporting-another-way"></a>

@@ -70,6 +70,7 @@ request.origin();    // "https://example.com"
 request.host();      // "example.com"
 request.is_secure(); // Whether it was made over HTTPS
 request.ip();        // The client's IP address, as an `IpAddr`, such as 203.0.113.5
+request.ip_network(); // The IPv4 address or IPv6 network, such as "2001:db8::/64"
 
 if request.method() == Method::POST {
     // ...

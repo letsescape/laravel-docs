@@ -428,6 +428,20 @@
       "collapsed": true,
       "items": [
         {
+          "id": "ai",
+          "key": "doc:ai",
+          "label": "AI SDK",
+          "type": "doc"
+        }
+      ],
+      "key": "category:AI",
+      "label": "AI",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
           "id": "mail",
           "key": "doc:mail",
           "label": "Mail",

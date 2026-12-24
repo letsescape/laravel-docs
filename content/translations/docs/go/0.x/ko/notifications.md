@@ -44,6 +44,7 @@ Laravel은 이메일, SMS, Slack, 그리고 Discord와 같은 [package channels]
 package notifications
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/notification"
@@ -57,7 +58,7 @@ type InvoicePaid struct {
 	Invoice models.Invoice
 }
 
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	return notification.Messages{
 		Mail: mails.InvoicePaidEmail{Name: user.Name, InvoiceID: n.Invoice.ID},
 		Channels: []any{
@@ -67,11 +68,11 @@ func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) 
 }
 ```
 
-<!-- The method's argument is the notifiable that receives the messages, here a `*models.User`, and its type decides who the notification can go to. To send the same news to teams too, write a second notification type whose `Messages` method takes a `*models.Team`, as the [Slack example](#slack-messages) does. -->
-메서드의 인수는 메시지를 받는 알림 수신 대상이며, 여기서는 `*models.User`입니다. 이 타입이 알림을 보낼 수 있는 대상을 결정합니다. 같은 소식을 팀에도 보내려면 [Slack example](#slack-messages)처럼 `Messages` 메서드가 `*models.Team`을 받는 두 번째 알림 타입을 작성하세요.
+<!-- The method's second argument is the notifiable that receives the messages, here a `*models.User`, and its type decides who the notification can go to. To send the same news to teams too, write a second notification type whose `Messages` method takes a `*models.Team`, as the [Slack example](#slack-messages) does. -->
+메서드의 두 번째 인수는 메시지를 받는 알림 수신 대상이며, 여기서는 `*models.User`입니다. 이 인수의 타입에 따라 알림을 보낼 수 있는 대상이 결정됩니다. 같은 소식을 팀에도 보내려면 [Slack example](#slack-messages)처럼 `Messages` 메서드가 `*models.Team`를 받는 두 번째 알림 타입을 작성합니다.
 
-<!-- Laravel calls `Messages` once for each notifiable, in the handler or job that sends the notification, before it sends anything. `Messages` receives no `ctx`, so it can't query the database or build route URLs. Load the related models you need and build any URLs before you send the notification, and give the notification a field for each one. If `Messages` returns an error, the send stops before any message goes out. -->
-Laravel은 알림을 보내는 핸들러나 잡에서 실제 전송 전에 수신 대상마다 `Messages`를 한 번 호출합니다. `Messages`는 `ctx`를 받지 않으므로 데이터베이스를 조회하거나 라우트 URL을 만들 수 없습니다. 알림을 보내기 전에 필요한 관련 모델을 불러오고 URL을 만든 다음 각 값을 알림의 필드로 전달하세요. `Messages`가 오류를 반환하면 어떤 메시지도 나가기 전에 전송을 중단합니다.
+<!-- Laravel calls `Messages` once for each notifiable, in the handler or job that sends the notification, before it sends anything. Use its `ctx` to build URLs or read your configuration. Load the models you need before you send the notification, and give the notification a field for each one, because a query in `Messages` runs again for every notifiable. If `Messages` returns an error, the send stops before any message goes out. -->
+Laravel은 알림을 보내는 핸들러나 잡에서 메시지를 전송하기 전에 알림 수신 대상마다 `Messages`를 한 번씩 호출합니다. URL을 생성하거나 설정을 읽을 때는 해당 `ctx`를 사용합니다. 알림을 보내기 전에 필요한 모델을 로드하고 각 모델에 해당하는 필드를 알림에 추가합니다. `Messages`의 쿼리는 알림 수신 대상마다 다시 실행되기 때문입니다. `Messages`가 오류를 반환하면 메시지가 전송되기 전에 발송이 중단됩니다.
 
 <a name="mail-messages"></a>
 <!-- ### Mail messages -->
@@ -85,6 +86,7 @@ Laravel은 알림을 보내는 핸들러나 잡에서 실제 전송 전에 수�
 package mails
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/mail"
@@ -95,7 +97,7 @@ type InvoicePaidEmail struct {
 	InvoiceID int64
 }
 
-func (m InvoicePaidEmail) Build() mail.Message {
+func (m InvoicePaidEmail) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: fmt.Sprintf("Invoice #%d is paid", m.InvoiceID),
 		View:    "mails.invoice-paid",
@@ -122,26 +124,32 @@ sms.Text{Body: fmt.Sprintf("Invoice #%d is paid.", n.Invoice.ID), From: "+155555
 <!-- ### Slack messages -->
 ### Slack messages
 
-<!-- A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. Because `Messages` can't build route URLs, the handler builds the invoice's URL with `urls.Route(r, "invoices.show", "invoice", invoice.ID)` and passes it in: -->
-Slack 메시지는 알림의 `Channels`에 있는 [`slack.Message`](slack.md#writing-messages)이며, 섹션이나 버튼 같은 블록으로 구성됩니다. Slack 메시지는 보통 사용자 한 명이 아닌 팀 채널로 전송되므로, `Messages` 메서드가 팀을 인자로 받는 알림에 포함됩니다. 예를 들어, 애플리케이션에 `slack_channel_id` 열이 있는 `Team` 모델이 있다고 가정해 보겠습니다. `Messages`은 라우트 URL을 생성할 수 없으므로, 핸들러가 `urls.Route(r, "invoices.show", "invoice", invoice.ID)`을 사용하여 청구서의 URL을 생성하고 전달합니다:
+<!-- A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. This notification posts the invoice's amount with a button that links to its page: -->
+Slack 메시지는 알림의 `Channels`에 있는 [`slack.Message`](slack.md#writing-messages)이며, 섹션과 버튼 같은 블록을 포함합니다. Slack 메시지는 보통 개별 사용자보다 팀 채널로 전송하므로, `Messages` 메서드가 팀을 받는 알림에 포함합니다. 예를 들어 애플리케이션에 `slack_channel_id` 컬럼이 있는 `Team` 모델이 있다고 가정해 보겠습니다. 다음 알림은 청구서의 금액과 해당 페이지로 연결되는 버튼을 게시합니다:
 
 ```go
 // notifications/team_invoice_paid.go
 package notifications
 
 import (
+	"context"
+
 	"go.laravel.com/notification"
 	"go.laravel.com/slack"
+	"go.laravel.com/urls"
 
 	"app/models"
 )
 
 type TeamInvoicePaid struct {
 	Invoice models.Invoice
-	URL     string
 }
 
-func (n TeamInvoicePaid) Messages(team *models.Team) (notification.Messages, error) {
+func (n TeamInvoicePaid) Messages(ctx context.Context, team *models.Team) (notification.Messages, error) {
+	link, err := urls.Route(ctx, "invoices.show", n.Invoice.ID)
+	if err != nil {
+		return notification.Messages{}, err
+	}
 	amount := slack.Markdownf("$%.2f", float64(n.Invoice.Total)/100)
 
 	return notification.Messages{
@@ -153,7 +161,7 @@ func (n TeamInvoicePaid) Messages(team *models.Team) (notification.Messages, err
 					Fields: []slack.Field{{Label: "Amount", Value: amount}},
 				},
 				slack.Actions{Elements: []slack.Element{
-					slack.Button{Label: "View invoice", URL: n.URL},
+					slack.Button{Label: "View invoice", URL: link},
 				}},
 			},
 		}},
@@ -282,7 +290,7 @@ err := notification.Send(ctx, notifications.ImportFinished{Rows: count}, ops)
 `"mail"`에는 `mail.Address`, `"sms"`에는 전화번호 문자열, `"slack"`에는 `slack.Route`를 사용하세요. Laravel은 라우트에 지정되지 않은 채널을 건너뜁니다. 필요에 따라 보내는 알림은 `Messages`의 인수로 `notification.Routes`를 받습니다.
 
 ```go
-func (n ImportFinished) Messages(ops notification.Routes) (notification.Messages, error) {
+func (n ImportFinished) Messages(ctx context.Context, ops notification.Routes) (notification.Messages, error) {
 	return notification.Messages{
 		Mail:     mail.Message{Subject: fmt.Sprintf("Imported %d rows", n.Rows)},
 		Channels: []any{slack.Message{Text: slack.Markdownf("Imported %d rows", n.Rows)}},
@@ -298,7 +306,7 @@ func (n ImportFinished) Messages(ops notification.Routes) (notification.Messages
 기본적으로 알림 수신 대상은 `Messages`에서 채운 모든 채널로 메시지를 받습니다. 하지만 사용자가 특정 채널을 선택하거나 해제하도록 하거나, 알림 데이터에 따라 사용할 채널을 결정하고 싶을 수 있습니다. `Messages`는 수신 대상을 받으므로 그 대상에 대한 채널 메시지를 생략할 수 있습니다. 예를 들어 users 테이블에 설정 페이지에서 변경하는 `sms_alerts` 컬럼이 있다고 가정하겠습니다.
 
 ```go
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	messages := notification.Messages{
 		Mail: mails.InvoicePaidEmail{Name: user.Name, InvoiceID: n.Invoice.ID},
 	}
@@ -330,7 +338,7 @@ func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) 
 패키지 채널로 보내려면 알림의 `Channels`에 해당 채널의 메시지를 추가하세요. Laravel은 메시지 타입으로 채널을 찾습니다. 예를 들어 `github.com/example/discord` 패키지가 웹훅 URL로 `discord.Message`를 보내는 채널을 제공한다고 가정하겠습니다.
 
 ```go
-func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) {
+func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error) {
 	return notification.Messages{
 		Mail: mails.InvoicePaidEmail{Name: user.Name, InvoiceID: n.Invoice.ID},
 		Channels: []any{

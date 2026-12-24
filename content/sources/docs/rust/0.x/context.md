@@ -6,6 +6,7 @@
 - [Memoizing with once](#memoizing-with-once)
     - [Keyed values](#keyed-values)
     - [Once closures](#once-closures)
+- [Finish callbacks](#finish-callbacks)
 - [Spawned tasks](#spawned-tasks)
 
 <a name="introduction"></a>
@@ -132,6 +133,50 @@ pub async fn find_user(id: i64) -> laravel::Result<Option<User>> {
 ```
 
 The closure can't capture variables, so pass whatever the value depends on as the key instead.
+
+<a name="finish-callbacks"></a>
+## Finish callbacks
+
+Sometimes you need to run async cleanup or flush buffered work when a request, command, or queued job wraps up. For example, a file import might create a temporary directory that should be removed even if an error interrupts the import. Register a callback with `context::on_finish`:
+
+```rust
+use std::path::PathBuf;
+
+use laravel::context;
+
+pub async fn import_contacts(working_dir: PathBuf) -> laravel::Result<()> {
+    context::on_finish(async move || {
+        tokio::fs::remove_dir_all(&working_dir).await?;
+
+        Ok(())
+    });
+
+    // Read and import the contacts...
+
+    Ok(())
+}
+```
+
+Laravel runs each callback in registration order within the same context, even if the handler returns an error. If a callback fails or panics, Laravel reports it and continues running the remaining callbacks without affecting the response or exit code.
+
+For HTTP requests, finish callbacks run before the response is sent. If you don't want a callback to delay the response, spawn a [background task](tasks.md#managed-background-work) instead.
+
+<a name="deduplicating-callbacks"></a>
+#### Deduplicating callbacks
+
+When code runs repeatedly within a single request or job (such as a model listener buffering writes during a bulk import), pass a key to `context::on_finish_for` so Laravel only keeps one pending callback for that key:
+
+```rust
+use laravel::context;
+
+context::on_finish_for("bulk-ops", async || {
+    // Flush buffered changes...
+
+    Ok(())
+});
+```
+
+Calling `on_finish_for` again with the same key replaces the earlier pending callback in place.
 
 <a name="spawned-tasks"></a>
 ## Spawned tasks

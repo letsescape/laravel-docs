@@ -15,6 +15,7 @@
 - [Authorization and rules from the request](#request-hooks)
     - [Authorizing the request](#authorizing-the-request)
     - [Adding rules from the request](#adding-rules-from-the-request)
+- [Live validation with Precognition](#precognition)
 - [Validating in a handler](#validating-in-a-handler)
     - [Adding errors after validation](#adding-errors-after-validation)
 - [Validating outside a request](#validating-outside-a-request)
@@ -178,7 +179,7 @@ In the handler, match on the field or use its helpers. `present()` returns the s
 <a name="enum-and-id-fields"></a>
 ### Enum and ID fields
 
-A form often offers a fixed set of choices, such as whether a new post is a draft or published right away. To accept one of those choices, declare the field as your own enum and derive `Enum` for it, as you would for an [enum column](models.md#enum-columns). The field then accepts only the variants' Serde names, so with `#[serde(rename_all = "snake_case")]`, `visibility=published` decodes to `Visibility::Published` and `visibility=archived` fails validation:
+A new post may be a draft or published right away, but only existing posts may be archived. Derive `Enum` for the field's type, as you would for an [enum column](models.md#enum-columns). Then pass the variants you allow when creating a post to `one_of`:
 
 ```rust
 use laravel::prelude::*;
@@ -189,17 +190,19 @@ use serde::{Deserialize, Serialize};
 pub enum Visibility {
     Draft,
     Published,
+    Archived,
 }
 
 #[laravel::input]
 pub struct StorePost {
     #[validate(required, max_length(255))]
     title: String,
+    #[validate(one_of([Visibility::Draft, Visibility::Published]))]
     visibility: Visibility,
 }
 ```
 
-Rules like `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name.
+Laravel compares variants by their Serde names, so `visibility=published` decodes to `Visibility::Published` and `visibility=archived` fails validation. You may also pass variants to `not_one_of`, `contains`, `doesnt_contain`, and [conditional rules](#conditional-rules).
 
 Some applications wrap IDs in their own types, so a `CategoryId` can't be passed where a `UserId` belongs. Derive `Newtype` for such a wrapper, and the field accepts and validates the same input as the type it wraps:
 
@@ -541,23 +544,7 @@ pub struct UpdateProfile {
 }
 ```
 
-If a type needs a `rules` function too, implement `ValidatesRequest` yourself instead of using these attributes. For a form that any logged-in user may submit, have `authorize` return `request.authenticated()`:
-
-```rust
-impl ValidatesRequest for UpdateProfile {
-    async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
-    }
-
-    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
-        // Add rules that depend on the request...
-
-        Ok(rules)
-    }
-}
-```
-
-When `authorize` returns `false`, a guest gets a `403` rather than a redirect to your login page. If guests should be sent to log in, attach the [`Authenticate`](authentication.md#protecting-routes) middleware to the form's route.
+If you write your own `authorize` method and return `false`, a guest gets a `403` rather than a redirect to your login page. To send guests to log in, attach the [`Authenticate`](authentication.md#protecting-routes) middleware to the form's route.
 
 <a name="authorizing-with-a-policy"></a>
 #### Authorizing with a policy
@@ -575,30 +562,37 @@ pub struct UpdatePost {
 }
 ```
 
-On a route like `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, typically a `403` with its message. For a method without a record, leave out the arguments (`authorize(PostPolicy::create)`). To learn more, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form).
+On a route like `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, typically a `403` with its message.
+
+You may omit the parameter name when it matches the model's name in snake case. Since `PostPolicy::update` expects a `Post`, Laravel looks for `{post}`:
+
+```rust
+#[validate(authorize(PostPolicy::update, route))]
+```
+
+For a method without a record, leave out the arguments (`authorize(PostPolicy::create)`). To learn how to pass several records, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form).
 
 <a name="adding-rules-from-the-request"></a>
 ### Adding rules from the request
 
-Sometimes a rule needs a record that the URL names. For example, say customers order a product at `POST /products/{product}/orders`, and each `Product` has a `stock` column. An order shouldn't ask for more than the product has in stock. To find the product in your `rules` function, call `request.model` with the route parameter's name:
+Sometimes a rule needs a record that the URL names. For example, say customers order a product at `POST /products/{product}/orders`. An order shouldn't ask for more than the product has in stock.
+
+To add rules after Laravel authorizes the request, use `rules = Self::rules` alongside `authenticated`, `anyone`, or `authorize(...)`. Laravel passes your method the request and the rules you declared on the fields. Here, `request.model("product")` finds the product so you can limit the quantity to its current stock:
 
 ```rust
 use laravel::prelude::*;
-use laravel::validation::{Rule, Rules, ValidatesRequest};
+use laravel::validation::{Rule, Rules};
 
 use crate::models::Product;
 
 #[laravel::input]
+#[validate(authenticated, rules = Self::rules)]
 pub struct StoreOrder {
     #[validate(required, min_value(1))]
     quantity: u32,
 }
 
-impl ValidatesRequest for StoreOrder {
-    async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
-    }
-
+impl StoreOrder {
     async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
         let product: Product = request.model("product").await?;
 
@@ -609,25 +603,28 @@ impl ValidatesRequest for StoreOrder {
 
 If no product has the ID in the URL, the request gets a `404`. Laravel finds the product once per request, so your handler may also take a `product: Product` argument without another query.
 
+You may also call [`request.bound()`](routing.md#records-in-route-parameters) here. Laravel takes the model's name in snake case, so asking for a `Product` tells Laravel to look for `{product}`:
+
+```rust
+let product: Product = request.bound().await?;
+```
+
 Because Laravel decodes the input into your struct before calling `rules`, you may also inspect fields on `self` when choosing which rules to add. For example, a webhook form might require an HTTPS URL for HTTP webhooks and an identifier for queue webhooks:
 
 ```rust
 use laravel::prelude::*;
-use laravel::validation::{Rule, Rules, ValidatesRequest};
+use laravel::validation::{Rule, Rules};
 
 #[laravel::input]
+#[validate(authenticated, rules = Self::rules)]
 pub struct StoreWebhook {
-    #[validate(required, one_of("http", "queue"))]
+    #[validate(required, one_of(["http", "queue"]))]
     kind: String,
     #[validate(required)]
     target: String,
 }
 
-impl ValidatesRequest for StoreWebhook {
-    async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
-    }
-
+impl StoreWebhook {
     async fn rules(&self, _request: &Request, rules: Rules) -> laravel::Result<Rules> {
         if self.kind == "http" {
             Ok(rules.field("target", [Rule::url(["https"])]))
@@ -636,6 +633,154 @@ impl ValidatesRequest for StoreWebhook {
         }
     }
 }
+```
+
+<a name="precognition"></a>
+## Live validation with Precognition
+
+If your application uses [Inertia](inertia.md), Laravel Precognition lets you validate fields on the fly as a user fills out a form. For example, when someone writes a post, you can let them know the title is already taken before they finish writing the body, checking it against the rules on `StorePost` without saving the post.
+
+<a name="enabling-precognition-on-a-route"></a>
+#### Enabling Precognition on a route
+
+In `src/routes/web.rs`, call `precognitive` on the route that handles the form:
+
+```rust
+route.post("/posts", posts::store).precognitive();
+```
+
+You may also call `precognitive` on a [route group](routing.md#route-groups) to enable live validation for every route in the group:
+
+```rust
+route.precognitive().group(|route| {
+    route.post("/posts", posts::store);
+    route.patch("/posts/{post}", posts::update);
+});
+```
+
+When your frontend sends a live validation request (identified by the `Precognition: true` header), Laravel matches the route and runs all of its middleware just like a normal submission. It then resolves your handler's `Valid<T>` input, runs any authorization checks, and evaluates the validation rules for the fields being checked.
+
+Once validation finishes, Laravel stops before calling your route handler. If the fields pass, Laravel responds with an empty `204 No Content` response; if they fail, it returns a `422` JSON response containing the error messages so Inertia can display them next to the form inputs. Because the handler itself never executes, your database writes and other side effects stay untouched, and any manual `request.validate()` calls inside the handler won't run during live validation.
+
+<a name="validating-form-fields"></a>
+#### Validating form fields
+
+Inertia's [`useForm`](https://laravel.com/inertia/docs/forms) helper has built-in support for Precognition, so you don't need an extra JavaScript package to validate fields live. Pass the HTTP method and endpoint URL to `useForm`, then call `form.validate` with a field name whenever you want to check that field against your backend rules. For example, you can validate a post's title as soon as the user tabs out of the input:
+
+```tsx
+import { useForm } from "@inertiajs/react";
+
+export default function PostTitle() {
+    const form = useForm("post", "/posts", { title: "", body: "" });
+
+    return (
+        <label>
+            Title
+            <input
+                value={form.data.title}
+                onChange={event => form.setData("title", event.target.value)}
+                onBlur={() => form.validate("title")}
+            />
+            {form.errors.title && <span>{form.errors.title}</span>}
+        </label>
+    );
+}
+```
+
+When `form.validate("title")` runs, Inertia sends the form's current values to `/posts` along with a `Precognition-Validate-Only: title` header. Sending the rest of the form data means rules that depend on other fields (like password confirmation or conditional rules) still work, while the header tells Laravel to only report errors for the field you asked about.
+
+When the user eventually submits the form, Laravel validates every field as usual. Make sure the route uses `POST`, `PUT`, or `PATCH`, since `GET` and `DELETE` requests put their data in the query string rather than the request body.
+
+Keep in mind that Laravel still runs your [`rules` function](#adding-rules-from-the-request) during a live check, even when the user has only filled in one field so far. If another field in your input struct is still blank or hasn't finished being typed, `self` may hold a default value for it while your `rules` method runs, such as `0` for an empty integer input.
+
+<a name="handling-file-uploads"></a>
+#### Handling file uploads
+
+Inertia omits file inputs from live validation requests by default so large uploads aren't sent every time a user tabs between fields. If your form requires an uploaded file (like a post's cover image), declare the field as `Option<UploadedFile>` and only require it when the form is actually submitted by checking `request.is_precognitive()` in your [`rules` function](#adding-rules-from-the-request):
+
+```rust
+use laravel::http::UploadedFile;
+use laravel::prelude::*;
+use laravel::validation::{Rule, Rules};
+
+#[laravel::input]
+#[validate(authenticated, rules = Self::rules)]
+pub struct StorePost {
+    #[validate(required, max_length(255))]
+    pub title: String,
+    #[validate(image, max_kilobytes(2048))]
+    pub cover: Option<UploadedFile>,
+}
+
+impl StorePost {
+    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        if request.is_precognitive() {
+            return Ok(rules);
+        }
+
+        Ok(rules.field("cover", [Rule::required()]))
+    }
+}
+```
+
+If you do want to validate uploaded files live (for example, to check an image's file type or size before the user submits the form), call `validateFiles` on your Inertia form:
+
+```tsx
+const form = useForm("post", "/posts", {
+    title: "",
+    cover: null as File | null,
+});
+
+form.validateFiles();
+```
+
+<a name="managing-middleware-side-effects"></a>
+#### Managing middleware side effects
+
+Because Precognition runs your route's middleware before stopping, you should check whether any middleware performs side effects that shouldn't happen during live validation, such as recording user activity or incrementing an analytics counter. In route middleware, call `request.is_precognitive()` to skip that work:
+
+```rust
+use laravel::http::{Next, Request, Response, middleware};
+
+#[middleware]
+pub async fn record_activity(request: Request, next: Next) -> Response {
+    if !request.is_precognitive() {
+        // Record the user's activity...
+    }
+
+    next.run(request).await
+}
+```
+
+Global middleware runs before Laravel matches a route, so `request.is_precognitive()` isn't known yet. In global middleware, call `request.is_attempting_precognition()` instead to check whether the client sent the `Precognition: true` header (though the header alone doesn't guarantee the matched route enables Precognition).
+
+<a name="testing-precognition"></a>
+#### Testing Precognition
+
+You can test live validation in your [HTTP tests](testing.md) by chaining `.precognitive()` onto a test request. Calling `.precognitive()` attaches the `Precognition: true` and `Accept: application/json` headers, matching what Inertia sends from the browser.
+
+To verify that a single field passes validation while the rest of the form is still empty, include the `Precognition-Validate-Only` header and call `assert_successful_precognition()`. That assertion confirms Laravel responded with `204 No Content` and the `Precognition: true` and `Precognition-Success: true` headers, meaning the field passed validation and the route handler didn't run:
+
+```rust
+app.post("/posts")
+    .precognitive()
+    .header("Precognition-Validate-Only", "title")
+    .json(json!({ "title": "A day in Kyoto", "body": "" }))
+    .await
+    .assert_successful_precognition();
+```
+
+When a checked field fails validation, Laravel returns a `422` response containing only the errors for the requested fields, leaving errors on untouched fields out of the response:
+
+```rust
+app.post("/posts")
+    .precognitive()
+    .header("Precognition-Validate-Only", "title")
+    .json(json!({ "title": "", "body": "" }))
+    .await
+    .assert_status(422)
+    .assert_invalid(&["title"])
+    .assert_valid(&["body"]);
 ```
 
 <a name="validating-in-a-handler"></a>
@@ -906,7 +1051,7 @@ The sections below list every rule Laravel includes, grouped by the kind of valu
 pub struct StorePost {
     #[validate(required, max_length(100))]
     title: String,
-    #[validate(required, one_of("draft", "published"))]
+    #[validate(required, one_of(["draft", "published"]))]
     status: String,
 }
 ```
@@ -929,8 +1074,8 @@ Most rules skip missing fields and blank strings. Add `required` to a field that
 | `string` | Text. `String` fields have this rule already |
 | `min_length(3)` | Text of at least 3 characters |
 | `max_length(255)` | Text of at most 255 characters |
-| `one_of("draft", "published")` | One of the choices |
-| `not_one_of("admin", "root")` | None of the choices |
+| `one_of(["draft", "published"])` | One of the choices |
+| `not_one_of(["admin", "root"])` | None of the choices |
 | `confirmed` | The same as the `<name>_confirmation` field (for example, `password_confirmation`) |
 | `same(email)` | The same as another field |
 | `different(username)` | Different from another field |
@@ -1262,7 +1407,11 @@ pub async fn update(
 }
 ```
 
-The rule finds the team as a `team: Team` handler argument would, so it also works for a team route that uses a slug.
+The rule finds the team as a `team: Team` handler argument would, so it also works for a team route that uses a slug. If you omit the parameter name, Laravel uses the model's name in snake case. Here, `Team::name` tells Laravel to look for `{team}`:
+
+```rust
+#[validate(required, unique(Team::name, ignore = route))]
+```
 
 `ignore = user` reads the user from the session, so it needs a route with a session or a [request guard](authentication.md). When the ID comes from somewhere else, add the rule with `Rule::unique(..).ignore(id)` in a [`rules` function](#adding-rules-from-the-request), or check the record in your handler and return an error with [`invalid!`](#adding-errors-after-validation).
 
@@ -1298,7 +1447,10 @@ pub struct StoreIssue {
     #[serde(default)]
     #[validate(
         max_items(10),
-        each(exists(Label::id, filter = Label::project_id.eq(route::<Project>("project")))),
+        each(exists(
+            Label::id,
+            filter = Label::project_id.eq(route::<Project>("project")),
+        )),
     )]
     label_ids: Vec<i64>,
 }
@@ -1316,30 +1468,33 @@ pub async fn store(
 
 A label from another project fails with "The selected label_ids.0 is invalid."
 
+Since `{project}` matches `Project` in snake case, you may shorten `route::<Project>("project")` to `route::<Project>()`:
+
+```rust
+#[validate(each(exists(
+    Label::id,
+    filter = Label::project_id.eq(route::<Project>()),
+)))]
+```
+
 When a condition needs a route parameter that isn't a model, add the rule in your [`rules` function](#adding-rules-from-the-request). For example, if an invitation's email address must be unique within the team named in the route, read the route parameter and filter `Rule::unique` with it:
 
 ```rust
 use laravel::prelude::*;
-use laravel::validation::{Rule, Rules, ValidatesRequest};
+use laravel::validation::{Rule, Rules};
 
 use crate::models::Member;
 
 #[laravel::input]
+#[validate(authenticated, rules = Self::rules)]
 pub struct StoreInvitation {
     #[validate(required, email)]
     email: String,
 }
 
-impl ValidatesRequest for StoreInvitation {
-    async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
-    }
-
+impl StoreInvitation {
     async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
-        let team: i64 = request
-            .route("team")
-            .and_then(|id| id.parse().ok())
-            .or_abort(404)?;
+        let team: i64 = request.route_as("team")?;
 
         Ok(rules.field(
             "email",
@@ -1480,7 +1635,7 @@ Some fields matter only when another field has a certain value. A shipping addre
 ```rust
 #[laravel::input]
 pub struct StoreShipment {
-    #[validate(required, one_of("ship", "pickup"))]
+    #[validate(required, one_of(["ship", "pickup"]))]
     delivery: String,
     #[validate(required_if(delivery, "ship"))]
     address: Option<String>,
@@ -1551,6 +1706,17 @@ pub struct StoreOrder {
 ```
 
 Rules you add in code, for example in a [`rules` function](#adding-rules-from-the-request), work on the request's input directly, so they name fields as the request sends them (like `"phoneNumber"`).
+
+Pass an array to `prohibited_unless` to skip prohibition if the input value matches any value in the array:
+
+```rust
+#[laravel::input]
+pub struct UpdateOrder {
+    status: String,
+    #[validate(prohibited_unless(status, ["shipped", "delivered"]))]
+    tracking_number: Option<String>,
+}
+```
 
 The value a rule compares with must match exactly, so `required_if(country, "US")` doesn't apply when the request sends `"us"`.
 
@@ -1646,8 +1812,8 @@ Rules outside `each(...)` apply to the list itself, so `required` rejects an emp
 | `min_items(1)` | Has at least 1 item |
 | `max_items(10)` | Has at most 10 items |
 | `distinct` | Has no duplicate items |
-| `contains("editor")` | Includes every one of the listed values |
-| `doesnt_contain("admin")` | Includes none of the listed values |
+| `contains(["editor", "reviewer"])` | Includes every one of the listed values |
+| `doesnt_contain(["admin", "owner"])` | Includes none of the listed values |
 | `list` | Has keys `0`, `1`, `2`, and so on, in order |
 
 `Option<Vec<T>>` accepts a missing list, and `Vec<Option<T>>` accepts `null` items.
@@ -1660,7 +1826,7 @@ Rules outside `each(...)` apply to the list itself, so `required` rejects an emp
 ```rust
 #[laravel::input]
 pub struct UpdateRoles {
-    #[validate(required, contains("member"), doesnt_contain("owner"), distinct)]
+    #[validate(required, contains(["member"]), doesnt_contain(["owner"]), distinct)]
     roles: Vec<String>,
 }
 ```
@@ -1808,6 +1974,38 @@ slug: String,
 ```
 
 Like most built-in rules, a custom rule skips missing fields, blank strings, and `null` on nullable fields. To check those values too, return `true` from the rule's `implicit` method.
+
+<a name="deserializing-field-values"></a>
+#### Deserializing field values
+
+If your rule compares several values in an object, you may use `deserialize` to read the object as a struct. For example, a price range may arrive as numbers in JSON or as text from a form. Laravel accepts both when decoding the minimum and maximum as integers:
+
+```rust
+#[derive(Deserialize)]
+struct Range {
+    min: u32,
+    max: u32,
+}
+
+struct Ordered;
+
+impl ValidationRule for Ordered {
+    async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
+        let Some(value) = field.value else {
+            return Ok(());
+        };
+
+        let range = value.deserialize::<Range>()
+            .map_err(|_| field.reject("Enter two whole numbers."))?;
+
+        if range.min > range.max {
+            return Err(field.reject("The minimum exceeds the maximum."));
+        }
+
+        Ok(())
+    }
+}
+```
 
 <a name="async-rules"></a>
 ### Asynchronous checks

@@ -9,39 +9,90 @@
 
 ---
 
-<a name="unreleased"></a>
-<!-- ## Unreleased -->
-## Unreleased
+<a name="v0-4-0"></a>
+<!-- ## v0.4.0 -->
+## v0.4.0
 
 <!-- ### Breaking API changes -->
 ### Breaking API changes
 
-<!-- #### `laravel::str::Ulid` is now `ulid` 3 -->
-#### `laravel::str::Ulid` is now `ulid` 3
+<!-- #### Validation rules take an array of choices -->
+#### Validation rules take an array of choices
 
-<!-- Laravel now depends on `ulid` 3, and `laravel::str::Ulid` re-exports its `Ulid`. A few of its methods changed: -->
-이제 Laravel은 `ulid` 3에 의존하며, `laravel::str::Ulid`는 해당 라이브러리의 `Ulid`를 다시 내보냅니다. 일부 메서드가 변경되었습니다:
+<!-- In `#[validate]` attributes, wrap the values for `one_of`, `not_one_of`, `contains`, and `doesnt_contain` in brackets. For example, change `one_of("draft", "published")` to `one_of(["draft", "published"])` and `contains("editor")` to `contains(["editor"])`. -->
+`#[validate]` 속성에서 `one_of`, `not_one_of`, `contains`, `doesnt_contain`의 값을 대괄호로 감싸세요. 예를 들어 `one_of("draft", "published")`를 `one_of(["draft", "published"])`으로, `contains("editor")`을 `contains(["editor"])`으로 변경하세요.
+
+<!-- [Conditional rules](validation.md#conditional-rules) now match any value in a Rust array, vector, or slice. If you used `required_if(ids, [1, 2])` to compare the entire array, use `required_if(ids, json!([1, 2]))` instead. -->
+[Conditional rules](validation.md#conditional-rules)은 이제 Rust 배열, 벡터 또는 슬라이스의 값 중 어느 하나와 일치합니다. 전체 배열을 비교하기 위해 `required_if(ids, [1, 2])`을 사용했다면 대신 `required_if(ids, json!([1, 2]))`를 사용하세요.
+
+<!-- #### Models now have a `load_where` method -->
+#### Models now have a `load_where` method
+
+<!-- If a `#[model]` struct defines a field or method named `load_where`, rename it to avoid a conflict with the new [relationship loader](model-relationships.md#loading-into-models-you-already-have). For a database column named `load_where`, add `#[column("load_where")]` to the renamed field. You don't need to rename the column. -->
+`#[model]` 구조체에 `load_where`이라는 필드나 메서드가 정의되어 있다면, 새로운 [relationship loader](model-relationships.md#loading-into-models-you-already-have)와 충돌하지 않도록 이름을 변경하세요. 데이터베이스 컬럼의 이름이 `load_where`인 경우 이름을 변경한 필드에 `#[column("load_where")]`를 추가하세요. 컬럼 이름은 변경할 필요가 없습니다.
+
+<!-- #### `laravel::str::Ulid` is a lowercase type of its own -->
+#### `laravel::str::Ulid` is a lowercase type of its own
+
+<!-- `laravel::str::Ulid` no longer re-exports the `ulid` crate's `Ulid`. It displays, serializes, and is stored in lowercase, as Laravel's ULIDs are, and it parses either case. Besides `timestamp_ms()`, it has no methods of its own: -->
+`laravel::str::Ulid`은 더 이상 `ulid` 크레이트의 `Ulid`를 다시 내보내지 않습니다. Laravel의 ULID처럼 소문자로 표시되고 직렬화되며 저장되고, 대소문자 모두 파싱합니다. `timestamp_ms()` 외에는 자체 메서드가 없습니다:
 
 <!--
 | Before | After |
 | --- | --- |
-| `Ulid::new()` | `Ulid::generate()` |
-| `ulid.to_str(&mut buf)` | `ulid.array_to_str(&mut buf)`, which takes a `[u8; 26]` and can't fail |
-| `ulid.increment()` returns `Option<Ulid>` | returns `Result<Ulid, Ulid>` |
-| `Ulid::with_source(&mut rng)` takes a `rand` 0.9 RNG | takes a `rand` 0.10 RNG |
+| `Ulid::new()` | `laravel::str::ulid()` |
+| `ulid.to_string()` or `ulid.to_str(&mut buf)`, in uppercase | `ulid.to_string()`, in lowercase |
+| Any other `ulid` crate method, such as `ulid.increment()` or `Ulid::with_source(&mut rng)` | Convert with `ulid::Ulid::from(id)` and `Ulid::from(value)`, using `ulid` 3 |
 -->
-| 이전 | 이후 |
+| 변경 전 | 변경 후 |
 | --- | --- |
-| `Ulid::new()` | `Ulid::generate()` |
-| `ulid.to_str(&mut buf)` | `[u8; 26]`를 받으며 실패할 수 없는 `ulid.array_to_str(&mut buf)` |
-| `ulid.increment()`는 `Option<Ulid>`를 반환합니다 | `Result<Ulid, Ulid>`를 반환합니다 |
-| `Ulid::with_source(&mut rng)`는 `rand` 0.9 RNG를 받습니다 | `rand` 0.10 RNG를 받습니다 |
+| `Ulid::new()` | `laravel::str::ulid()` |
+| `ulid.to_string()` 또는 `ulid.to_str(&mut buf)`, 대문자 | `ulid.to_string()`, 소문자 |
+| `ulid.increment()` 또는 `Ulid::with_source(&mut rng)`와 같은 다른 `ulid` 크레이트 메서드 | `ulid` 3을 사용하여 `ulid::Ulid::from(id)` 및 `Ulid::from(value)`로 변환 |
 
-<!-- **What to search for:** `Ulid::new(`, `.to_str(`, `.increment()`, and `with_source` across `src/`, `database/`, and `tests/`, and `ulid =` in `Cargo.toml`. -->
-**검색할 항목:** `src/`, `database/`, `tests/` 전반에서 `Ulid::new(`, `.to_str(`, `.increment()`, `with_source`을 검색하고, `Cargo.toml`에서 `ulid =`을 검색합니다.
+<!-- **What to search for:** `Ulid::new(`, `.to_str(`, `.increment()`, `with_source`, and `ulid::Ulid` across `src/`, `database/`, and `tests/`, and `ulid =` in `Cargo.toml`. -->
+**검색할 항목:** `src/`, `database/`, `tests/` 전체에서 `Ulid::new(`, `.to_str(`, `.increment()`, `with_source`, `ulid::Ulid`를 검색하고, `Cargo.toml`에서 `ulid =`를 검색합니다.
 
-<!-- If your `Cargo.toml` depends on `ulid` directly, for example to use `ulid::Ulid` as a model key, bump it to `"3"`. A `Ulid` from `ulid` 1 is a different type, so it no longer implements `ModelKey` or converts to and from database values. -->
-예를 들어 `ulid::Ulid`를 모델 키로 사용하기 위해 `Cargo.toml`이 `ulid`에 직접 의존한다면 버전을 `"3"`으로 올리세요. `ulid` 1의 `Ulid`는 다른 타입이므로 더 이상 `ModelKey`을 구현하지 않으며 데이터베이스 값과 서로 변환할 수 없습니다.
+<!-- Only `laravel::str::Ulid` implements `ModelKey` and converts to and from database values. A model keyed by `ulid::Ulid` should use `laravel::str::Ulid` instead. -->
+`laravel::str::Ulid`만 `ModelKey`을 구현하고 데이터베이스 값과 상호 변환됩니다. `ulid::Ulid`를 키로 사용하는 모델은 대신 `laravel::str::Ulid`을 사용해야 합니다.
+
+<!-- Keys that earlier versions stored are in uppercase, and a `Ulid` is now bound in lowercase. On PostgreSQL and SQLite, which compare text by case, `find`, route model binding, and `where` clauses on those columns no longer match the uppercase rows. Lowercase the stored values in a migration, both the keys and the columns that reference them, such as `UPDATE posts SET id = lower(id)` and `UPDATE comments SET post_id = lower(post_id)`. Where a foreign key constraint checks those columns, drop it before the updates and add it back after them. MySQL's default collations ignore case, so rows there still match. -->
+이전 버전에서 저장한 키는 대문자이며, 이제 `Ulid`은 소문자로 바인딩됩니다. 텍스트 비교 시 대소문자를 구분하는 PostgreSQL과 SQLite에서는 해당 컬럼에 대한 `find`, 라우트 모델 바인딩, `where` 절이 더 이상 대문자로 된 행과 일치하지 않습니다. 마이그레이션에서 `UPDATE posts SET id = lower(id)` 및 `UPDATE comments SET post_id = lower(post_id)`처럼 키와 이를 참조하는 컬럼의 저장된 값을 모두 소문자로 변환합니다. 외래 키 제약 조건이 해당 컬럼을 검사하는 경우, 업데이트 전에 제약 조건을 제거하고 업데이트 후에 다시 추가합니다. MySQL의 기본 콜레이션은 대소문자를 무시하므로 해당 행은 여전히 일치합니다.
+
+<!-- #### `TypesenseEngine` has an `embedding_api_key` field -->
+#### `TypesenseEngine` has an `embedding_api_key` field
+
+<!-- `laravel::config::search::TypesenseEngine` gains `embedding_api_key`, read from `TYPESENSE_EMBEDDING_API_KEY`. A struct literal that lists every field no longer compiles. Add `embedding_api_key: None`, or fill the fields you don't set with `..TypesenseEngine::from_env(env)`. -->
+`laravel::config::search::TypesenseEngine`에 `TYPESENSE_EMBEDDING_API_KEY`에서 읽는 `embedding_api_key`이 추가됩니다. 모든 필드를 나열한 구조체 리터럴은 더 이상 컴파일되지 않습니다. `embedding_api_key: None`을 추가하거나, 설정하지 않은 필드를 `..TypesenseEngine::from_env(env)`로 채웁니다.
+
+<!-- **What to search for:** `TypesenseEngine {` across `src/` and `tests/`. -->
+**검색할 항목:** `src/`과 `tests/` 전체에서 `TypesenseEngine {`을 검색합니다.
+
+<!-- #### Scoped route bindings require a relationship -->
+#### Scoped route bindings require a relationship
+
+<!-- A [nested model](models.md#nested-models) is scoped to its parent when the child parameter uses a custom key, such as `/users/{user}/blog/{post:slug}`, or when the route or group calls `scope_bindings`. When a handler binds both models and no relationship connects them, earlier versions looked up the child without its parent. Laravel now responds with a `500` error that names both models. Because the route still compiles, the error appears only when a request hits the route. Scoped broadcast channels fail with a `500` when the bound models have no relationship, and a hand-written `RouteModel` implementation fails with a `500` whenever it is bound as a scoped child. -->
+자식 파라미터가 `/users/{user}/blog/{post:slug}` 같은 사용자 지정 키를 사용하거나 라우트 또는 그룹이 `scope_bindings`를 호출하면 [nested model](models.md#nested-models)은 부모를 기준으로 스코프가 지정됩니다. 핸들러가 두 모델을 모두 바인딩하고 두 모델을 연결하는 연관관계가 없는 경우, 이전 버전에서는 부모 없이 자식을 조회했습니다. 이제 Laravel은 두 모델의 이름이 포함된 `500` 오류로 응답합니다. 라우트는 여전히 컴파일되므로 요청이 해당 라우트에 도달할 때만 오류가 나타납니다. 스코프가 지정된 브로드캐스트 채널은 바인딩된 모델에 연관관계가 없으면 `500` 오류로 실패하며, 직접 작성한 `RouteModel` 구현은 스코프가 지정된 자식으로 바인딩될 때마다 `500` 오류로 실패합니다.
+
+<!-- If the child belongs to the parent, add the [relationship](model-relationships.md) between them. If the two models are unrelated, such as a shared period in `/groups/{group}/periods/{period:number}`, call `without_scoped_bindings` on the route or group: -->
+자식이 부모에 속한다면 두 모델 사이에 [relationship](model-relationships.md)을 추가합니다. `/groups/{group}/periods/{period:number}`의 공유 기간처럼 두 모델이 서로 관련이 없다면 라우트나 그룹에서 `without_scoped_bindings`를 호출합니다:
+
+```rust
+route
+    .put("/groups/{group}/periods/{period:number}", groups::periods::update)
+    .without_scoped_bindings();
+```
+
+<!-- **What to search for:** route paths that nest a `{child:key}` parameter under another parameter, `scope_bindings`, and `impl RouteModel` across `src/`. -->
+**검색할 항목:** 다른 파라미터 아래에 `{child:key}` 파라미터가 중첩된 라우트 경로, `scope_bindings`, `impl RouteModel`를 `src/` 전체에서 검색합니다.
+
+---
+
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!-- - **Remember me.** Laravel now checks the expiration date in each "remember me" cookie. Cookies from earlier versions have no expiration date in their contents, so users who selected "remember me" will need to sign in again when their sessions expire. -->
+- **로그인 상태 유지.** Laravel은 이제 각 "remember me" 쿠키의 만료일을 확인합니다. 이전 버전의 쿠키에는 만료일이 포함되어 있지 않으므로, "remember me"를 선택한 사용자는 세션이 만료되면 다시 로그인해야 합니다.
 
 ---
 

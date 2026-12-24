@@ -576,6 +576,23 @@ Use `storage.Delete` to remove a file. Deleting a path that doesn't exist succee
 err := storage.Delete(r, "avatars/1.png")
 ```
 
+To delete several files at once, pass their paths to `storage.DeleteMany`. On S3 and Laravel Cloud disks, each request deletes up to 1,000 files:
+
+```go
+err := storage.DeleteMany(r, []string{"reports/january.csv", "reports/february.csv"})
+```
+
+If some of the files can't be deleted, Laravel still deletes the others and returns a `*storage.DeleteError`, which lists each remaining path and the reason:
+
+```go
+err := storage.DeleteMany(r, paths)
+if failed, ok := errors.AsType[*storage.DeleteError](err); ok {
+	for _, failure := range failed.Failures {
+		slog.WarnContext(r, "file not deleted", "path", failure.Path, "error", failure.Err)
+	}
+}
+```
+
 <a name="directories"></a>
 ## Directories
 

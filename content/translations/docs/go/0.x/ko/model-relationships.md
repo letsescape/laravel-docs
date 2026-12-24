@@ -728,8 +728,8 @@ busiest, err := model.Query[models.User]().
 	Get(r)
 ```
 
-<!-- A [filtered relationship](#filtered-relationships) counts only the rows its scope keeps, so `OrderByCountDesc("published_posts")` ranks users by their published posts. -->
-[filtered relationship](#filtered-relationships)는 스코프가 남긴 행만 세므로 `OrderByCountDesc("published_posts")`는 게시된 글 수로 사용자 순위를 정합니다.
+<!-- A [filtered relationship](#filtered-relationships) counts only the rows its scope keeps, so `OrderByCountDesc("published_posts")` ranks users by their published posts. You may also sort by a relationship's [sum, average, minimum, or maximum](#sums-extremes-averages-and-existence). -->
+[filtered relationship](#filtered-relationships)는 해당 스코프가 유지하는 행만 계산하므로, `OrderByCountDesc("published_posts")`는 사용자를 게시된 게시물 수에 따라 정렬합니다. 연관관계의 [sum, average, minimum, or maximum](#sums-extremes-averages-and-existence)를 기준으로 정렬할 수도 있습니다.
 
 <a name="eager-loading"></a>
 <!-- ## Eager loading -->
@@ -925,6 +925,17 @@ for _, user := range users {
 
 <!-- Each aggregate runs one query, however many users there are. If the model has no field for an aggregate, Laravel panics and names the tag to add. To aggregate only some of the related rows (like the votes on published posts), aggregate a [filtered relationship](#filtered-relationships) with `sum=published_posts.votes`. -->
 각 집계는 사용자 수에 관계없이 쿼리 하나를 실행합니다. 모델에 집계용 필드가 없으면 Laravel은 패닉을 발생시키고 추가해야 할 태그를 알려 줍니다. 관련 행 중 일부만 집계하려면(예: 게시된 게시물의 투표 수), `sum=published_posts.votes`을 사용하여 [filtered relationship](#filtered-relationships)을 집계하세요.
+
+<!-- To sort by one of these values, pass the relationship and the column to `OrderBySum`, `OrderByAvg`, `OrderByMin`, or `OrderByMax`, or add `Desc` to the name to put the largest values first. For models with no related rows, the sum is `0` while the average, minimum, and maximum are `NULL`, so add `Has` when you want to exclude them: -->
+이 값 중 하나를 기준으로 정렬하려면 연관관계와 컬럼을 `OrderBySum`, `OrderByAvg`, `OrderByMin` 또는 `OrderByMax`에 전달합니다. 가장 큰 값이 먼저 오도록 하려면 이름에 `Desc`를 추가합니다. 관련 행이 없는 모델은 합계가 `0`이고 평균, 최솟값, 최댓값은 `NULL`이므로, 이들을 제외하려면 `Has`를 추가합니다:
+
+```go
+topAuthors, err := model.Query[models.User]().
+	WithSum("posts", "votes").
+	OrderBySumDesc("posts", "votes").
+	Limit(10).
+	Get(r)
+```
 
 <a name="loading-into-models-you-already-have"></a>
 <!-- ### Loading into models you already have -->

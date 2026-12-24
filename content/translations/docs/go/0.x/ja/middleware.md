@@ -402,8 +402,8 @@ team.Get("/team/audit-log", auditlog.Index).Middleware(billing.Plan{Name: "enter
 | `StartSession` | `web` | リクエストの前に[session](session.md)を読み込み、リクエストの後に保存します。 |
 | `ValidateCSRFToken` | `web` | [CSRF protection](csrf.md) で説明されているとおり、状態を変更するクロスサイトリクエストを拒否します。 |
 
-<!-- The `api` group is empty. New applications also append two middleware to the `web` group in `bootstrap/app.go`. [`auth.Session`](authentication.md#the-session-middleware) finds the signed-in user, and [`inertia.Middleware`](inertia.md#the-inertia-middleware) renders your Inertia pages. -->
-`api` グループは空です。新しいアプリケーションは、`bootstrap/app.go` で `web` グループに2つのミドルウェアも追加します。[`auth.Session`](authentication.md#the-session-middleware) はログインユーザーを取得し、[`inertia.Middleware`](inertia.md#the-inertia-middleware) はInertiaページをレンダリングします。
+<!-- New applications also append two middleware to the `web` group in `bootstrap/app.go`. [`auth.Session`](authentication.md#the-session-middleware) finds the signed-in user, and [`inertia.Middleware`](inertia.md#the-inertia-middleware) renders your Inertia pages. -->
+新しいアプリケーションでは、`bootstrap/app.go`の`web`グループにもミドルウェアを2つ追加します。[`auth.Session`](authentication.md#the-session-middleware)はサインインしているユーザーを特定し、[`inertia.Middleware`](inertia.md#the-inertia-middleware)はInertiaページをレンダリングします。
 
 <a name="customizing-the-defaults"></a>
 <!-- ### Customizing the defaults -->

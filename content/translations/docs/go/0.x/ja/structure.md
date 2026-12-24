@@ -244,16 +244,18 @@ func From(ctx context.Context) *Services {
 | Package | What it holds |
 | --- | --- |
 | `features/` | Your [feature flags](feature-flags.md#defining-features). |
+| `lang/` | Your [translations](localization.md), which `lang.go` embeds in your binary. |
 | `mails/` | Your [mailables](mail.md#writing-mailables). |
 | `notifications/` | Your [notifications](notifications.md#writing-notifications). |
 | `policies/` | Your [authorization policies](authorization.md#writing-policies). |
 -->
-| パッケージ | 含まれるもの |
+| パッケージ | 格納するもの |
 | --- | --- |
 | `features/` | アプリケーションの[feature flags](feature-flags.md#defining-features)。 |
+| `lang/` | アプリケーションの[translations](localization.md)。`lang.go`がバイナリに埋め込みます。 |
 | `mails/` | アプリケーションの[mailables](mail.md#writing-mailables)。 |
-| `notifications/` | あなたの[notifications](notifications.md#writing-notifications)。 |
-| `policies/` | あなたの[authorization policies](authorization.md#writing-policies)。 |
+| `notifications/` | アプリケーションの[notifications](notifications.md#writing-notifications)。 |
+| `policies/` | アプリケーションの[authorization policies](authorization.md#writing-policies)。 |
 
 <!-- Name each package for what it provides, such as `billing` with a `billing.Charge` function, not for the kind of code it holds (like `util`). Put them at the root rather than in an `internal` directory, because no other module imports your application. -->
 各パッケージには、含まれるコードの種類（`util` など）ではなく、提供する機能に基づいて名前を付けてください。たとえば、`billing.Charge` 関数を持つ `billing` のようにします。他のモジュールがアプリケーションをインポートすることはないため、`internal` ディレクトリではなくルートに配置してください。

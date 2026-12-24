@@ -246,6 +246,12 @@
           "type": "doc"
         },
         {
+          "id": "localization",
+          "key": "doc:localization",
+          "label": "Localization",
+          "type": "doc"
+        },
+        {
           "id": "packages",
           "key": "doc:packages",
           "label": "Package Development",
@@ -384,6 +390,12 @@
           "type": "doc"
         },
         {
+          "id": "api-authentication",
+          "key": "doc:api-authentication",
+          "label": "API Authentication",
+          "type": "doc"
+        },
+        {
           "id": "authorization",
           "key": "doc:authorization",
           "label": "Authorization",
@@ -422,6 +434,20 @@
       ],
       "key": "category:Security",
       "label": "Security",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "ai",
+          "key": "doc:ai",
+          "label": "AI SDK",
+          "type": "doc"
+        }
+      ],
+      "key": "category:AI",
+      "label": "AI",
       "type": "category"
     },
     {

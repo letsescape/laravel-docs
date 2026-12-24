@@ -707,25 +707,33 @@ table.vector("embedding", 1536).nullable().index();
 <!-- #### Registering an embedder -->
 #### Registering an embedder
 
-<!-- Laravel doesn't call an embedding provider itself, so register an embedder function with `app.search().embed_with` in `src/app.rs`. Your embedder receives a `Vec<String>` and returns one `laravel::db::Vector` per input text in the same order: -->
-Laravel は埋め込みプロバイダを自ら呼び出さないため、`src/app.rs` で `app.search().embed_with` を使って埋め込み関数を登録してください。この関数は `Vec<String>` を受け取り、入力テキストごとに1つの `laravel::db::Vector` を同じ順序で返します:
+<!-- When the [AI SDK](ai.md#embeddings) (`ai` feature) is enabled, Laravel generates embeddings automatically using your configured `AI_EMBEDDINGS_PROVIDER` and the dimensions declared on your model, with document and query hints and caching handled for you. No extra setup in `src/app.rs` is needed. -->
+[AI SDK](ai.md#embeddings)（`ai`機能）が有効な場合、Laravelは設定済みの`AI_EMBEDDINGS_PROVIDER`とモデルで宣言された次元数を使用して埋め込みを自動的に生成し、ドキュメントとクエリのヒントおよびキャッシュも処理します。`src/app.rs`で追加の設定を行う必要はありません。
+
+<!-- If you aren't using the `ai` feature, or you want to override the embedder used by search (for example, to target a different provider or model), register an embedder function with `app.search().embed_with` in `src/app.rs`. Your embedder receives a `Vec<String>` and returns one `laravel::db::Vector` per input text in the same order: -->
+`ai`機能を使用していない場合、または検索で使用する埋め込み処理を上書きしたい場合（別のプロバイダやモデルを対象にする場合など）は、`src/app.rs`で`app.search().embed_with`を使って埋め込み関数を登録します。埋め込み関数は`Vec<String>`を受け取り、入力テキストごとに`laravel::db::Vector`を1つずつ、同じ順序で返します。
 
 ```rust
 // src/app.rs
+use laravel::ai;
 use laravel::db::Vector;
 
 Application::configure()
     .with_services(|app| {
         app.search().embed_with(|texts: Vec<String>| async move {
-            // Generate embeddings with OpenAI or another provider...
-            Ok(Vec::<Vector>::new())
+            let response = ai::embeddings(texts)
+                .provider("openai")
+                .dimensions(1536)
+                .await?;
+
+            Ok(response.embeddings.into_iter().map(Vector::from).collect())
         });
     })
     // ...
 ```
 
-<!-- Once registered, Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `create!` and after updates to marked fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
-登録後、Laravel はモデルの同期([syncs](#keeping-the-index-in-sync))のたびに、1回あたり最大100行を埋め込みます。`database` エンジンでも `create!` の後や指定したフィールドを更新した後にモデルを埋め込み、再び同期を起こすことなく `embedding` カラムにベクトルを保存します。既存の行を埋め込むには、[`search:import`](#importing-and-flushing) を実行してください。
+<!-- Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `create!` and after updates to marked fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
+Laravelは[syncs](#keeping-the-index-in-sync)たびにモデルの埋め込みを生成します（1回の呼び出しにつき最大100行）。`database`エンジンでは、Laravelは`create!`の後やマークされたフィールドの更新後にもモデルの埋め込みを生成し、別の同期を発生させずにベクトルを`embedding`カラムに保存します。既存の行の埋め込みを生成するには、[`search:import`](#importing-and-flushing)を実行します。
 
 <a name="customizing-the-embedded-text"></a>
 <!-- #### Customizing the embedded text -->
@@ -849,6 +857,17 @@ impl Searchable for Post {}
 ```ini
 TYPESENSE_EMBEDDING_MODEL=ts/all-MiniLM-L12-v2
 ```
+
+<!-- An OpenAI model also requires `TYPESENSE_EMBEDDING_API_KEY`, which Typesense uses to embed your documents and search terms: -->
+OpenAIモデルには`TYPESENSE_EMBEDDING_API_KEY`も必要です。Typesenseはこれを使用してドキュメントと検索語句の埋め込みを生成します。
+
+```ini
+TYPESENSE_EMBEDDING_MODEL=openai/text-embedding-3-small
+TYPESENSE_EMBEDDING_API_KEY=sk-...
+```
+
+<!-- After changing `TYPESENSE_EMBEDDING_API_KEY`, rebuild the collection with `search:delete-index`, `search:index`, and `search:import`, which embeds every document again. -->
+`TYPESENSE_EMBEDDING_API_KEY`を変更した後は、`search:delete-index`、`search:index`、`search:import`を使ってコレクションを再構築します。これにより、すべてのドキュメントの埋め込みが再生成されます。
 
 <a name="turbopuffer-embeddings"></a>
 <!-- #### Turbopuffer -->

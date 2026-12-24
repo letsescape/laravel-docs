@@ -118,14 +118,16 @@ var All = []db.Migration{
 <!--
 | Helper | Creates |
 | --- | --- |
+| `auth.CreateTokensTable` | The [personal access tokens](api-authentication.md#the-tokens-table) table |
 | `cache.CreateTables` | The [cache store's](cache.md#the-database-store) `cache` and `cache_locks` tables |
 | `feature.CreateTable` | The [feature flag store's](feature-flags.md#the-features-table) `features` table |
 | `queue.CreateTables` | The [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches`, and `job_batch_jobs` tables |
 | `session.CreateTable` | The [session driver's](session.md#the-database-session-table) `sessions` table |
 | `workflow.CreateTables` | The [workflow store's](workflows.md#the-workflow-tables) five `workflow_*` tables |
 -->
-| 헬퍼 | 생성하는 테이블 |
+| 헬퍼 | 생성하는 항목 |
 | --- | --- |
+| `auth.CreateTokensTable` | [personal access tokens](api-authentication.md#the-tokens-table) 테이블 |
 | `cache.CreateTables` | [cache store's](cache.md#the-database-store) `cache` 및 `cache_locks` 테이블 |
 | `feature.CreateTable` | [feature flag store's](feature-flags.md#the-features-table) `features` 테이블 |
 | `queue.CreateTables` | [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches` 및 `job_batch_jobs` 테이블 |

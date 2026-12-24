@@ -17,6 +17,7 @@
     - [Database transactions](#database-transactions)
     - [Synchronous dispatching](#synchronous-dispatching)
     - [Dispatching jobs in bulk](#dispatching-jobs-in-bulk)
+    - [Unique jobs](#unique-jobs)
     - [Debounced jobs](#debounced-jobs)
 - [Retries and timeouts](#job-options)
     - [Limiting errors](#limiting-errors)
@@ -468,7 +469,7 @@ pub async fn store(Valid(form): Valid<NewPodcast>) -> laravel::Result<Redirect> 
 }
 ```
 
-Awaiting `dispatch` returns the job's `JobId`, matching the ID exposed by `attempt.id()` and the [failed jobs](#failed-jobs) commands. You may dispatch jobs from route handlers, console commands, scheduled tasks, event listeners, or other jobs.
+Awaiting `dispatch` returns `Some(JobId)` when the job was pushed (or held for a database transaction to commit), matching the ID exposed by `attempt.id()` and the [failed jobs](#failed-jobs) commands, or `None` when a [unique job](#unique-jobs) already holds its lock. You may dispatch jobs from route handlers, console commands, scheduled tasks, event listeners, or other jobs.
 
 <a name="connections-queues-and-delays"></a>
 ### Connections, queues, and delays
@@ -543,7 +544,60 @@ let jobs = subscriber_ids.into_iter().map(|subscriber_id| NotifySubscriber {
 queue::bulk(jobs).on_queue("notifications").await?;
 ```
 
-`queue::bulk` accepts a single job, an iterator of jobs of the same type, or a tuple of jobs of different types, returning their `JobId`s in order. If pushing fails partway through, earlier jobs in the batch may already be queued. When you need to track a group of jobs together or run callbacks once they complete, use a [job batch](#job-batches) instead.
+`queue::bulk` accepts a single job, an iterator of jobs of the same type, or a tuple of jobs of different types, returning `Vec<Option<JobId>>` in order with `None` for any unique job skipped because its lock is held. If pushing fails partway through, earlier jobs in the batch may already be queued. When you need to track a group of jobs together or run callbacks once they complete, use a [job batch](#job-batches) instead.
+
+<a name="unique-jobs"></a>
+### Unique jobs
+
+Sometimes you want to ensure that only one instance of a job is on the queue at any given time. Add `unique` to the `#[job]` attribute to prevent duplicate dispatches while an existing instance is waiting or running:
+
+```rust
+use laravel::queue::{Queueable, job};
+
+#[derive(Queueable)]
+pub struct UpdateSearchIndex;
+
+#[job(unique)]
+impl UpdateSearchIndex {
+    async fn handle(self) {
+        // Update the search index...
+    }
+}
+```
+
+While `UpdateSearchIndex` is queued or running, Laravel silently ignores additional dispatches across all connections and queues. The lock is released automatically once the job finishes or fails permanently.
+
+> [!WARNING]
+> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same default cache store (like `database` or `redis`).
+
+<a name="unique-id-and-lock-duration"></a>
+#### Unique ID and lock duration
+
+By default, uniqueness applies to the job type as a whole. If you want to allow concurrent jobs for different records (for example, updating search indexes for different products at the same time), define a `unique_id` method returning any type that implements `Display`. You can also pass `unique_for` instead of `unique` to cap how long the lock is held:
+
+```rust
+use laravel::queue::{Queueable, job};
+
+#[derive(Queueable)]
+pub struct UpdateSearchIndex {
+    pub product_id: i64,
+}
+
+#[job(unique_for = 1.hours())]
+impl UpdateSearchIndex {
+    fn unique_id(&self) -> i64 {
+        self.product_id
+    }
+
+    async fn handle(self) {
+        // Update the product's search index...
+    }
+}
+```
+
+With `unique_for = 1.hours()`, Laravel ignores duplicate dispatches for the same product until the job finishes, fails permanently, or an hour passes (including delays and retries). Setting a lock duration also prevents a lost or cleared job from holding the lock indefinitely.
+
+Jobs dispatched inside a [chain](#job-chains) release their lock before the next job in the chain is dispatched; if the next job's lock is already held, the remainder of the chain is skipped. Jobs in [batches](#job-batches) and direct `dispatch_sync` calls bypass uniqueness. If you want to keep the *latest* dispatch rather than the first, use a [debounced job](#debounced-jobs) instead.
 
 <a name="debounced-jobs"></a>
 ### Debounced jobs
@@ -613,6 +667,7 @@ With these options, a failing job waits 10 seconds before its second attempt and
 | `timeout = 2.minutes()` | Maximum duration for a single attempt | 60 seconds |
 | `retry_for = 1.hours()` | Time window after dispatch during which the job may be retried, replacing `tries` | No limit |
 | `max_errors = 3` | Maximum failed attempts before [stopping retries](#limiting-errors) | Governed by `tries` |
+| `unique`, `unique_for` | Ignore duplicate dispatches of [unique jobs](#unique-jobs) | Accept duplicates |
 | `debounce_for`, `max_wait` | Deduplication window for [debounced jobs](#debounced-jobs) | Not debounced |
 | `name = "podcasts.process"` | Stable [job name](#job-names) stored in the queue payload | The type's path |
 | `fail_when_missing_models` | Fails the job when [a model row is missing](#models-in-jobs) | Deletes the job |
@@ -1338,6 +1393,8 @@ laravel queue:retry 0199f3c2-5b8d-7f3e-9a16-2d4b8e0c7f53
 laravel queue:retry all
 ```
 
+When you retry a [unique job](#unique-jobs), Laravel takes a fresh lock. If another dispatch holds the lock, `queue:retry` leaves the failed job in place so you can retry it later.
+
 To delete a single failed job, pass its ID to `queue:forget`. To clear the entire table, run `queue:flush`, or pass `--hours=48` to delete only jobs that failed more than 48 hours ago. You can schedule `queue:flush` to keep the table manageable:
 
 ```shell
@@ -1351,6 +1408,8 @@ To delete all pending jobs from a queue, run `queue:clear`:
 laravel queue:clear redis --queue=emails
 ```
 
+Because clearing can't be undone, `queue:clear` asks for confirmation in production. Pass `--force` to skip the prompt.
+
 > [!NOTE]
 > When using [Laravel Cloud managed queues](#laravel-cloud), permanently failed jobs are tracked in the Laravel Cloud dashboard rather than your database's `failed_jobs` table. You can inspect error details and payloads, retry individual or bulk failed jobs, and delete failed records directly from the dashboard without running CLI commands against your server.
 
@@ -1361,7 +1420,7 @@ Workers dispatch [events](events.md) in `laravel::queue::events` as they process
 
 Both `JobProcessed` and `JobFailed` include an `event.job` field of type `JobInfo` describing the job: `id`, `name`, `connection`, `queue`, and the 1-based `attempt` number.
 
-`JobProcessed` fires after every attempt with `event.duration` and `event.outcome`, which is one of `Succeeded`, `Released`, `Deleted`, `Debounced`, `MissingModels`, `Retrying`, or `Failed`. A job the worker deleted because [a model's row was deleted](#models-in-jobs) reports `MissingModels`, so you may count or alert on those jobs without failing them. For example, this listener logs a warning whenever a job takes longer than 30 seconds:
+`JobProcessed` fires after every attempt with `event.duration` and `event.outcome`, which is one of `Succeeded`, `Released`, `Deleted`, `Debounced`, `MissingModels`, `Retrying`, or `Failed`. For `Retrying` and `Failed` outcomes, and for `Released` when a rate limit releases the job, `event.error` is `Some` with the error. Otherwise, `event.error` is `None`. A job the worker deleted because [a model's row was deleted](#models-in-jobs) reports `MissingModels`, so you may count or alert on those jobs without failing them. For example, this listener logs a warning whenever a job takes longer than 30 seconds:
 
 ```rust
 use laravel::event::{Event, listener};
@@ -1690,7 +1749,7 @@ let queue = queue::fake().only::<ProcessPodcast>();
 let queue = queue::fake().except::<SendInvoice>();
 ```
 
-The fake remains active until its handle is dropped.
+The fake tracks [unique jobs](#unique-jobs) without taking locks in your application's cache. Dropping the handle removes the fake and its locks.
 
 <a name="testing-a-job"></a>
 ### Testing a job
@@ -1763,6 +1822,17 @@ queue.assert_batched(|batch| {
 ```
 
 Inside the predicate, you can also inspect `then()`, `catch()`, `finally()`, and `allows_failures()`. Call `queue.assert_nothing_batched()` to verify no batches were dispatched.
+
+When you want to assert on the jobs inside a batch without indexing into `batch.jobs()` or unwrapping chains by hand, use `assert_batched_job`, `assert_batched_job_times`, or `assert_batched_job_where`. These assertions search every dispatched batch and flatten any chains inside a batch:
+
+```rust
+queue.assert_batched_job::<ImportCsv>();
+queue.assert_batched_job_times::<ImportCsv>(3);
+
+queue.assert_batched_job_where::<ImportCsv>(|job| job.rows == (1..=100));
+```
+
+You may also call `batched_jobs::<T>()` to retrieve every batched job of a type in dispatch order.
 
 Because the fake does not execute batch callbacks, you can test callbacks directly with `app.callback`. By default, the callback receives a synthetic single-job batch, which you can customize with `total_jobs`, `failed_jobs`, and related builders:
 

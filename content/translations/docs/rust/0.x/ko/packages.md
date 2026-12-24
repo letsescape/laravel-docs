@@ -5,6 +5,8 @@
 - [Creating a package](#creating-a-package)
 - [Service providers](#service-providers)
     - [What a provider can add](#what-a-provider-can-add)
+    - [Registering additional providers](#registering-additional-providers)
+    - [Custom registrar builders](#custom-registrar-builders)
 - [Installing a package](#installing-a-package)
     - [Adding the crate](#adding-the-crate)
     - [Enabling package features](#enabling-package-features)
@@ -60,17 +62,21 @@ laravel-rust = { version = "0.1", default-features = false, features = ["databas
 <!-- ## Service providers -->
 ## Service providers
 
-<!-- A service provider is a struct implementing `ServiceProvider` that serves as the entry point for everything your package registers: -->
-서비스 프로바이더는 `ServiceProvider`를 구현한 구조체이며 패키지가 등록하는 모든 항목의 진입점입니다.
+<!-- A service provider is a struct that implements `ServiceProvider` and acts as the entry point for everything your package registers: -->
+서비스 프로바이더는 `ServiceProvider`을 구현하는 구조체로, 패키지가 등록하는 모든 항목의 진입점 역할을 합니다:
 
 ```rust
 use laravel::config::{Config, Env};
 use laravel::container::{Container, Registrar};
-use laravel::foundation::ServiceProvider;
+use laravel::foundation::{Providers, ServiceProvider};
 
 pub struct InspireServiceProvider;
 
 impl ServiceProvider for InspireServiceProvider {
+    fn providers(&self, providers: &mut Providers) {
+        // Register additional providers bundled with your package...
+    }
+
     fn config(&self, config: &mut Config, env: &Env) {
         // Register your package's default configuration...
     }
@@ -87,20 +93,22 @@ impl ServiceProvider for InspireServiceProvider {
 }
 ```
 
-<!-- All three methods are optional. Laravel invokes them in order: -->
-세 메서드는 모두 선택 사항입니다. Laravel은 다음 순서로 호출합니다.
+<!-- All four methods are optional. Laravel invokes them in order: -->
+네 메서드는 모두 선택 사항입니다. Laravel은 다음 순서로 메서드를 호출합니다:
 
 <!--
-1. **`config`** runs on every provider to register default [configuration](#configuration). Application configuration runs afterward so application settings override package defaults.
-2. **`register`** runs on every provider to bind services, routes, views, commands, and other hooks. Configuration is final at this stage, so you can inspect `app.config()` to decide what to register.
-3. **`boot`** runs once during application startup, before serving requests or running commands. Use it to resolve services and perform [startup checks](#checks-at-boot).
+1. **`providers`** registers [additional service providers](#registering-additional-providers) that your package brings along. Laravel runs each added provider's `config`, `register`, and `boot` methods right after its parent's.
+2. **`config`** runs on every provider to register default [configuration](#configuration). Application configuration runs afterward so application settings override package defaults.
+3. **`register`** runs on every provider to bind services, routes, views, commands, and other hooks. Configuration is final at this stage, so you can inspect `app.config()` to decide what to register.
+4. **`boot`** runs once during application startup, before serving requests or running commands. Use it to resolve services and perform [startup checks](#checks-at-boot).
 -->
-1. **`config`** 메서드는 모든 프로바이더에서 기본 [configuration](#configuration)을 등록합니다. 이후 애플리케이션 설정을 실행하므로 앱 설정이 패키지 기본값을 재정의합니다.
-2. **`register`** 메서드는 모든 프로바이더에서 서비스, 라우트, 뷰, 명령어와 기타 훅을 바인딩합니다. 이 단계에서 설정은 확정되므로 `app.config()`를 확인하여 등록할 항목을 결정할 수 있습니다.
-3. **`boot`** 메서드는 요청 처리나 명령어 실행 전에 애플리케이션 시작 시 한 번 실행됩니다. 서비스 확인과 [startup checks](#checks-at-boot)에 사용합니다.
+1. **`providers`는** 패키지에 포함된 [additional service providers](#registering-additional-providers)를 등록합니다. Laravel은 추가된 각 프로바이더의 `config`, `register`, `boot` 메서드를 부모 프로바이더의 해당 메서드 직후에 실행합니다.
+2. **`config`는** 모든 프로바이더에서 실행되어 기본 [configuration](#configuration)을 등록합니다. 이후 애플리케이션 설정이 실행되므로 애플리케이션 설정이 패키지 기본값보다 우선합니다.
+3. **`register`는** 모든 프로바이더에서 실행되어 서비스, 라우트, 뷰, 명령어 및 기타 훅을 바인딩합니다. 이 단계에서는 설정이 확정되므로 `app.config()`을 확인하여 등록할 항목을 결정할 수 있습니다.
+4. **`boot`은** 애플리케이션 시작 중에 요청을 처리하거나 명령어를 실행하기 전에 한 번 실행됩니다. 이를 사용해 서비스를 해결하고 [startup checks](#checks-at-boot)을 수행합니다.
 
-<!-- `register` cannot resolve services directly because services are constructed lazily on first use. When one service depends on another, resolve the dependency inside the service's factory. -->
-서비스는 처음 사용할 때 지연 생성되므로 `register`에서 직접 확인할 수 없습니다. 서비스가 다른 서비스에 의존하면 서비스 팩토리 안에서 의존성을 확인합니다.
+<!-- `register` cannot resolve services directly because services are constructed lazily on first use. When one service depends on another, resolve the dependency inside the service's factory, or in `boot`, which runs after every provider has finished registering. -->
+서비스는 처음 사용될 때 지연 생성되므로 `register`은 서비스를 직접 해결할 수 없습니다. 한 서비스가 다른 서비스에 의존하는 경우 해당 서비스의 팩토리 내부나 모든 프로바이더의 등록이 끝난 후 실행되는 `boot`에서 의존성을 해결합니다.
 
 <a name="what-a-provider-can-add"></a>
 <!-- ### What a provider can add -->
@@ -142,6 +150,132 @@ impl ServiceProvider for InspireServiceProvider {
 
 <!-- Packages cannot register [authentication guards](authentication.md#registering-a-guard); only the application registers guards via `with_auth`. -->
 패키지는 [authentication guards](authentication.md#registering-a-guard)을 등록할 수 없습니다. 애플리케이션만 `with_auth`을 통해 가드를 등록합니다.
+
+<a name="registering-additional-providers"></a>
+<!-- ### Registering additional providers -->
+### Registering additional providers
+
+<!-- Large packages are often split into smaller service providers by feature, or bundle supporting providers that an application shouldn't have to wire up one by one. For example, a monitoring package might split its health checks and uptime tracking into separate providers while exposing a single entry point for applications to register. You may attach those child providers from your package's `providers` method: -->
+대규모 패키지는 기능별로 더 작은 서비스 프로바이더로 나뉘거나, 애플리케이션이 일일이 연결할 필요가 없도록 지원 프로바이더를 함께 포함하는 경우가 많습니다. 예를 들어 모니터링 패키지는 상태 검사와 가동 시간 추적을 별도의 프로바이더로 분리하면서 애플리케이션이 등록할 단일 진입점을 제공할 수 있습니다. 패키지의 `providers` 메서드에서 이러한 자식 프로바이더를 추가할 수 있습니다:
+
+```rust
+use laravel::foundation::{Providers, ServiceProvider};
+
+pub struct MonitoringServiceProvider;
+
+impl ServiceProvider for MonitoringServiceProvider {
+    fn providers(&self, providers: &mut Providers) {
+        providers.add(HealthServiceProvider);
+        providers.add(UptimeServiceProvider);
+    }
+}
+```
+
+<!-- Consuming applications only need to register `MonitoringServiceProvider` in `src/app.rs`. Laravel collects every added provider before configuration runs, then invokes each added provider's `config`, `register`, and `boot` methods right after its parent's, in the order they were added. Child providers may register additional providers too, and `app.providers()` lists every registered provider in execution order. Laravel skips an added provider whose type is already registered, so if two packages bundle the same shared provider, or the application registers it too, it runs only once. -->
+패키지를 사용하는 애플리케이션은 `src/app.rs`에 `MonitoringServiceProvider`만 등록하면 됩니다. Laravel은 설정이 실행되기 전에 추가된 모든 프로바이더를 수집한 다음, 추가된 각 프로바이더의 `config`, `register`, `boot` 메서드를 추가된 순서대로 부모 프로바이더의 해당 메서드 직후에 호출합니다. 자식 프로바이더도 추가 프로바이더를 등록할 수 있으며, `app.providers()`에는 등록된 모든 프로바이더가 실행 순서대로 나열됩니다. Laravel은 이미 등록된 타입의 프로바이더가 추가되면 이를 건너뛰므로, 두 패키지가 동일한 공유 프로바이더를 포함하거나 애플리케이션도 해당 프로바이더를 등록하더라도 한 번만 실행됩니다.
+
+<a name="custom-registrar-builders"></a>
+<!-- ### Custom registrar builders -->
+### Custom registrar builders
+
+<!-- Sometimes you're building a package that other packages or the consuming application need to extend during startup. For example, a health-check package might let the application and other packages register their own checks, as Laravel lets packages add routes through `app.routing()` or commands through `app.commands()`. -->
+다른 패키지나 해당 패키지를 사용하는 애플리케이션이 시작 중에 확장해야 하는 패키지를 개발할 때가 있습니다. 예를 들어 Laravel이 패키지에서 `app.routing()`을 통해 라우트를 추가하거나 `app.commands()`를 통해 명령어를 추가하도록 허용하는 것처럼, 상태 검사 패키지는 애플리케이션과 다른 패키지가 자체 검사를 등록하도록 허용할 수 있습니다.
+
+<!-- Inside `register` or `with_services`, calling `app.builder::<T>()` returns a mutable reference to a builder of type `T`, creating it with `T::default()` on the first call. The builder type must implement `Default + Send + Sync + 'static`. To give callers a readable method name on `Registrar`, define an extension trait in your package: -->
+`register` 또는 `with_services` 내부에서 `app.builder::<T>()`를 호출하면 `T` 타입의 빌더에 대한 가변 참조가 반환되며, 첫 호출 시 `T::default()`로 빌더가 생성됩니다. 빌더 타입은 `Default + Send + Sync + 'static`을 구현해야 합니다. 호출자가 `Registrar`에서 읽기 쉬운 메서드 이름을 사용할 수 있도록 패키지에 확장 트레이트를 정의합니다:
+
+```rust
+use laravel::container::Registrar;
+
+pub struct HealthCheck {
+    pub name: String,
+    check: Box<dyn Fn() -> bool + Send + Sync>,
+}
+
+#[derive(Default)]
+pub struct HealthChecks {
+    checks: Vec<HealthCheck>,
+}
+
+impl HealthChecks {
+    pub fn add(
+        &mut self,
+        name: impl Into<String>,
+        check: impl Fn() -> bool + Send + Sync + 'static,
+    ) -> &mut Self {
+        self.checks.push(HealthCheck {
+            name: name.into(),
+            check: Box::new(check),
+        });
+
+        self
+    }
+
+    pub fn failing(&self) -> Vec<&str> {
+        self.checks
+            .iter()
+            .filter(|entry| !(entry.check)())
+            .map(|entry| entry.name.as_str())
+            .collect()
+    }
+}
+
+pub trait RegistersHealthChecks {
+    fn health_checks(&mut self) -> &mut HealthChecks;
+}
+
+impl RegistersHealthChecks for Registrar {
+    fn health_checks(&mut self) -> &mut HealthChecks {
+        self.builder()
+    }
+}
+```
+
+<!-- Other packages and consuming applications can import `RegistersHealthChecks` and register checks inside their `register` method or `with_services` callback: -->
+다른 패키지와 이를 사용하는 애플리케이션은 `RegistersHealthChecks`을 가져와 `register` 메서드 또는 `with_services` 콜백 안에서 검사를 등록할 수 있습니다:
+
+```rust
+use laravel::container::Registrar;
+use laravel::foundation::ServiceProvider;
+
+impl ServiceProvider for QueueServiceProvider {
+    fn register(&self, app: &mut Registrar) {
+        app.health_checks().add("queue", || true);
+    }
+}
+```
+
+```rust
+// src/app.rs (in the consuming application)
+use laravel::Application;
+
+Application::configure()
+    .with_services(|app| {
+        app.health_checks().add("disk", || true);
+    })
+```
+
+<!-- Once every service provider and `with_services` callback has finished running, Laravel registers each builder in the container as a singleton service of its type (unless the application explicitly replaced that type with `app.instance`, `app.singleton`, or `app.bind`). You can resolve it inside a service factory or `boot`, or inject it into a route handler with `Inject<HealthChecks>`: -->
+모든 서비스 프로바이더와 `with_services` 콜백의 실행이 끝나면 Laravel은 각 빌더를 해당 타입의 싱글턴 서비스로 컨테이너에 등록합니다. 단, 애플리케이션이 `app.instance`, `app.singleton` 또는 `app.bind`으로 해당 타입을 명시적으로 교체한 경우는 제외합니다. 서비스 팩토리나 `boot` 안에서 빌더를 resolve하거나, `Inject<HealthChecks>`으로 라우트 핸들러에 주입할 수 있습니다:
+
+```rust
+use laravel::prelude::*;
+
+pub async fn health(checks: Inject<HealthChecks>) -> laravel::Result<&'static str> {
+    if !checks.failing().is_empty() {
+        return Err(laravel::abort(503));
+    }
+
+    Ok("OK")
+}
+```
+
+<!--
+> [!NOTE]
+> Laravel only binds a builder if something calls `app.builder::<T>()` during registration. Call `app.health_checks()` inside your package's own `register` method so `HealthChecks` is still available in the container when an application hasn't registered any checks.
+-->
+> [!NOTE]
+> Laravel은 등록 중에 무언가가 `app.builder::<T>()`을 호출한 경우에만 빌더를 바인딩합니다. 애플리케이션이 검사를 등록하지 않았더라도 컨테이너에서 `HealthChecks`을 사용할 수 있도록 패키지 자체의 `register` 메서드 안에서 `app.health_checks()`을 호출하세요.
 
 <a name="installing-a-package"></a>
 <!-- ## Installing a package -->

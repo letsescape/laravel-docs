@@ -625,24 +625,21 @@ MySQLとMariaDBは未コミットの行を検索できず、テストの行は�
 <!-- ### Vector similarity -->
 ### Vector similarity
 
-<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row (for example, one returned by an AI model) and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. Create the column with [`table.Vector`](schema.md#vector-columns). -->
-ベクトル検索は、単語の完全一致ではなく、意味に基づいて行を検索します。各行のベクトル埋め込み（たとえば、AI モデルが返すもの）を保存し、対象の埋め込みに最も近い行をクエリします。ベクトルクエリは、[pgvector](https://github.com/pgvector/pgvector) 拡張機能を導入した PostgreSQL と、MariaDB 11.7 以降で実行できます。カラムは [`table.Vector`](schema.md#vector-columns) で作成してください。
+<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. Create the column with [`table.Vector`](schema.md#vector-columns). -->
+ベクトル検索は、単語の完全一致ではなく意味に基づいて行を検索します。各行にベクトル埋め込みを保存し、対象の埋め込みに最も近い行をクエリします。ベクトルクエリは、[pgvector](https://github.com/pgvector/pgvector)拡張機能を使用するPostgreSQLと、MariaDB 11.7以降で実行できます。カラムは[`table.Vector`](schema.md#vector-columns)で作成します。
 
-<!-- To store an embedding, wrap it in `db.Vector`, which is a `[]float32`: -->
-埋め込みを保存するには、`[]float32` 型の `db.Vector` でラップします。
+<!-- With the [AI SDK](ai.md#querying-embeddings), wrap plain text in `db.Embed` when inserting or updating rows and Laravel generates the embedding automatically before running the query: -->
+[AI SDK](ai.md#querying-embeddings)を使用する場合、行の挿入時または更新時にプレーンテキストを`db.Embed`で囲むと、Laravelはクエリの実行前に埋め込みを自動的に生成します。
 
 ```go
-// The embedding your AI provider returns for the document's text...
-embedding := []float32{0.12, -0.53, 0.88}
-
 err := db.Table("documents").Insert(ctx, db.Values{
-	"title":     "Napa Valley wineries",
-	"embedding": db.Vector(embedding),
+	"title":     "Napa Valley Guide",
+	"embedding": db.Embed("Napa Valley has great wine."),
 })
 ```
 
-<!-- `WhereVectorSimilarTo(column, embedding, minSimilarity)` filters to rows whose similarity to the embedding is at least `minSimilarity`, ordering the closest matches first. Similarity scores range from 0 to 1, where 1 represents an exact match: -->
-`WhereVectorSimilarTo(column, embedding, minSimilarity)` は、埋め込みとの類似度が `minSimilarity` 以上の行に絞り込み、最も近い順に並べます。類似度は0から1で、1は完全一致を表します。
+<!-- `WhereVectorSimilarTo(column, target, minSimilarity)` filters to rows whose similarity to the target is at least `minSimilarity`, ordering the closest matches first. Cosine similarity ranges from -1 to 1, where vectors pointing in the same direction score 1, perpendicular vectors score 0, and opposite vectors score -1. Passing a plain string generates and caches the search embedding automatically: -->
+`WhereVectorSimilarTo(column, target, minSimilarity)`は、対象との類似度が`minSimilarity`以上の行に絞り込み、最も近いものから順に並べます。コサイン類似度の範囲は-1から1で、同じ方向を向くベクトルは1、垂直なベクトルは0、反対方向を向くベクトルは-1になります。プレーンな文字列を渡すと、検索用の埋め込みが自動的に生成され、キャッシュされます。
 
 ```go
 type Document struct {
@@ -652,13 +649,25 @@ type Document struct {
 }
 
 documents, err := db.Table("documents").
+	WhereVectorSimilarTo("embedding", "best wineries in Napa Valley", 0.4).
+	Limit(10).
+	Get[Document](ctx)
+```
+
+<!-- If you already hold an embedding vector (such as a `db.Vector`, `ai.Embedding`, or `[]float32` read back from another row), pass it directly to `Insert`, `WhereVectorSimilarTo`, or `OrderByVectorDistance` instead: -->
+すでに埋め込みベクトルを持っている場合（別の行から読み戻した`db.Vector`、`ai.Embedding`、`[]float32`など）は、代わりにそれを`Insert`、`WhereVectorSimilarTo`、`OrderByVectorDistance`に直接渡します。
+
+```go
+embedding := db.Vector{0.12, -0.53, 0.88}
+
+documents, err := db.Table("documents").
 	WhereVectorSimilarTo("embedding", embedding, 0.4).
 	Limit(10).
 	Get[Document](ctx)
 ```
 
-<!-- The embedding you search with must have as many dimensions as the column. To find the closest rows however similar they are, like the five documents nearest to the document a reader is viewing, use `OrderByVectorDistance("embedding", document.Embedding)` with a limit. A stored vector scans into a `db.Vector` field, which you may pass to either method as it is. -->
-検索に使用する埋め込みの次元数は、カラムの次元数と一致する必要があります。読者が閲覧しているドキュメントに最も近い 5 件のドキュメントなど、類似度にかかわらず最も近い行を取得するには、`OrderByVectorDistance("embedding", document.Embedding)` に件数制限を指定して使用します。保存されたベクトルは `db.Vector` フィールドに読み込まれ、そのままどちらのメソッドにも渡せます。
+<!-- The embedding you search with must have as many dimensions as the column. To find the closest rows however similar they are, such as the five documents nearest to a search phrase or to the document a reader is viewing, use `OrderByVectorDistance("embedding", document.Embedding)` (or pass a plain string) with a limit. A stored vector scans into a `db.Vector` field, which you may pass to either method as it is. To learn more about generating, caching, and querying embeddings, check out the [AI SDK guide](ai.md#querying-embeddings). -->
+検索に使用する埋め込みは、カラムと同じ次元数である必要があります。検索フレーズや読者が表示している文書に最も近い5件の文書など、類似度にかかわらず最も近い行を検索するには、`OrderByVectorDistance("embedding", document.Embedding)`を件数制限とともに使用します（またはプレーンな文字列を渡します）。保存されたベクトルは`db.Vector`フィールドにスキャンされ、そのままどちらのメソッドにも渡せます。埋め込みの生成、キャッシュ、クエリの詳細については、[AI SDK guide](ai.md#querying-embeddings)を参照してください。
 
 <a name="ordering-grouping-limit-and-offset"></a>
 <!-- ## Ordering, grouping, limit, and offset -->

@@ -114,6 +114,31 @@ pub async fn add_server_timing(request: Request, next: Next) -> Response {
 }
 ```
 
+<!-- When a middleware needs to replace a response's body without dropping its status code or headers such as `Retry-After` and `Set-Cookie`, call `with_body`. It strips stale headers about the old body (such as `Content-Length`, `Content-Type`, and `ETag`) and applies the new body's headers instead: -->
+미들웨어에서 응답의 상태 코드나 `Retry-After`, `Set-Cookie` 같은 헤더를 유지하면서 본문을 교체해야 한다면 `with_body`를 호출합니다. 이 메서드는 기존 본문에 관한 오래된 헤더(예: `Content-Length`, `Content-Type`, `ETag`)를 제거하고 대신 새 본문의 헤더를 적용합니다:
+
+```rust
+use laravel::http::{Next, middleware};
+use laravel::prelude::*;
+use serde_json::json;
+
+#[middleware]
+pub async fn wrap_not_found(request: Request, next: Next) -> Response {
+    let response = next.run(request).await;
+
+    if response.status() != StatusCode::NOT_FOUND {
+        return response;
+    }
+
+    response
+        .with_body(Json(json!({ "error": "Not found" })))
+        .with_header("content-type", "application/problem+json")
+}
+```
+
+<!-- To inspect or reformat responses produced by Laravel's error handler inside middleware, call `response.error()`. To learn more about customizing error responses, check out the [error handling guide](errors.md#formatting-json-error-responses). -->
+미들웨어에서 Laravel의 오류 핸들러가 생성한 응답을 검사하거나 형식을 변경하려면 `response.error()`를 호출합니다. 오류 응답을 커스터마이징하는 방법에 관한 자세한 내용은 [error handling guide](errors.md#formatting-json-error-responses)를 참고하세요.
+
 <a name="registering-middleware"></a>
 <!-- ## Registering middleware -->
 ## Registering middleware

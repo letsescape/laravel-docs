@@ -209,6 +209,7 @@ mailable은 한 종류의 메일을 나타내는 타입으로, 보통 애플리�
 package mails
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/mail"
@@ -220,7 +221,7 @@ type OrderShipped struct {
 	Order models.Order
 }
 
-func (m OrderShipped) Build() mail.Message {
+func (m OrderShipped) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: fmt.Sprintf("Order #%d has shipped", m.Order.ID),
 		View:    "mails.order-shipped",
@@ -235,8 +236,8 @@ func (m OrderShipped) Build() mail.Message {
 <!-- Laravel renders that view as the email's HTML body, and automatically generates a matching [plain text version](#plain-text-versions) from it, so mail clients and spam filters receive both formats without you maintaining two templates. -->
 Laravel은 해당 뷰를 이메일의 HTML 본문으로 렌더링하고, 여기서 일치하는 [plain text version](#plain-text-versions)을 자동으로 생성합니다. 따라서 템플릿 두 개를 관리하지 않아도 메일 클라이언트와 스팸 필터가 두 형식을 모두 받습니다.
 
-<!-- The code that sends the email fills in the mailable's fields, and Laravel calls `Build` when that code calls `Send` or `Queue`. `Build` takes no `ctx`, so build URLs in the view instead, where `route` and `url` work as in your other views. -->
-이메일을 보내는 코드가 mailable의 필드를 채우고, 해당 코드가 `Send` 또는 `Queue`를 호출하면 Laravel이 `Build`을 호출합니다. `Build`는 `ctx`를 받지 않으므로, 다른 뷰에서와 마찬가지로 `route`와 `url`이 작동하는 뷰에서 URL을 만드세요.
+<!-- The code that sends the email fills in the mailable's fields, and Laravel calls `Build` when that code calls `Send` or `Queue`. Use the `ctx` that `Build` receives to read your configuration or build a URL. URLs start with your `APP_URL`, as they do in the email's view. -->
+이메일을 보내는 코드가 mailable의 필드를 채우고, 해당 코드가 `Send` 또는 `Queue`를 호출하면 Laravel이 `Build`를 호출합니다. 설정을 읽거나 URL을 생성하려면 `Build`가 받는 `ctx`를 사용합니다. 이메일 뷰에서와 마찬가지로 URL은 `APP_URL`로 시작합니다.
 
 <!-- A mailable may also name its own recipients and attachments in its message, for example an invoice email that always goes to the user it's about. `To`, `CC`, `BCC`, and `ReplyTo` take [addresses](#recipients), and `Attachments` takes [attachments](#attachments): -->
 mailable은 메시지에 자체 수신자와 첨부 파일을 지정할 수도 있습니다. 예를 들어 항상 해당 사용자에게 보내는 청구서 이메일이 있습니다. `To`, `CC`, `BCC`, `ReplyTo`는 [addresses](#recipients)를 받고, `Attachments`는 [attachments](#attachments)을 받습니다:
@@ -248,7 +249,7 @@ type InvoicePaid struct {
 	PDF    []byte
 }
 
-func (m InvoicePaid) Build() mail.Message {
+func (m InvoicePaid) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		To:      []mail.Address{m.User.MailAddress()},
 		Subject: fmt.Sprintf("Invoice #%d", m.Number),
@@ -768,7 +769,7 @@ type InvoicePaid struct {
 	PDF    []byte
 }
 
-func (m InvoicePaid) Build() mail.Message {
+func (m InvoicePaid) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: fmt.Sprintf("Invoice #%d", m.Number),
 		View:    "mails.invoice-paid",

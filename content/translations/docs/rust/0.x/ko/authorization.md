@@ -437,8 +437,22 @@ pub async fn update(post: Post, Valid(input): Valid<UpdatePost>) -> laravel::Res
 <!-- `Valid<UpdatePost>` checks `PostPolicy::update` for the current user before it validates the input. A user who may not update the post gets the denial's response, not validation errors. -->
 `Valid<UpdatePost>`는 입력의 유효성을 검사하기 전에 현재 사용자에 대해 `PostPolicy::update`를 확인합니다. 게시물을 수정할 권한이 없는 사용자는 유효성 검사 오류 대신 거부 응답을 받습니다.
 
-<!-- For an ability without a record, leave out the arguments: `#[validate(authorize(PostPolicy::create))]`. To authorize against several records, list them in the method's parameter order: `authorize(PostPolicy::move_to, route("post"), route("category"))`. -->
-레코드가 없는 권한에는 인수를 생략하세요: `#[validate(authorize(PostPolicy::create))]`. 여러 레코드에 대해 권한을 검사하려면 메서드의 매개변수 순서대로 나열하세요: `authorize(PostPolicy::move_to, route("post"), route("category"))`.
+<!-- If the route parameter matches the model's name in snake case, you may write `route` instead of `route("post")`. Here, Laravel looks for `{post}` because `PostPolicy::update` expects a `Post`: -->
+라우트 파라미터가 모델의 이름을 스네이크 케이스로 변환한 이름과 일치하면 `route("post")` 대신 `route`를 작성할 수 있습니다. 여기서는 `PostPolicy::update`가 `Post`를 요구하므로 Laravel이 `{post}`를 찾습니다:
+
+```rust
+#[validate(authorize(PostPolicy::update, route))]
+```
+
+<!-- To authorize against several records, list them in the method's parameter order. For example, on `/posts/{post}/categories/{destination}`, Laravel can infer `{post}`, but you need to tell it which parameter names the destination category: -->
+여러 레코드에 대해 인가하려면 메서드의 파라미터 순서대로 레코드를 나열합니다. 예를 들어 `/posts/{post}/categories/{destination}`에서 Laravel은 `{post}`를 추론할 수 있지만, 어느 파라미터가 대상 카테고리를 나타내는지는 지정해야 합니다:
+
+```rust
+#[validate(authorize(PostPolicy::move_to, route, route("destination")))]
+```
+
+<!-- For an ability without a record, leave out the arguments: `#[validate(authorize(PostPolicy::create))]`. -->
+레코드가 없는 ability의 경우 인수를 생략합니다: `#[validate(authorize(PostPolicy::create))]`.
 
 <a name="checking-types-other-than-users"></a>
 <!-- ### Checking types other than users -->

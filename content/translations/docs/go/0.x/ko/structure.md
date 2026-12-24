@@ -244,16 +244,18 @@ func From(ctx context.Context) *Services {
 | Package | What it holds |
 | --- | --- |
 | `features/` | Your [feature flags](feature-flags.md#defining-features). |
+| `lang/` | Your [translations](localization.md), which `lang.go` embeds in your binary. |
 | `mails/` | Your [mailables](mail.md#writing-mailables). |
 | `notifications/` | Your [notifications](notifications.md#writing-notifications). |
 | `policies/` | Your [authorization policies](authorization.md#writing-policies). |
 -->
 | 패키지 | 포함하는 내용 |
 | --- | --- |
-| `features/` | 애플리케이션의 [feature flags](feature-flags.md#defining-features). |
-| `mails/` | 여러분의 [mailables](mail.md#writing-mailables). |
-| `notifications/` | 애플리케이션의 [notifications](notifications.md#writing-notifications). |
-| `policies/` | 애플리케이션의 [authorization policies](authorization.md#writing-policies). |
+| `features/` | [feature flags](feature-flags.md#defining-features)입니다. |
+| `lang/` | `lang.go`가 바이너리에 임베드하는 [translations](localization.md)입니다. |
+| `mails/` | [mailables](mail.md#writing-mailables)입니다. |
+| `notifications/` | [notifications](notifications.md#writing-notifications)입니다. |
+| `policies/` | [authorization policies](authorization.md#writing-policies)입니다. |
 
 <!-- Name each package for what it provides, such as `billing` with a `billing.Charge` function, not for the kind of code it holds (like `util`). Put them at the root rather than in an `internal` directory, because no other module imports your application. -->
 각 패키지의 이름은 포함된 코드의 종류(예: `util`)가 아니라 제공하는 기능에 따라 지으세요. 예를 들어 `billing.Charge` 함수를 제공하는 패키지의 이름은 `billing`로 지을 수 있습니다. 다른 모듈에서 애플리케이션을 임포트하지 않으므로 패키지는 `internal` 디렉터리가 아닌 루트에 두세요.

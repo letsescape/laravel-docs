@@ -625,24 +625,21 @@ MySQL과 MariaDB는 커밋되지 않은 행을 검색할 수 없으며 테스트
 <!-- ### Vector similarity -->
 ### Vector similarity
 
-<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row (for example, one returned by an AI model) and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. Create the column with [`table.Vector`](schema.md#vector-columns). -->
-벡터 검색은 단어의 정확한 일치 여부가 아니라 의미를 기준으로 행을 찾습니다. 각 행에 벡터 임베딩(예: AI 모델이 반환한 임베딩)을 저장하고 대상 임베딩과 가장 가까운 행을 조회하세요. 벡터 쿼리는 [pgvector](https://github.com/pgvector/pgvector) 확장이 설치된 PostgreSQL과 MariaDB 11.7 이상에서 실행됩니다. [`table.Vector`](schema.md#vector-columns)로 컬럼을 생성하세요.
+<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. Create the column with [`table.Vector`](schema.md#vector-columns). -->
+벡터 검색은 단어의 정확한 일치 여부가 아니라 의미를 기준으로 행을 찾습니다. 각 행에 벡터 임베딩을 저장하고 대상 임베딩에 가장 가까운 행을 조회합니다. 벡터 쿼리는 [pgvector](https://github.com/pgvector/pgvector) 확장을 사용하는 PostgreSQL과 MariaDB 11.7 이상에서 실행됩니다. [`table.Vector`](schema.md#vector-columns)를 사용하여 컬럼을 생성합니다.
 
-<!-- To store an embedding, wrap it in `db.Vector`, which is a `[]float32`: -->
-임베딩을 저장하려면 `[]float32` 타입인 `db.Vector`로 감싸세요:
+<!-- With the [AI SDK](ai.md#querying-embeddings), wrap plain text in `db.Embed` when inserting or updating rows and Laravel generates the embedding automatically before running the query: -->
+[AI SDK](ai.md#querying-embeddings)를 사용하면 행을 삽입하거나 업데이트할 때 일반 텍스트를 `db.Embed`로 감쌀 수 있으며, Laravel이 쿼리를 실행하기 전에 임베딩을 자동으로 생성합니다:
 
 ```go
-// The embedding your AI provider returns for the document's text...
-embedding := []float32{0.12, -0.53, 0.88}
-
 err := db.Table("documents").Insert(ctx, db.Values{
-	"title":     "Napa Valley wineries",
-	"embedding": db.Vector(embedding),
+	"title":     "Napa Valley Guide",
+	"embedding": db.Embed("Napa Valley has great wine."),
 })
 ```
 
-<!-- `WhereVectorSimilarTo(column, embedding, minSimilarity)` filters to rows whose similarity to the embedding is at least `minSimilarity`, ordering the closest matches first. Similarity scores range from 0 to 1, where 1 represents an exact match: -->
-`WhereVectorSimilarTo(column, embedding, minSimilarity)`는 임베딩과의 유사도가 최소 `minSimilarity`인 행으로 필터링하고 가장 가까운 결과부터 정렬합니다. 유사도 점수는 0부터 1까지이며 1은 정확히 일치함을 뜻합니다.
+<!-- `WhereVectorSimilarTo(column, target, minSimilarity)` filters to rows whose similarity to the target is at least `minSimilarity`, ordering the closest matches first. Cosine similarity ranges from -1 to 1, where vectors pointing in the same direction score 1, perpendicular vectors score 0, and opposite vectors score -1. Passing a plain string generates and caches the search embedding automatically: -->
+`WhereVectorSimilarTo(column, target, minSimilarity)`는 대상과의 유사도가 `minSimilarity` 이상인 행을 필터링하고 가장 가까운 일치 항목부터 정렬합니다. 코사인 유사도의 범위는 -1에서 1까지이며, 같은 방향을 가리키는 벡터의 점수는 1, 수직인 벡터의 점수는 0, 반대 방향인 벡터의 점수는 -1입니다. 일반 문자열을 전달하면 검색 임베딩을 자동으로 생성하고 캐시합니다:
 
 ```go
 type Document struct {
@@ -652,13 +649,25 @@ type Document struct {
 }
 
 documents, err := db.Table("documents").
+	WhereVectorSimilarTo("embedding", "best wineries in Napa Valley", 0.4).
+	Limit(10).
+	Get[Document](ctx)
+```
+
+<!-- If you already hold an embedding vector (such as a `db.Vector`, `ai.Embedding`, or `[]float32` read back from another row), pass it directly to `Insert`, `WhereVectorSimilarTo`, or `OrderByVectorDistance` instead: -->
+다른 행에서 읽어 온 `db.Vector`, `ai.Embedding` 또는 `[]float32`와 같이 이미 임베딩 벡터를 보유하고 있다면, 대신 `Insert`, `WhereVectorSimilarTo` 또는 `OrderByVectorDistance`에 직접 전달합니다:
+
+```go
+embedding := db.Vector{0.12, -0.53, 0.88}
+
+documents, err := db.Table("documents").
 	WhereVectorSimilarTo("embedding", embedding, 0.4).
 	Limit(10).
 	Get[Document](ctx)
 ```
 
-<!-- The embedding you search with must have as many dimensions as the column. To find the closest rows however similar they are, like the five documents nearest to the document a reader is viewing, use `OrderByVectorDistance("embedding", document.Embedding)` with a limit. A stored vector scans into a `db.Vector` field, which you may pass to either method as it is. -->
-검색에 사용하는 임베딩의 차원 수는 컬럼의 차원 수와 같아야 합니다. 독자가 보고 있는 문서와 가장 가까운 문서 다섯 개를 찾는 경우처럼, 유사도와 관계없이 가장 가까운 행을 찾으려면 `OrderByVectorDistance("embedding", document.Embedding)`에 개수 제한을 함께 사용하세요. 저장된 벡터는 `db.Vector` 필드로 스캔되며, 이 필드를 두 메서드 중 어느 쪽에든 그대로 전달할 수 있습니다.
+<!-- The embedding you search with must have as many dimensions as the column. To find the closest rows however similar they are, such as the five documents nearest to a search phrase or to the document a reader is viewing, use `OrderByVectorDistance("embedding", document.Embedding)` (or pass a plain string) with a limit. A stored vector scans into a `db.Vector` field, which you may pass to either method as it is. To learn more about generating, caching, and querying embeddings, check out the [AI SDK guide](ai.md#querying-embeddings). -->
+검색에 사용하는 임베딩의 차원 수는 컬럼의 차원 수와 같아야 합니다. 유사도와 관계없이 가장 가까운 행을 찾으려면, 예를 들어 검색 문구나 독자가 보고 있는 문서에 가장 가까운 문서 다섯 개를 찾으려면 제한을 지정하여 `OrderByVectorDistance("embedding", document.Embedding)`를 사용하거나 일반 문자열을 전달합니다. 저장된 벡터는 `db.Vector` 필드로 스캔되며, 이를 두 메서드 중 어느 쪽에든 그대로 전달할 수 있습니다. 임베딩 생성, 캐싱, 쿼리에 관한 자세한 내용은 [AI SDK guide](ai.md#querying-embeddings)를 참고하세요.
 
 <a name="ordering-grouping-limit-and-offset"></a>
 <!-- ## Ordering, grouping, limit, and offset -->

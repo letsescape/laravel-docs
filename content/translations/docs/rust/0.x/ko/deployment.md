@@ -36,8 +36,8 @@ npm run build
 <!-- Cargo writes the binary to `target/release/`, named after your project, such as `target/release/example-app`. Release builds take longer than development builds, but they run much faster, so always deploy a release build. -->
 Cargo는 `target/release/example-app`처럼 프로젝트 이름을 사용해 `target/release/`에 바이너리를 생성합니다. 릴리스 빌드는 개발 빌드보다 오래 걸리지만 실행 속도가 훨씬 빠르므로 항상 릴리스 빌드를 배포하세요.
 
-<!-- If you use Inertia [server-side rendering](https://inertiajs.com/docs/v3/advanced/server-side-rendering), build with `npm run build:ssr` instead, and set `INERTIA_SSR=true` in your production environment. -->
-Inertia의 [server-side rendering](https://inertiajs.com/docs/v3/advanced/server-side-rendering)을 사용한다면 대신 `npm run build:ssr`로 빌드하고 프로덕션 환경에 `INERTIA_SSR=true`를 설정하세요.
+<!-- If you use Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering), build with `npm run build:ssr` instead, and set `INERTIA_SSR=true` in your production environment. -->
+Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering)을 사용하는 경우, 대신 `npm run build:ssr`로 빌드하고 프로덕션 환경에서 `INERTIA_SSR=true`를 설정합니다.
 
 <a name="what-goes-on-the-server"></a>
 <!-- ## What goes on the server -->
@@ -175,8 +175,8 @@ SERVER_IDLE_TIMEOUT=75
 <!-- If a reverse proxy or load balancer sits in front of your server, keep `SERVER_IDLE_TIMEOUT` above the proxy's upstream idle timeout so the proxy does not reuse a closing connection. -->
 서버 앞에 리버스 프록시나 로드 밸런서가 있다면, 프록시가 닫히는 중인 연결을 재사용하지 않도록 `SERVER_IDLE_TIMEOUT`을 프록시의 업스트림 유휴 타임아웃보다 크게 유지하세요.
 
-<!-- So that slow clients can't hold connections, a request whose body stops arriving for 60 seconds fails with a `408` response. If clients upload bodies with long pauses, such as large uploads over unreliable mobile networks, you may give them more time with `SERVER_BODY_TIMEOUT`, in seconds, or set it to `0` to disable the limit: -->
-느린 클라이언트가 연결을 계속 점유하지 못하도록, 본문 수신이 60초 동안 중단된 요청은 `408` 응답과 함께 실패합니다. 불안정한 모바일 네트워크에서 대용량 파일을 업로드하는 경우처럼 클라이언트가 본문을 업로드하면서 오랫동안 중단할 수 있다면, `SERVER_BODY_TIMEOUT`로 시간을 초 단위로 늘리거나 `0`으로 설정하여 제한을 비활성화할 수 있습니다:
+<!-- So that slow clients can't hold connections, a request whose body arrives slower than 16 KB per 60 seconds on average fails with a `408` response. If clients upload bodies with long pauses, such as large uploads over unreliable mobile networks, you may give them more time with `SERVER_BODY_TIMEOUT`, in seconds, or set it to `0` to disable the limit: -->
+느린 클라이언트가 연결을 계속 점유하지 못하도록, 요청 본문이 60초당 평균 16 KB보다 느리게 도착하면 해당 요청은 `408` 응답과 함께 실패합니다. 불안정한 모바일 네트워크에서 대용량 파일을 업로드하는 경우처럼 클라이언트가 긴 간격을 두고 본문을 업로드한다면, `SERVER_BODY_TIMEOUT`에 초 단위로 시간을 지정해 더 많은 시간을 허용하거나 `0`로 설정해 제한을 비활성화할 수 있습니다:
 
 ```ini
 SERVER_BODY_TIMEOUT=120

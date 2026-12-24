@@ -9,39 +9,90 @@
 
 ---
 
-<a name="unreleased"></a>
-<!-- ## Unreleased -->
-## Unreleased
+<a name="v0-4-0"></a>
+<!-- ## v0.4.0 -->
+## v0.4.0
 
 <!-- ### Breaking API changes -->
 ### Breaking API changes
 
-<!-- #### `laravel::str::Ulid` is now `ulid` 3 -->
-#### `laravel::str::Ulid` is now `ulid` 3
+<!-- #### Validation rules take an array of choices -->
+#### Validation rules take an array of choices
 
-<!-- Laravel now depends on `ulid` 3, and `laravel::str::Ulid` re-exports its `Ulid`. A few of its methods changed: -->
-Laravel は `ulid` 3 に依存するようになり、`laravel::str::Ulid` はその `Ulid` を再エクスポートします。いくつかのメソッドが変更されました：
+<!-- In `#[validate]` attributes, wrap the values for `one_of`, `not_one_of`, `contains`, and `doesnt_contain` in brackets. For example, change `one_of("draft", "published")` to `one_of(["draft", "published"])` and `contains("editor")` to `contains(["editor"])`. -->
+`#[validate]` 属性では、`one_of`、`not_one_of`、`contains`、`doesnt_contain` の値を角括弧で囲みます。例えば、`one_of("draft", "published")` を `one_of(["draft", "published"])` に、`contains("editor")` を `contains(["editor"])` に変更します。
+
+<!-- [Conditional rules](validation.md#conditional-rules) now match any value in a Rust array, vector, or slice. If you used `required_if(ids, [1, 2])` to compare the entire array, use `required_if(ids, json!([1, 2]))` instead. -->
+[Conditional rules](validation.md#conditional-rules) は、Rust の配列、ベクタ、スライス内のいずれかの値に一致するようになりました。配列全体を比較するために `required_if(ids, [1, 2])` を使用していた場合は、代わりに `required_if(ids, json!([1, 2]))` を使用してください。
+
+<!-- #### Models now have a `load_where` method -->
+#### Models now have a `load_where` method
+
+<!-- If a `#[model]` struct defines a field or method named `load_where`, rename it to avoid a conflict with the new [relationship loader](model-relationships.md#loading-into-models-you-already-have). For a database column named `load_where`, add `#[column("load_where")]` to the renamed field. You don't need to rename the column. -->
+`#[model]` 構造体で `load_where` という名前のフィールドまたはメソッドを定義している場合は、新しい [relationship loader](model-relationships.md#loading-into-models-you-already-have) との競合を避けるために名前を変更してください。`load_where` という名前のデータベースカラムに対しては、名前を変更したフィールドに `#[column("load_where")]` を追加してください。カラムの名前を変更する必要はありません。
+
+<!-- #### `laravel::str::Ulid` is a lowercase type of its own -->
+#### `laravel::str::Ulid` is a lowercase type of its own
+
+<!-- `laravel::str::Ulid` no longer re-exports the `ulid` crate's `Ulid`. It displays, serializes, and is stored in lowercase, as Laravel's ULIDs are, and it parses either case. Besides `timestamp_ms()`, it has no methods of its own: -->
+`laravel::str::Ulid` は、`ulid` クレートの `Ulid` を再エクスポートしなくなりました。Laravel の ULID と同様に、小文字で表示、シリアライズ、保存され、大文字と小文字のどちらも解析できます。`timestamp_ms()` のほかに、独自のメソッドはありません。
 
 <!--
 | Before | After |
 | --- | --- |
-| `Ulid::new()` | `Ulid::generate()` |
-| `ulid.to_str(&mut buf)` | `ulid.array_to_str(&mut buf)`, which takes a `[u8; 26]` and can't fail |
-| `ulid.increment()` returns `Option<Ulid>` | returns `Result<Ulid, Ulid>` |
-| `Ulid::with_source(&mut rng)` takes a `rand` 0.9 RNG | takes a `rand` 0.10 RNG |
+| `Ulid::new()` | `laravel::str::ulid()` |
+| `ulid.to_string()` or `ulid.to_str(&mut buf)`, in uppercase | `ulid.to_string()`, in lowercase |
+| Any other `ulid` crate method, such as `ulid.increment()` or `Ulid::with_source(&mut rng)` | Convert with `ulid::Ulid::from(id)` and `Ulid::from(value)`, using `ulid` 3 |
 -->
 | 変更前 | 変更後 |
 | --- | --- |
-| `Ulid::new()` | `Ulid::generate()` |
-| `ulid.to_str(&mut buf)` | `ulid.array_to_str(&mut buf)`。`[u8; 26]`を受け取り、失敗することはありません |
-| `ulid.increment()`は`Option<Ulid>`を返します | `Result<Ulid, Ulid>`を返します |
-| `Ulid::with_source(&mut rng)`は`rand` 0.9のRNGを受け取ります | `rand` 0.10のRNGを受け取ります |
+| `Ulid::new()` | `laravel::str::ulid()` |
+| `ulid.to_string()`または`ulid.to_str(&mut buf)`、大文字 | `ulid.to_string()`、小文字 |
+| `ulid.increment()`や`Ulid::with_source(&mut rng)`など、その他の`ulid`クレートのメソッド | `ulid` 3を使用して、`ulid::Ulid::from(id)`と`Ulid::from(value)`で変換 |
 
-<!-- **What to search for:** `Ulid::new(`, `.to_str(`, `.increment()`, and `with_source` across `src/`, `database/`, and `tests/`, and `ulid =` in `Cargo.toml`. -->
-**検索対象:** `src/`、`database/`、`tests/` 内の `Ulid::new(`、`.to_str(`、`.increment()`、`with_source` と、`Cargo.toml` 内の `ulid =`。
+<!-- **What to search for:** `Ulid::new(`, `.to_str(`, `.increment()`, `with_source`, and `ulid::Ulid` across `src/`, `database/`, and `tests/`, and `ulid =` in `Cargo.toml`. -->
+**検索対象:** `src/`、`database/`、`tests/`内の`Ulid::new(`、`.to_str(`、`.increment()`、`with_source`、`ulid::Ulid`と、`Cargo.toml`内の`ulid =`。
 
-<!-- If your `Cargo.toml` depends on `ulid` directly, for example to use `ulid::Ulid` as a model key, bump it to `"3"`. A `Ulid` from `ulid` 1 is a different type, so it no longer implements `ModelKey` or converts to and from database values. -->
-モデルキーとして `ulid::Ulid` を使用するためなど、`Cargo.toml` が `ulid` に直接依存している場合は、バージョンを `"3"` に上げてください。`ulid` 1 の `Ulid` は別の型であるため、`ModelKey` を実装せず、データベースの値との相互変換もできなくなります。
+<!-- Only `laravel::str::Ulid` implements `ModelKey` and converts to and from database values. A model keyed by `ulid::Ulid` should use `laravel::str::Ulid` instead. -->
+`ModelKey`を実装し、データベースの値との相互変換を行うのは`laravel::str::Ulid`だけです。`ulid::Ulid`をキーとするモデルでは、代わりに`laravel::str::Ulid`を使用してください。
+
+<!-- Keys that earlier versions stored are in uppercase, and a `Ulid` is now bound in lowercase. On PostgreSQL and SQLite, which compare text by case, `find`, route model binding, and `where` clauses on those columns no longer match the uppercase rows. Lowercase the stored values in a migration, both the keys and the columns that reference them, such as `UPDATE posts SET id = lower(id)` and `UPDATE comments SET post_id = lower(post_id)`. Where a foreign key constraint checks those columns, drop it before the updates and add it back after them. MySQL's default collations ignore case, so rows there still match. -->
+以前のバージョンで保存されたキーは大文字ですが、`Ulid`は小文字でバインドされるようになりました。テキストを大文字と小文字を区別して比較するPostgreSQLとSQLiteでは、これらのカラムに対する`find`、ルートモデルバインディング、`where`句が大文字の行に一致しなくなります。マイグレーションで、`UPDATE posts SET id = lower(id)`や`UPDATE comments SET post_id = lower(post_id)`のように、キーとそれを参照するカラムの両方について、保存された値を小文字に変換してください。外部キー制約がこれらのカラムをチェックしている場合は、更新前に制約を削除し、更新後に再追加してください。MySQLのデフォルトの照合順序は大文字と小文字を区別しないため、行は引き続き一致します。
+
+<!-- #### `TypesenseEngine` has an `embedding_api_key` field -->
+#### `TypesenseEngine` has an `embedding_api_key` field
+
+<!-- `laravel::config::search::TypesenseEngine` gains `embedding_api_key`, read from `TYPESENSE_EMBEDDING_API_KEY`. A struct literal that lists every field no longer compiles. Add `embedding_api_key: None`, or fill the fields you don't set with `..TypesenseEngine::from_env(env)`. -->
+`laravel::config::search::TypesenseEngine`に`embedding_api_key`が追加され、`TYPESENSE_EMBEDDING_API_KEY`から読み取られます。すべてのフィールドを列挙した構造体リテラルはコンパイルできなくなります。`embedding_api_key: None`を追加するか、`..TypesenseEngine::from_env(env)`を使用して設定していないフィールドを補完してください。
+
+<!-- **What to search for:** `TypesenseEngine {` across `src/` and `tests/`. -->
+**検索対象:** `src/`と`tests/`内の`TypesenseEngine {`。
+
+<!-- #### Scoped route bindings require a relationship -->
+#### Scoped route bindings require a relationship
+
+<!-- A [nested model](models.md#nested-models) is scoped to its parent when the child parameter uses a custom key, such as `/users/{user}/blog/{post:slug}`, or when the route or group calls `scope_bindings`. When a handler binds both models and no relationship connects them, earlier versions looked up the child without its parent. Laravel now responds with a `500` error that names both models. Because the route still compiles, the error appears only when a request hits the route. Scoped broadcast channels fail with a `500` when the bound models have no relationship, and a hand-written `RouteModel` implementation fails with a `500` whenever it is bound as a scoped child. -->
+子パラメータが`/users/{user}/blog/{post:slug}`のようなカスタムキーを使用する場合、またはルートやグループが`scope_bindings`を呼び出す場合、[nested model](models.md#nested-models)はその親にスコープされます。ハンドラが両方のモデルをバインドし、それらを結ぶリレーションがない場合、以前のバージョンでは親を指定せずに子を検索していました。Laravelは両方のモデル名を示す`500`エラーを返すようになりました。ルートは引き続きコンパイルされるため、エラーはリクエストがそのルートに到達したときにのみ現れます。スコープされたブロードキャストチャネルは、バインドされたモデルにリレーションがない場合に`500`で失敗します。また、手書きの`RouteModel`実装は、スコープされた子としてバインドされると常に`500`で失敗します。
+
+<!-- If the child belongs to the parent, add the [relationship](model-relationships.md) between them. If the two models are unrelated, such as a shared period in `/groups/{group}/periods/{period:number}`, call `without_scoped_bindings` on the route or group: -->
+子が親に属する場合は、それらの間に[relationship](model-relationships.md)を追加してください。`/groups/{group}/periods/{period:number}`の共有期間のように、2つのモデルが無関係な場合は、ルートまたはグループで`without_scoped_bindings`を呼び出してください。
+
+```rust
+route
+    .put("/groups/{group}/periods/{period:number}", groups::periods::update)
+    .without_scoped_bindings();
+```
+
+<!-- **What to search for:** route paths that nest a `{child:key}` parameter under another parameter, `scope_bindings`, and `impl RouteModel` across `src/`. -->
+**検索対象:** `src/`内の、別のパラメータの下に`{child:key}`パラメータをネストするルートパス、`scope_bindings`、`impl RouteModel`。
+
+---
+
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!-- - **Remember me.** Laravel now checks the expiration date in each "remember me" cookie. Cookies from earlier versions have no expiration date in their contents, so users who selected "remember me" will need to sign in again when their sessions expire. -->
+- **ログイン状態の保持。** Laravelは、各「ログイン状態を保持する」Cookieの有効期限を確認するようになりました。以前のバージョンのCookieには有効期限が含まれていないため、「ログイン状態を保持する」を選択したユーザーは、セッションの有効期限が切れたときに再度ログインする必要があります。
 
 ---
 

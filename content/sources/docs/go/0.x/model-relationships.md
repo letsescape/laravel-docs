@@ -622,7 +622,7 @@ busiest, err := model.Query[models.User]().
 	Get(r)
 ```
 
-A [filtered relationship](#filtered-relationships) counts only the rows its scope keeps, so `OrderByCountDesc("published_posts")` ranks users by their published posts.
+A [filtered relationship](#filtered-relationships) counts only the rows its scope keeps, so `OrderByCountDesc("published_posts")` ranks users by their published posts. You may also sort by a relationship's [sum, average, minimum, or maximum](#sums-extremes-averages-and-existence).
 
 <a name="eager-loading"></a>
 ## Eager loading
@@ -787,6 +787,16 @@ Each function needs a field of a type that can hold its result. Pointer fields w
 | `exists=posts` | `*bool` (or `bool`) | `false` (non-nil for `*bool`) |
 
 Each aggregate runs one query, however many users there are. If the model has no field for an aggregate, Laravel panics and names the tag to add. To aggregate only some of the related rows (like the votes on published posts), aggregate a [filtered relationship](#filtered-relationships) with `sum=published_posts.votes`.
+
+To sort by one of these values, pass the relationship and the column to `OrderBySum`, `OrderByAvg`, `OrderByMin`, or `OrderByMax`, or add `Desc` to the name to put the largest values first. For models with no related rows, the sum is `0` while the average, minimum, and maximum are `NULL`, so add `Has` when you want to exclude them:
+
+```go
+topAuthors, err := model.Query[models.User]().
+	WithSum("posts", "votes").
+	OrderBySumDesc("posts", "votes").
+	Limit(10).
+	Get(r)
+```
 
 <a name="loading-into-models-you-already-have"></a>
 ### Loading into models you already have

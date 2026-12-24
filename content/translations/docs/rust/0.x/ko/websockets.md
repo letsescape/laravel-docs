@@ -15,6 +15,7 @@
     - [Serving multiple applications](#serving-multiple-applications)
 - [Running the server](#running-the-server)
     - [Debugging](#debugging)
+    - [Middleware](#middleware)
 - [Production](#production)
 
 <a name="introduction"></a>
@@ -305,6 +306,50 @@ laravel reverb:start --debug
 
 <!-- With `--debug` enabled, Reverb prints connections opening and closing, channel subscriptions and unsubscriptions, whispers, published events with their recipient counts, and protocol errors. -->
 `--debug`를 활성화하면 연결의 개폐, 채널 구독과 취소, whisper, 수신자 수를 포함한 게시 이벤트, 프로토콜 오류가 출력됩니다.
+
+<a name="middleware"></a>
+<!-- ### Middleware -->
+### Middleware
+
+<!-- Because `reverb:start` runs its own HTTP server, your application's [middleware](middleware.md) doesn't run in front of Reverb automatically. To run middleware in front of Reverb, register it with `with_reverb` in `src/app.rs`. It accepts the same `#[middleware]` functions as `with_middleware`, so you can share middleware between your application and Reverb. -->
+`reverb:start`는 자체 HTTP 서버를 실행하므로 애플리케이션의 [middleware](middleware.md)는 Reverb 앞에서 자동으로 실행되지 않습니다. Reverb 앞에서 미들웨어를 실행하려면 `src/app.rs`에서 `with_reverb`로 등록합니다. 이 메서드는 `with_middleware`와 동일한 `#[middleware]` 함수를 허용하므로 애플리케이션과 Reverb에서 미들웨어를 공유할 수 있습니다.
+
+<!-- For example, if you run Reverb behind a reverse proxy that attaches a secret header, you can reject requests that bypass the proxy: -->
+예를 들어 비밀 헤더를 추가하는 리버스 프록시 뒤에서 Reverb를 실행하는 경우, 프록시를 우회하는 요청을 거부할 수 있습니다.
+
+```rust
+use laravel::http::{Next, Request, Response, middleware};
+
+#[middleware]
+pub async fn ensure_proxied(request: Request, next: Next) -> laravel::Result<Response> {
+    let secret = std::env::var("PROXY_SECRET").ok().filter(|s| !s.is_empty());
+
+    if secret.is_none() || request.header("x-proxy-secret") != secret.as_deref() {
+        return Err(laravel::abort(403));
+    }
+
+    Ok(next.run(request).await)
+}
+```
+
+<!-- Then register the middleware in `src/app.rs`: -->
+그런 다음 `src/app.rs`에 미들웨어를 등록합니다.
+
+```rust
+use crate::http::middleware::ensure_proxied;
+
+Application::configure()
+    // ...
+    .with_reverb(|reverb, _| {
+        reverb.middleware(ensure_proxied);
+    })
+```
+
+<!-- Reverb runs this middleware on every incoming request to the Reverb server, including WebSocket upgrades (`/app/{key}`), the publishing API (`/apps`), and the `/up` health check. It runs once when a connection opens rather than on each WebSocket message. If you want to skip checks on a specific endpoint like `/up`, inspect `request.path()`, and returning a response before calling `next` sends a plain HTTP response without upgrading the connection. -->
+Reverb는 WebSocket 업그레이드(`/app/{key}`), 발행 API(`/apps`), `/up` 상태 확인을 포함하여 Reverb 서버로 들어오는 모든 요청에 이 미들웨어를 실행합니다. 미들웨어는 각 WebSocket 메시지가 아니라 연결이 열릴 때 한 번 실행됩니다. `/up`와 같은 특정 엔드포인트에서 검사를 건너뛰려면 `request.path()`를 확인합니다. 또한 `next`를 호출하기 전에 응답을 반환하면 연결을 업그레이드하지 않고 일반 HTTP 응답을 보냅니다.
+
+<!-- Because Reverb serves its own routes, your application's global, `web`, and `api` middleware don't run here, so Reverb middleware doesn't have a session, cookies, or a logged-in user, though it can still read `laravel::config()` and resolve [services](container.md). Returning an error like `abort(403)` responds with that status code and an empty body, and server errors or panics are still reported to your [error reporters](errors.md#reporting-errors). -->
+Reverb는 자체 라우트를 제공하므로 애플리케이션의 전역, `web`, `api` 미들웨어는 여기서 실행되지 않습니다. 따라서 Reverb 미들웨어에는 세션, 쿠키, 로그인한 사용자가 없지만, `laravel::config()`를 읽고 [services](container.md)를 확인할 수는 있습니다. `abort(403)`와 같은 오류를 반환하면 해당 상태 코드와 빈 본문으로 응답하며, 서버 오류나 패닉은 여전히 [error reporters](errors.md#reporting-errors)에 보고됩니다.
 
 <a name="production"></a>
 <!-- ## Production -->

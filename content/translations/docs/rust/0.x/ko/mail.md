@@ -996,13 +996,26 @@ async fn shipping_an_order_emails_the_customer(app: Application) -> laravel::Res
 
     app.post(format!("/orders/{}/ship", order.id)).await.assert_redirect();
 
-    mail.assert_queued_where::<OrderShipped>(|queued| {
-        queued.mailable().order.id == order.id
-            && queued.has_to("taylor@laravel.com")
-    });
+    mail.assert_queued_to::<OrderShipped>(&user);
 
     Ok(())
 }
+```
+
+<!-- `assert_queued_to` checks the email's `To` recipients. You may pass a user that converts to an `Address` or an email address. If your application sends the email immediately, use `assert_sent_to` instead: -->
+`assert_queued_to`는 이메일의 `To` 수신자를 확인합니다. `Address`로 변환되는 사용자 또는 이메일 주소를 전달할 수 있습니다. 애플리케이션에서 이메일을 즉시 발송하는 경우에는 대신 `assert_sent_to`를 사용합니다:
+
+```rust
+mail.assert_sent_to::<OrderShipped>("taylor@laravel.com");
+```
+
+<!-- If the customer has several orders, you may want to check which order the email was about. Use `assert_queued_where` to check the recipient and the order on the same email. The assertion passes if at least one queued email matches both conditions: -->
+고객에게 주문이 여러 개 있다면 이메일이 어떤 주문에 관한 것인지 확인할 수 있습니다. `assert_queued_where`를 사용하면 동일한 이메일의 수신자와 주문을 확인할 수 있습니다. 큐에 들어간 이메일 중 하나 이상이 두 조건을 모두 충족하면 단언이 통과합니다:
+
+```rust
+mail.assert_queued_where::<OrderShipped>(|queued| {
+    queued.has_to(&user.email) && queued.mailable().order.id == order.id
+});
 ```
 
 <!-- `send` and `send_background` count as sent, and `queue` counts as queued: -->
@@ -1012,6 +1025,7 @@ async fn shipping_an_order_emails_the_customer(app: Application) -> laravel::Res
 | Method | Asserts or returns |
 | --- | --- |
 | `assert_sent::<T>()`, `assert_queued::<T>()` | A mailable of type `T` was sent, or queued, at least once |
+| `assert_sent_to::<T>(recipient)`, `assert_queued_to::<T>(recipient)` | The recipient appears in `To` on a sent or queued email of type `T` |
 | `assert_sent_where::<T>(predicate)`, `assert_queued_where::<T>(predicate)` | A sent, or queued, email of type `T` matches the predicate |
 | `assert_sent_times::<T>(count)`, `assert_queued_times::<T>(count)` | A mailable of type `T` was sent, or queued, exactly `count` times |
 | `assert_not_sent::<T>()` | No mailable of type `T` was sent or queued |
@@ -1020,12 +1034,13 @@ async fn shipping_an_order_emails_the_customer(app: Application) -> laravel::Res
 -->
 | 메서드 | 검증하거나 반환하는 내용 |
 | --- | --- |
-| `assert_sent::<T>()`, `assert_queued::<T>()` | `T` 타입의 mailable이 한 번 이상 전송되었거나 큐에 추가되었음 |
-| `assert_sent_where::<T>(predicate)`, `assert_queued_where::<T>(predicate)` | 전송되었거나 큐에 추가된 `T` 타입의 이메일이 조건자를 만족함 |
-| `assert_sent_times::<T>(count)`, `assert_queued_times::<T>(count)` | `T` 타입의 mailable이 정확히 `count`번 전송되었거나 큐에 추가되었음 |
-| `assert_not_sent::<T>()` | `T` 타입의 mailable이 전송되거나 큐에 추가되지 않았음 |
-| `assert_nothing_sent()` | 전송되거나 큐에 추가된 이메일이 없음 |
-| `sent::<T>()`, `queued::<T>()` | 전송되었거나 대기열에 추가된 `T` 타입의 각 이메일과 해당 mailable을 순서대로 반환 |
+| `assert_sent::<T>()`, `assert_queued::<T>()` | `T` 타입의 mailable이 한 번 이상 전송되었거나 큐에 추가되었는지 검증합니다 |
+| `assert_sent_to::<T>(recipient)`, `assert_queued_to::<T>(recipient)` | 전송되었거나 큐에 추가된 `T` 타입 이메일의 `To`에 수신자가 있는지 검증합니다 |
+| `assert_sent_where::<T>(predicate)`, `assert_queued_where::<T>(predicate)` | 전송되었거나 큐에 추가된 `T` 타입 이메일이 조건자와 일치하는지 검증합니다 |
+| `assert_sent_times::<T>(count)`, `assert_queued_times::<T>(count)` | `T` 타입의 mailable이 정확히 `count`번 전송되었거나 큐에 추가되었는지 검증합니다 |
+| `assert_not_sent::<T>()` | `T` 타입의 mailable이 전송되거나 큐에 추가되지 않았는지 검증합니다 |
+| `assert_nothing_sent()` | 이메일이 전송되거나 큐에 추가되지 않았는지 검증합니다 |
+| `sent::<T>()`, `queued::<T>()` | 전송되었거나 큐에 추가된 `T` 타입의 각 이메일을 해당 mailable과 함께 순서대로 반환합니다 |
 
 <!-- The predicate passed to `assert_sent_where` or `assert_queued_where` receives the recorded email, which provides `subject()`, `html()`, `text()`, `has_to`, `has_cc`, `has_bcc`, and `mailable()` to inspect both the rendered message and the original mailable's fields: -->
 `assert_sent_where` 또는 `assert_queued_where`에 전달하는 조건 함수는 기록된 메일을 받습니다. `subject()`, `html()`, `text()`, `has_to`, `has_cc`, `has_bcc`, `mailable()`를 통해 렌더링된 메시지와 원래 mailable 필드를 검사할 수 있습니다.

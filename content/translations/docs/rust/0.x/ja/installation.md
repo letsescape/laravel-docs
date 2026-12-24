@@ -184,8 +184,8 @@ npm run build
 cargo run --release
 ```
 
-<!-- If you use Inertia [server-side rendering](https://inertiajs.com/docs/v3/advanced/server-side-rendering), set `INERTIA_SSR=true` and build with `npm run build:ssr` instead. Then run `node bootstrap/ssr/app.js` alongside your application. -->
-Inertiaの[server-side rendering](https://inertiajs.com/docs/v3/advanced/server-side-rendering)を使用する場合は、`INERTIA_SSR=true`を設定して`npm run build:ssr`でビルドしてください。次に、アプリケーションとともに`node bootstrap/ssr/app.js`を実行します。
+<!-- If you use Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering), set `INERTIA_SSR=true` and build with `npm run build:ssr` instead. Then run `node bootstrap/ssr/app.js` alongside your application. -->
+Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering)を使用する場合は、`INERTIA_SSR=true`を設定し、代わりに`npm run build:ssr`でビルドしてください。その後、アプリケーションと一緒に`node bootstrap/ssr/app.js`を実行してください。
 
 <!-- When you're ready to put your application on a server, the [deployment guide](deployment.md) walks you through building, configuring, and running it in production. -->
 アプリケーションをサーバーにデプロイする際は、[deployment guide](deployment.md)を参照してください。本番環境でのビルド、設定、実行の手順を解説しています。

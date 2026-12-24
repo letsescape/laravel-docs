@@ -401,7 +401,7 @@ type VerifyYourEmail struct {
 	URL  string
 }
 
-func (m VerifyYourEmail) Build() mail.Message {
+func (m VerifyYourEmail) Build(ctx context.Context) mail.Message {
 	return mail.Message{
 		Subject: "Confirm your email address",
 		View:    "mails.verify-your-email",

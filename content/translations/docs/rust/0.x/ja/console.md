@@ -6,6 +6,7 @@
     - [Arguments and options](#arguments-and-options)
     - [Exit status](#exit-status)
     - [Command structs](#command-structs)
+    - [Isolatable commands](#isolatable-commands)
 - [Registering commands](#registering-commands)
 - [Writing output](#writing-output)
     - [Styled text](#styled-text)
@@ -13,6 +14,7 @@
 - [Prompting for input](#prompting-for-input)
     - [Validating answers](#validating-answers)
     - [Menus](#menus)
+    - [Searching](#searching)
     - [Autocomplete and multiline answers](#autocomplete-and-multiline-answers)
     - [Running unattended](#running-unattended)
 - [Showing progress](#showing-progress)
@@ -236,6 +238,118 @@ impl PublishPost {
 <!-- Unlike command functions, command structs must be [registered explicitly](#registering-commands). -->
 コマンド関数と異なり、コマンド構造体は明示的に登録する必要があります（[registered explicitly](#registering-commands)）。
 
+<a name="isolatable-commands"></a>
+<!-- ### Isolatable commands -->
+### Isolatable commands
+
+<!-- Sometimes you may want to ensure that only one instance of a command can run at a time. To opt a command into isolation, add `isolatable` to the `#[command]` attribute on a command function or a command struct's `impl` block: -->
+コマンドのインスタンスが一度に1つだけ実行されるようにしたい場合があります。コマンドを分離対象にするには、コマンド関数またはコマンド構造体の `impl` ブロックにある `#[command]` 属性に `isolatable` を追加します:
+
+```rust
+use laravel::console::command;
+
+#[command("posts:publish", isolatable)]
+async fn publish_posts() {
+    // ...
+}
+```
+
+<!--
+> [!WARNING]
+> To coordinate locks across separate processes or servers, configure a shared cache store like `database` or `redis` as your application's default cache driver. The default `memory` store only coordinates runs within a single process.
+-->
+> [!WARNING]
+> 別々のプロセスやサーバ間でロックを調整するには、`database` や `redis` などの共有キャッシュストアをアプリケーションのデフォルトのキャッシュドライバとして設定してください。デフォルトの `memory` ストアは、単一のプロセス内の実行のみを調整します。
+
+<!-- Marking a command as `isolatable` automatically adds an `--isolated` option to the command without you having to declare it yourself. When you run the command with `--isolated`, Laravel tries to acquire an [atomic lock](cache.md#atomic-locks) using your application's default cache store: -->
+コマンドを `isolatable` として指定すると、自分で宣言しなくても `--isolated` オプションがコマンドに自動的に追加されます。`--isolated` を付けてコマンドを実行すると、Laravel はアプリケーションのデフォルトのキャッシュストアを使って [atomic lock](cache.md#atomic-locks) の取得を試みます:
+
+```shell
+laravel posts:publish --isolated
+```
+
+<!-- If another instance of the command is already running, Laravel prints `The [posts:publish] command is already running.` and skips executing the handler. Without the `--isolated` flag, the command runs normally without checking or acquiring the lock. -->
+コマンドの別のインスタンスがすでに実行中の場合、Laravel は `The [posts:publish] command is already running.` と出力し、ハンドラの実行をスキップします。`--isolated` フラグがない場合、コマンドはロックの確認や取得を行わずに通常どおり実行されます。
+
+<!-- If you want a command to always acquire the lock on every run without callers needing to pass `--isolated`, use `isolated` instead of `isolatable`: -->
+呼び出し側が `--isolated` を渡さなくても、コマンドが実行のたびに必ずロックを取得するようにするには、`isolatable` の代わりに `isolated` を使います:
+
+```rust
+use laravel::console::command;
+
+#[command("posts:publish", isolated)]
+async fn publish_posts() {
+    // ...
+}
+```
+
+<a name="customizing-the-exit-code"></a>
+<!-- #### Customizing the exit code -->
+#### Customizing the exit code
+
+<!-- By default, when an isolated command is skipped because another instance is already running, it still exits with status code `0` (success). If a script or monitoring job needs to know that the command was skipped, you can pass a custom exit code (between `0` and `255`) to the `--isolated` option: -->
+デフォルトでは、分離されたコマンドが別のインスタンスの実行中を理由にスキップされた場合でも、ステータスコード `0`（成功）で終了します。スクリプトや監視ジョブでコマンドがスキップされたことを把握する必要がある場合は、`--isolated` オプションにカスタム終了コード（`0` から `255` まで）を渡せます:
+
+```shell
+laravel posts:publish --isolated=12
+```
+
+<a name="lock-id"></a>
+<!-- #### Lock ID -->
+#### Lock ID
+
+<!-- By default, Laravel keys the lock on the command's name, so only one instance of the command can run at a time regardless of its arguments. Sometimes you may want to allow concurrent runs for different inputs, such as letting two different teams run `users:import` at the same time while still preventing duplicate imports for the same team. -->
+デフォルトでは、Laravel はコマンド名をロックのキーとして使うため、引数に関係なく、一度に実行できるコマンドのインスタンスは1つだけです。同じチームの重複インポートは防ぎつつ、異なる2つのチームが同時に `users:import` を実行できるようにするなど、異なる入力に対して並行実行を許可したい場合があります。
+
+<!-- On a command struct, define an `isolatable_id` method returning a value that scopes the lock (any type implementing `Display`): -->
+コマンド構造体に、ロックの範囲を定める値（`Display` を実装する任意の型）を返す `isolatable_id` メソッドを定義します:
+
+```rust
+use laravel::console::clap;
+
+#[derive(clap::Parser)]
+#[command(name = "users:import")]
+struct ImportUsers {
+    team: u64,
+}
+
+#[laravel::console::command(isolated)]
+impl ImportUsers {
+    fn isolatable_id(&self) -> u64 {
+        self.team
+    }
+
+    async fn handle(self) {
+        // ...
+    }
+}
+```
+
+<a name="lock-expiration"></a>
+<!-- #### Lock expiration -->
+#### Lock expiration
+
+<!-- Laravel automatically releases the lock as soon as your command finishes, even if it returns an error. If the process is killed or interrupted before it can release the lock, the lock expires automatically after one hour. -->
+Laravelは、コマンドがエラーを返した場合でも、終了するとすぐにロックを解放します。ロックを解放する前にプロセスが強制終了または中断された場合、ロックは1時間後に自動的に期限切れになります。
+
+<!-- To change that fallback expiration, define an `isolation_lock_expires_at` method on your command struct. Choose a duration longer than the command's expected runtime, since another instance can start once the lock expires: -->
+このフォールバックの有効期限を変更するには、コマンドの構造体に`isolation_lock_expires_at`メソッドを定義します。ロックの期限が切れると別のインスタンスを起動できるため、コマンドの想定実行時間より長い期間を指定してください。
+
+```rust
+use laravel::time::{Span, ToSpan};
+
+#[laravel::console::command(isolated)]
+impl ImportUsers {
+    fn isolation_lock_expires_at(&self) -> Span {
+        15.minutes()
+    }
+
+    async fn handle(self) {
+        // ...
+    }
+}
+```
+
 <a name="registering-commands"></a>
 <!-- ## Registering commands -->
 ## Registering commands
@@ -428,6 +542,15 @@ let queue = console.ask("Which queue?").default("default").await?;
 <!-- If the user presses Ctrl+C during a prompt, Laravel returns `PromptError::Cancelled`. Propagating it with `?` exits the command with status `130` without reporting an error. -->
 プロンプト中にCtrl+Cを押すと、Laravelは `PromptError::Cancelled` を返します。`?` で伝播すると、エラーを報告せずステータス `130` でコマンドを終了します。
 
+<!-- For destructive commands that should pause before running in production, call `confirm_to_proceed` with your command's `--force` flag. When `APP_ENV` is `production` and `force` is `false`, Laravel warns that the application is in production and asks for confirmation with a default of no, returning `false` after printing `"Command cancelled."` if the user declines: -->
+本番環境で実行前に確認のため一時停止すべき破壊的なコマンドでは、コマンドの`--force`フラグを渡して`confirm_to_proceed`を呼び出します。`APP_ENV`が`production`で、`force`が`false`の場合、Laravelはアプリケーションが本番環境にあることを警告し、デフォルトを「いいえ」として確認を求めます。ユーザーが拒否した場合は、`"Command cancelled."`を出力してから`false`を返します。
+
+```rust
+if !console.confirm_to_proceed(force).await? {
+    return Ok(1);
+}
+```
+
 <a name="validating-answers"></a>
 <!-- ### Validating answers -->
 ### Validating answers
@@ -484,8 +607,8 @@ let roles = console
     .await?;
 ```
 
-<!-- Defaults match an option's value rather than its index. Chain `.searchable()` on either menu to let users filter options by typing, and `.required(true)` on `multiselect` to require at least one selection. -->
-デフォルト値は、選択肢のインデックスではなく値と照合されます。どちらのメニューでも `.searchable()` をチェーンすると、ユーザーが文字を入力して選択肢を絞り込めます。また、`multiselect` に `.required(true)` をチェーンすると、少なくとも1つの選択が必須になります。
+<!-- Defaults match an option's value rather than its index. Chain `.searchable()` on either menu to let users filter options by typing, and `.required(true)` on `multiselect` to require at least one selection. To pick from a large table without loading every row up front, use a [search prompt](#searching) instead. -->
+デフォルト値はインデックスではなく、選択肢の値と照合されます。どちらのメニューでも`.searchable()`をチェーンすると、ユーザーが入力して選択肢を絞り込めます。また、`multiselect`に`.required(true)`をチェーンすると、少なくとも1つの選択を必須にできます。大きなテーブルからすべての行を事前に読み込まずに選択するには、代わりに[search prompt](#searching)を使用します。
 
 <!-- When you want an option's display label to differ from its returned value, pass `Choice` items. Each `Choice` can also include a hint and preserves your value's Rust type, like an enum: -->
 選択肢の表示ラベルを返される値と異なるものにしたい場合は、`Choice` の項目を渡します。各 `Choice` にはヒントも含めることができ、列挙型など、値の Rust の型が保持されます。
@@ -515,6 +638,52 @@ let environment = console
 
 <!-- Defaults, validation callbacks, and scripted test answers all operate on the underlying choice values rather than their display labels. -->
 デフォルト値、バリデーションコールバック、テストで指定する回答は、すべて表示ラベルではなく実際の選択肢の値を使います。
+
+<a name="searching"></a>
+<!-- ### Searching -->
+### Searching
+
+<!-- A `searchable` menu filters options you've already loaded into memory, which isn't practical when picking from a large table. Instead, use `search` to query matching options as the user types. Laravel calls your closure with the current search text (starting with an empty string when the prompt opens) and displays the `Choice` items you return: -->
+`searchable`メニューは、すでにメモリに読み込まれた選択肢を絞り込むため、大きなテーブルから選択する場合には実用的ではありません。代わりに`search`を使用すると、ユーザーの入力に合わせて一致する選択肢をクエリできます。Laravelは現在の検索テキストを渡してクロージャを呼び出し（プロンプトを開いたときは空の文字列から始まります）、返された`Choice`項目を表示します。
+
+```rust
+use laravel::console::Choice;
+
+let user_id = console
+    .search("Which user?", |query: String| async move {
+        let users = User::query()
+            .filter(User::name.contains(&query))
+            .limit(10)
+            .get()
+            .await?;
+
+        Ok(users.into_iter().map(|user| Choice::new(user.id, user.name)))
+    })
+    .placeholder("Search by name")
+    .await?;
+```
+
+<!-- Laravel waits for each query to finish before redrawing the list, so keep the query fast and limit the number of rows returned. If your closure returns an error, the prompt fails with `PromptError::Search`. -->
+Laravelは各クエリの完了を待ってからリストを再描画するため、クエリを高速に保ち、返される行数を制限してください。クロージャがエラーを返した場合、プロンプトは`PromptError::Search`で失敗します。
+
+<!-- You may also chain `.validate(...)` to check the chosen value before the prompt accepts it: -->
+`.validate(...)`をチェーンして、プロンプトが選択された値を受け入れる前に検証することもできます。
+
+```rust
+let user_id = console
+    .search("Which user?", search_users)
+    .validate(|&id| {
+        if id == 1 {
+            Err("That user is protected.")
+        } else {
+            Ok(())
+        }
+    })
+    .await?;
+```
+
+<!-- Because a search prompt can't define a default value, it fails with `PromptError::NonInteractive` when the command [runs unattended](#running-unattended). Accept the value as a command argument as well, and only prompt when the caller omits it. -->
+検索プロンプトにはデフォルト値を定義できないため、コマンドが[runs unattended](#running-unattended)の場合、`PromptError::NonInteractive`で失敗します。コマンドの引数としても値を受け取り、呼び出し元が値を省略した場合にのみプロンプトを表示してください。
 
 <a name="autocomplete-and-multiline-answers"></a>
 <!-- ### Autocomplete and multiline answers -->
@@ -557,8 +726,8 @@ let description = console.ask("Describe your project").multiline().await?;
 <!-- ### Running unattended -->
 ### Running unattended
 
-<!-- When a deploy script or cron job runs your command, nobody is present to answer interactive prompts. Pass `--no-interaction` (`-n`) to automatically answer every prompt with its default value. Laravel also enters non-interactive mode automatically when stdin is not attached to a terminal. Every prompt (including confirmations) must define a `.default(..)` in non-interactive mode, or the command fails with `PromptError::NonInteractive`. -->
-デプロイスクリプトやcronジョブから実行するときは、プロンプトに回答する人がいません。`--no-interaction`（`-n`）を渡すと、すべてにデフォルト値で自動回答します。stdinがターミナルに接続されていない場合も、自動で非対話モードになります。このモードでは確認も含む全プロンプトに `.default(..)` が必要で、なければ `PromptError::NonInteractive` で失敗します。
+<!-- When a deploy script or cron job runs your command, nobody is present to answer interactive prompts. Pass `--no-interaction` (`-n`) to automatically answer every prompt with its default value. Laravel also enters non-interactive mode automatically when stdin is not attached to a terminal. Every prompt that runs in non-interactive mode (including confirmations) needs a `.default(..)`, or the command fails with `PromptError::NonInteractive`. Because `search` prompts can't have a default, skip them when the caller supplies the value on the command line. -->
+デプロイスクリプトや cron ジョブがコマンドを実行する場合、対話型プロンプトに回答する人はいません。`--no-interaction`（`-n`）を渡すと、すべてのプロンプトにデフォルト値で自動的に回答します。stdin がターミナルに接続されていない場合も、Laravel は自動的に非対話モードに入ります。非対話モードで実行されるすべてのプロンプト（確認を含む）には `.default(..)` が必要です。そうでない場合、コマンドは `PromptError::NonInteractive` で失敗します。`search` プロンプトにはデフォルト値を設定できないため、呼び出し元がコマンドラインで値を指定した場合はスキップしてください。
 
 <!-- Because `--quiet` does not disable prompts on its own, pass both flags for fully unattended runs: -->
 `--quiet` だけではプロンプトを無効にしないため、完全な無人実行では両方のフラグを渡してください。
@@ -865,8 +1034,11 @@ async fn it_creates_a_user(app: Application) {
 }
 ```
 
-<!-- Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values (like `Environment::Staging`). Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default. -->
-メニューには `expects_choice` と `expects_multiselect` を使用し、選択肢の内部の値（`Environment::Staging` など）を渡します。回答を1つでも事前に指定した場合は、コマンドが表示するすべてのプロンプトに対して回答を指定する必要があります。使用されなかった期待値、予期しないプロンプト、または検証で拒否された回答があると、テストは失敗します。回答を事前に指定しない場合、各プロンプトはデフォルト値を使用します。
+<!-- Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values (like `Environment::Staging`). For search prompts, call `expects_search` with the prompt text, search query, and selected value (for example, `.expects_search("Which user?", "tay", 1)`). Laravel runs your search closure with that query and fails the test if the selected value isn't among the results. -->
+メニューには `expects_choice` と `expects_multiselect` を使用し、基になる選択肢の値（`Environment::Staging` など）を渡します。検索プロンプトでは、プロンプトのテキスト、検索クエリ、選択された値を指定して `expects_search` を呼び出します（例: `.expects_search("Which user?", "tay", 1)`）。Laravel はそのクエリで検索クロージャを実行し、選択された値が結果に含まれていなければテストを失敗させます。
+
+<!-- Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default. -->
+いずれかの回答をスクリプトで指定した場合は、コマンドが表示するすべてのプロンプトに対して回答を指定する必要があります。使用されなかった期待値、予期しないプロンプト、またはバリデーションで拒否された回答があると、テストは失敗します。回答をスクリプトで指定しない場合、各プロンプトではデフォルト値が使用されます。
 
 <!-- To test signal traps, send a simulated signal with `sends_signal`: -->
 シグナルトラップをテストするには、`sends_signal` で模擬シグナルを送信します。

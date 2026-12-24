@@ -5,6 +5,8 @@
 - [Creating a package](#creating-a-package)
 - [Service providers](#service-providers)
     - [What a provider can add](#what-a-provider-can-add)
+    - [Registering additional providers](#registering-additional-providers)
+    - [Custom registrar builders](#custom-registrar-builders)
 - [Installing a package](#installing-a-package)
     - [Adding the crate](#adding-the-crate)
     - [Enabling package features](#enabling-package-features)
@@ -60,17 +62,21 @@ laravel-rust = { version = "0.1", default-features = false, features = ["databas
 <!-- ## Service providers -->
 ## Service providers
 
-<!-- A service provider is a struct implementing `ServiceProvider` that serves as the entry point for everything your package registers: -->
-サービスプロバイダは `ServiceProvider` を実装する構造体で、パッケージが登録するすべての要素の入り口です。
+<!-- A service provider is a struct that implements `ServiceProvider` and acts as the entry point for everything your package registers: -->
+サービスプロバイダは、`ServiceProvider`を実装する構造体で、パッケージが登録するすべてのもののエントリポイントとして機能します。
 
 ```rust
 use laravel::config::{Config, Env};
 use laravel::container::{Container, Registrar};
-use laravel::foundation::ServiceProvider;
+use laravel::foundation::{Providers, ServiceProvider};
 
 pub struct InspireServiceProvider;
 
 impl ServiceProvider for InspireServiceProvider {
+    fn providers(&self, providers: &mut Providers) {
+        // Register additional providers bundled with your package...
+    }
+
     fn config(&self, config: &mut Config, env: &Env) {
         // Register your package's default configuration...
     }
@@ -87,20 +93,22 @@ impl ServiceProvider for InspireServiceProvider {
 }
 ```
 
-<!-- All three methods are optional. Laravel invokes them in order: -->
-3 つのメソッドはすべて任意です。Laravel は次の順で呼び出します。
+<!-- All four methods are optional. Laravel invokes them in order: -->
+4つのメソッドはすべて任意です。Laravelはこれらを順に呼び出します。
 
 <!--
-1. **`config`** runs on every provider to register default [configuration](#configuration). Application configuration runs afterward so application settings override package defaults.
-2. **`register`** runs on every provider to bind services, routes, views, commands, and other hooks. Configuration is final at this stage, so you can inspect `app.config()` to decide what to register.
-3. **`boot`** runs once during application startup, before serving requests or running commands. Use it to resolve services and perform [startup checks](#checks-at-boot).
+1. **`providers`** registers [additional service providers](#registering-additional-providers) that your package brings along. Laravel runs each added provider's `config`, `register`, and `boot` methods right after its parent's.
+2. **`config`** runs on every provider to register default [configuration](#configuration). Application configuration runs afterward so application settings override package defaults.
+3. **`register`** runs on every provider to bind services, routes, views, commands, and other hooks. Configuration is final at this stage, so you can inspect `app.config()` to decide what to register.
+4. **`boot`** runs once during application startup, before serving requests or running commands. Use it to resolve services and perform [startup checks](#checks-at-boot).
 -->
-1. **`config`** は各プロバイダで既定の [configuration](#configuration) を登録します。その後アプリケーション設定が実行され、パッケージの既定値を上書きします。
-2. **`register`** は各プロバイダでサービス、ルート、ビュー、コマンド、その他のフックを登録します。この段階で設定は確定しており、`app.config()` を確認して登録内容を判断できます。
-3. **`boot`** はリクエスト処理やコマンド実行の前、アプリケーション起動時に 1 回実行します。サービスの解決と [startup checks](#checks-at-boot) に使用します。
+1. **`providers`** は、パッケージに含まれる[additional service providers](#registering-additional-providers)を登録します。Laravelは、追加された各プロバイダの`config`、`register`、`boot`メソッドを、それぞれの親のメソッドの直後に実行します。
+2. **`config`** は、デフォルトの[configuration](#configuration)を登録するために、すべてのプロバイダで実行されます。その後にアプリケーションの設定が実行されるため、アプリケーションの設定がパッケージのデフォルト設定を上書きします。
+3. **`register`** は、サービス、ルート、ビュー、コマンド、その他のフックをバインドするために、すべてのプロバイダで実行されます。この段階では設定が確定しているため、`app.config()`を確認して登録するものを決定できます。
+4. **`boot`** は、アプリケーションの起動時に、リクエストの処理やコマンドの実行に先立って一度実行されます。サービスの解決と[startup checks](#checks-at-boot)の実行に使用します。
 
-<!-- `register` cannot resolve services directly because services are constructed lazily on first use. When one service depends on another, resolve the dependency inside the service's factory. -->
-サービスは初回使用時に遅延生成されるため、`register` から直接解決できません。別のサービスに依存する場合は、サービスのファクトリ内で依存先を解決します。
+<!-- `register` cannot resolve services directly because services are constructed lazily on first use. When one service depends on another, resolve the dependency inside the service's factory, or in `boot`, which runs after every provider has finished registering. -->
+サービスは初めて使用されるときに遅延生成されるため、`register`はサービスを直接解決できません。あるサービスが別のサービスに依存する場合は、そのサービスのファクトリ内、またはすべてのプロバイダの登録が完了した後に実行される`boot`で依存関係を解決します。
 
 <a name="what-a-provider-can-add"></a>
 <!-- ### What a provider can add -->
@@ -142,6 +150,132 @@ impl ServiceProvider for InspireServiceProvider {
 
 <!-- Packages cannot register [authentication guards](authentication.md#registering-a-guard); only the application registers guards via `with_auth`. -->
 パッケージは[authentication guards](authentication.md#registering-a-guard)を登録できません。ガードを`with_auth`経由で登録するのはアプリケーションのみです。
+
+<a name="registering-additional-providers"></a>
+<!-- ### Registering additional providers -->
+### Registering additional providers
+
+<!-- Large packages are often split into smaller service providers by feature, or bundle supporting providers that an application shouldn't have to wire up one by one. For example, a monitoring package might split its health checks and uptime tracking into separate providers while exposing a single entry point for applications to register. You may attach those child providers from your package's `providers` method: -->
+大規模なパッケージは、機能ごとに小さなサービスプロバイダに分割されたり、アプリケーション側で一つずつ設定する必要がないように、補助的なプロバイダを同梱したりすることがよくあります。たとえば、監視パッケージでは、ヘルスチェックと稼働時間の追跡を別々のプロバイダに分割しながら、アプリケーションが登録するためのエントリポイントを一つだけ公開することがあります。これらの子プロバイダは、パッケージの`providers`メソッドから追加できます。
+
+```rust
+use laravel::foundation::{Providers, ServiceProvider};
+
+pub struct MonitoringServiceProvider;
+
+impl ServiceProvider for MonitoringServiceProvider {
+    fn providers(&self, providers: &mut Providers) {
+        providers.add(HealthServiceProvider);
+        providers.add(UptimeServiceProvider);
+    }
+}
+```
+
+<!-- Consuming applications only need to register `MonitoringServiceProvider` in `src/app.rs`. Laravel collects every added provider before configuration runs, then invokes each added provider's `config`, `register`, and `boot` methods right after its parent's, in the order they were added. Child providers may register additional providers too, and `app.providers()` lists every registered provider in execution order. Laravel skips an added provider whose type is already registered, so if two packages bundle the same shared provider, or the application registers it too, it runs only once. -->
+利用側のアプリケーションは、`src/app.rs`に`MonitoringServiceProvider`を登録するだけで済みます。Laravelは設定が実行される前に追加されたすべてのプロバイダを収集し、追加された各プロバイダの`config`、`register`、`boot`メソッドを、それぞれの親のメソッドの直後に、追加された順序で呼び出します。子プロバイダも追加のプロバイダを登録でき、`app.providers()`には登録されたすべてのプロバイダが実行順に一覧表示されます。Laravelは、型がすでに登録されている追加プロバイダをスキップするため、2つのパッケージが同じ共有プロバイダを同梱している場合や、アプリケーションもそれを登録している場合でも、そのプロバイダは一度だけ実行されます。
+
+<a name="custom-registrar-builders"></a>
+<!-- ### Custom registrar builders -->
+### Custom registrar builders
+
+<!-- Sometimes you're building a package that other packages or the consuming application need to extend during startup. For example, a health-check package might let the application and other packages register their own checks, as Laravel lets packages add routes through `app.routing()` or commands through `app.commands()`. -->
+他のパッケージや利用側のアプリケーションが起動時に拡張する必要のあるパッケージを構築する場合があります。たとえば、Laravelがパッケージに`app.routing()`を通じたルートの追加や`app.commands()`を通じたコマンドの追加を許可するように、ヘルスチェックパッケージでは、アプリケーションや他のパッケージが独自のチェックを登録できるようにすることがあります。
+
+<!-- Inside `register` or `with_services`, calling `app.builder::<T>()` returns a mutable reference to a builder of type `T`, creating it with `T::default()` on the first call. The builder type must implement `Default + Send + Sync + 'static`. To give callers a readable method name on `Registrar`, define an extension trait in your package: -->
+`register`または`with_services`内で`app.builder::<T>()`を呼び出すと、型`T`のビルダへの可変参照が返されます。初回の呼び出し時には、`T::default()`でビルダが作成されます。ビルダの型は`Default + Send + Sync + 'static`を実装する必要があります。呼び出し側が`Registrar`上で読みやすいメソッド名を使えるようにするには、パッケージ内で拡張トレイトを定義します。
+
+```rust
+use laravel::container::Registrar;
+
+pub struct HealthCheck {
+    pub name: String,
+    check: Box<dyn Fn() -> bool + Send + Sync>,
+}
+
+#[derive(Default)]
+pub struct HealthChecks {
+    checks: Vec<HealthCheck>,
+}
+
+impl HealthChecks {
+    pub fn add(
+        &mut self,
+        name: impl Into<String>,
+        check: impl Fn() -> bool + Send + Sync + 'static,
+    ) -> &mut Self {
+        self.checks.push(HealthCheck {
+            name: name.into(),
+            check: Box::new(check),
+        });
+
+        self
+    }
+
+    pub fn failing(&self) -> Vec<&str> {
+        self.checks
+            .iter()
+            .filter(|entry| !(entry.check)())
+            .map(|entry| entry.name.as_str())
+            .collect()
+    }
+}
+
+pub trait RegistersHealthChecks {
+    fn health_checks(&mut self) -> &mut HealthChecks;
+}
+
+impl RegistersHealthChecks for Registrar {
+    fn health_checks(&mut self) -> &mut HealthChecks {
+        self.builder()
+    }
+}
+```
+
+<!-- Other packages and consuming applications can import `RegistersHealthChecks` and register checks inside their `register` method or `with_services` callback: -->
+他のパッケージや利用側のアプリケーションは、`RegistersHealthChecks`をインポートし、`register`メソッドまたは`with_services`コールバック内でチェックを登録できます。
+
+```rust
+use laravel::container::Registrar;
+use laravel::foundation::ServiceProvider;
+
+impl ServiceProvider for QueueServiceProvider {
+    fn register(&self, app: &mut Registrar) {
+        app.health_checks().add("queue", || true);
+    }
+}
+```
+
+```rust
+// src/app.rs (in the consuming application)
+use laravel::Application;
+
+Application::configure()
+    .with_services(|app| {
+        app.health_checks().add("disk", || true);
+    })
+```
+
+<!-- Once every service provider and `with_services` callback has finished running, Laravel registers each builder in the container as a singleton service of its type (unless the application explicitly replaced that type with `app.instance`, `app.singleton`, or `app.bind`). You can resolve it inside a service factory or `boot`, or inject it into a route handler with `Inject<HealthChecks>`: -->
+すべてのサービスプロバイダと`with_services`コールバックの実行が完了すると、Laravelは各ビルダをその型のシングルトンサービスとしてコンテナに登録します（アプリケーションが`app.instance`、`app.singleton`、または`app.bind`でその型を明示的に置き換えた場合を除きます）。サービスファクトリまたは`boot`内で解決するか、`Inject<HealthChecks>`を使用してルートハンドラに注入できます。
+
+```rust
+use laravel::prelude::*;
+
+pub async fn health(checks: Inject<HealthChecks>) -> laravel::Result<&'static str> {
+    if !checks.failing().is_empty() {
+        return Err(laravel::abort(503));
+    }
+
+    Ok("OK")
+}
+```
+
+<!--
+> [!NOTE]
+> Laravel only binds a builder if something calls `app.builder::<T>()` during registration. Call `app.health_checks()` inside your package's own `register` method so `HealthChecks` is still available in the container when an application hasn't registered any checks.
+-->
+> [!NOTE]
+> Laravelは、登録中に何かが`app.builder::<T>()`を呼び出した場合にのみビルダをバインドします。アプリケーションがチェックを登録していない場合でも、コンテナで`HealthChecks`を利用できるようにするには、パッケージ自体の`register`メソッド内で`app.health_checks()`を呼び出してください。
 
 <a name="installing-a-package"></a>
 <!-- ## Installing a package -->

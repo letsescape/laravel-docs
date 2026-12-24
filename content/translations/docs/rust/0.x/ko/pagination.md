@@ -107,6 +107,7 @@ pub async fn index() -> laravel::Result<Json<Paginator<Post>>> {
     let posts = Post::query()
         .filter(Post::published.eq(true))
         .order_by(Post::created_at.desc())
+        .order_by(Post::id.desc())
         .paginate(15)
         .await?;
 
@@ -114,22 +115,33 @@ pub async fn index() -> laravel::Result<Json<Paginator<Post>>> {
 }
 ```
 
-<!-- Paginated model queries eager-load any relationships passed to [`with`](model-relationships.md), like `get`. If you want to transform each model before returning the paginator, such as into a smaller response struct, call `map`: -->
-페이지로 나눈 모델 쿼리는 `get`처럼 [`with`](model-relationships.md)에 전달한 연관관계를 즉시 로드합니다. 페이지네이터를 반환하기 전에 각 모델을 더 작은 응답 구조체 등으로 변환하려면 `map`을 호출하세요.
+<!-- Paginated model queries eager-load any relationships passed to [`with`](model-relationships.md), like `get`. If you want to expose only selected fields, call `map` and return the resulting paginator as JSON. Using the same `Post` model and imports, the handler becomes: -->
+페이지네이션된 모델 쿼리는 `get`처럼 [`with`](model-relationships.md)에 전달된 모든 연관관계를 즉시 로드합니다. 선택한 필드만 노출하려면 `map`를 호출하고 그 결과로 얻은 페이지네이터를 JSON으로 반환합니다. 동일한 `Post` 모델과 import를 사용하면 핸들러는 다음과 같습니다:
 
 ```rust
+use serde::Serialize;
+
 #[derive(Serialize)]
 pub struct PostSummary {
     id: i64,
     title: String,
 }
 
-let posts = Post::query()
-    .order_by(Post::id.desc())
-    .paginate(15)
-    .await?
-    .map(|post| PostSummary { id: post.id, title: post.title });
+pub async fn index() -> laravel::Result<Json<Paginator<PostSummary>>> {
+    let posts = Post::query()
+        .filter(Post::published.eq(true))
+        .order_by(Post::created_at.desc())
+        .order_by(Post::id.desc())
+        .paginate(15)
+        .await?
+        .map(|post| PostSummary { id: post.id, title: post.title });
+
+    Ok(Json(posts))
+}
 ```
+
+<!-- Each item in `data` now contains only `id` and `title`. Pagination fields such as `current_page` and `total` stay alongside `data` at the top level, and the pagination links are preserved. -->
+이제 `data`의 각 항목에는 `id`와 `title`만 포함됩니다. `current_page` 및 `total`와 같은 페이지네이션 필드는 최상위 레벨에서 `data`와 함께 유지되며, 페이지네이션 링크도 보존됩니다.
 
 <a name="cursor-pagination"></a>
 <!-- ### Cursor pagination -->
@@ -161,7 +173,7 @@ SELECT * FROM posts ORDER BY created_at DESC, id DESC LIMIT 15 OFFSET 7485
 
 ```sql
 SELECT * FROM posts
-WHERE created_at < ? OR (created_at = ? AND id < ?)
+WHERE (created_at, id) < (?, ?)
 ORDER BY created_at DESC, id DESC
 LIMIT 16
 ```
@@ -266,13 +278,13 @@ use serde::Serialize;
 pub struct Filters {
     #[validate(max_length(100))]
     search: Option<String>,
-    #[validate(one_of("name", "newest"))]
+    #[validate(one_of(["name", "newest"]))]
     sort: Option<String>,
 }
 
 pub async fn index(Query(filters): Query<Filters>) -> laravel::Result<Page> {
     let users = User::query()
-        .filter(filters.search.as_ref().map(|term| User::name.contains(term)))
+        .filter(User::name.contains_if_some(&filters.search))
         .order_by(User::name)
         .paginate(15)
         .await?
@@ -591,5 +603,5 @@ export default function Index({ posts }) {
 }
 ```
 
-<!-- For additional options such as reverse scrolling, scroll buffers, and table layouts, check out [Inertia's infinite scroll documentation](https://inertiajs.com/docs/v3/data-props/infinite-scroll). -->
-역방향 스크롤, 스크롤 버퍼, 테이블 레이아웃 같은 추가 옵션은 [Inertia's infinite scroll documentation](https://inertiajs.com/docs/v3/data-props/infinite-scroll)을 확인하세요.
+<!-- For additional options such as reverse scrolling, scroll buffers, and table layouts, check out [Inertia's infinite scroll documentation](https://laravel.com/inertia/docs/infinite-scroll). -->
+역방향 스크롤, 스크롤 버퍼, 테이블 레이아웃 등의 추가 옵션은 [Inertia's infinite scroll documentation](https://laravel.com/inertia/docs/infinite-scroll)을 확인하세요.

@@ -833,13 +833,24 @@ async fn shipping_an_order_emails_the_customer(app: Application) -> laravel::Res
 
     app.post(format!("/orders/{}/ship", order.id)).await.assert_redirect();
 
-    mail.assert_queued_where::<OrderShipped>(|queued| {
-        queued.mailable().order.id == order.id
-            && queued.has_to("taylor@laravel.com")
-    });
+    mail.assert_queued_to::<OrderShipped>(&user);
 
     Ok(())
 }
+```
+
+`assert_queued_to` checks the email's `To` recipients. You may pass a user that converts to an `Address` or an email address. If your application sends the email immediately, use `assert_sent_to` instead:
+
+```rust
+mail.assert_sent_to::<OrderShipped>("taylor@laravel.com");
+```
+
+If the customer has several orders, you may want to check which order the email was about. Use `assert_queued_where` to check the recipient and the order on the same email. The assertion passes if at least one queued email matches both conditions:
+
+```rust
+mail.assert_queued_where::<OrderShipped>(|queued| {
+    queued.has_to(&user.email) && queued.mailable().order.id == order.id
+});
 ```
 
 `send` and `send_background` count as sent, and `queue` counts as queued:
@@ -847,6 +858,7 @@ async fn shipping_an_order_emails_the_customer(app: Application) -> laravel::Res
 | Method | Asserts or returns |
 | --- | --- |
 | `assert_sent::<T>()`, `assert_queued::<T>()` | A mailable of type `T` was sent, or queued, at least once |
+| `assert_sent_to::<T>(recipient)`, `assert_queued_to::<T>(recipient)` | The recipient appears in `To` on a sent or queued email of type `T` |
 | `assert_sent_where::<T>(predicate)`, `assert_queued_where::<T>(predicate)` | A sent, or queued, email of type `T` matches the predicate |
 | `assert_sent_times::<T>(count)`, `assert_queued_times::<T>(count)` | A mailable of type `T` was sent, or queued, exactly `count` times |
 | `assert_not_sent::<T>()` | No mailable of type `T` was sent or queued |

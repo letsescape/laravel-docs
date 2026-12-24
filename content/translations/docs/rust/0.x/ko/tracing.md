@@ -226,6 +226,16 @@ Laravel은 `debug` 레벨 이상의 스팬을 내보내므로 `trace_span!`은 �
 <!-- When one service calls another, Laravel propagates traces automatically using W3C Trace Context headers. An incoming request carrying a `traceparent` header continues that upstream trace, and every [outgoing HTTP request](http-client.md) sends a `traceparent` header so downstream services can join your trace. -->
 한 서비스가 다른 서비스를 호출할 때 Laravel은 W3C Trace Context 헤더로 트레이스를 자동 전파합니다. `traceparent` 헤더가 있는 수신 요청은 상위 트레이스를 이어받고, 모든 [outgoing HTTP request](http-client.md)는 `traceparent` 헤더를 보내 하위 서비스가 같은 트레이스에 참여할 수 있게 합니다.
 
+<!-- If your application serves untrusted clients directly and shouldn't adopt caller-supplied `traceparent` or `tracestate` headers (which would otherwise let clients choose trace IDs, influence `parentbased_*` sampling, or forward `tracestate` to downstream services), disable incoming trace continuation inside `with_logging` in `src/app.rs`: -->
+애플리케이션이 신뢰할 수 없는 클라이언트에 직접 서비스를 제공하고 호출자가 제공한 `traceparent` 또는 `tracestate` 헤더를 받아들이지 않아야 한다면(받아들일 경우 클라이언트가 추적 ID를 선택하거나 `parentbased_*` 샘플링에 영향을 주거나 `tracestate`를 다운스트림 서비스로 전달할 수 있습니다), `src/app.rs`의 `with_logging` 안에서 수신 추적 이어가기를 비활성화합니다:
+
+```rust
+Application::configure()
+    .with_logging(|logging, _| {
+        logging.continue_incoming_traces(false);
+    })
+```
+
 <!-- A [queued job](queues.md) also continues the trace of the request or command that dispatched it, even when a worker on another server processes the job. Likewise, when the [scheduler](scheduling.md) runs a scheduled console command, Laravel links the command's span beneath the scheduled task so the entire `schedule:run` appears in a single trace. Because Laravel passes the trace context through the `TRACEPARENT` and `TRACESTATE` environment variables, external programs run via `exec` or `shell` that read those variables join the same trace automatically. -->
 [queued job](queues.md)도 다른 서버의 워커가 처리하더라도 해당 잡을 전달한 요청이나 명령어의 트레이스를 이어받습니다. 마찬가지로 [scheduler](scheduling.md)가 예약된 콘솔 명령어를 실행하면 Laravel은 명령어 스팬을 예약 태스크 아래에 연결해 `schedule:run` 전체를 하나의 트레이스로 표시합니다. Laravel은 `TRACEPARENT`와 `TRACESTATE` 환경 변수로 트레이스 문맥을 전달하므로 `exec`나 `shell`로 실행한 외부 프로그램이 이 변수를 읽으면 자동으로 같은 트레이스에 참여합니다.
 
