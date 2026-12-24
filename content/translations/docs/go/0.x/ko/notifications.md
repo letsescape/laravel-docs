@@ -214,7 +214,7 @@ import (
 )
 
 func Pay(r *web.Request) *web.Response {
-	invoice, err := model.FromRoute[models.Invoice](r, "invoice")
+	invoice, err := model.FromRoute[models.Invoice](r)
 	if err != nil {
 		return web.Fail(err)
 	}

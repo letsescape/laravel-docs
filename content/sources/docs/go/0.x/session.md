@@ -79,7 +79,7 @@ func createSessionsTable(ctx context.Context) error {
 }
 ```
 
-If your users use UUIDs as primary keys, create the table with `schema.Create` and define `user_id` with `table.UUID("user_id")` instead. Each row records the signed-in user's ID, IP address, and user agent from the session's most recent request, which makes it possible to display a list of active devices to your users.
+The helper defines `user_id` with `table.ForeignID("user_id").Nullable().Index()`, matching the default `users.id` type without adding a foreign key constraint. If your users use UUIDs as primary keys, create the table with `schema.Create` and define `user_id` with `table.UUID("user_id")` instead. Each row records the signed-in user's ID, IP address, and user agent from the session's most recent request, which makes it possible to display a list of active devices to your users.
 
 By default, the `database` driver uses your default [database connection](database.md#configuration) and a table named `sessions`. To use a [different connection](database.md#using-more-than-one-database) or table name, set `SESSION_CONNECTION` or `SESSION_TABLE`.
 
@@ -110,7 +110,7 @@ The driver uses your `default` [Redis connection](redis.md#configuration), which
 <a name="interacting-with-the-session"></a>
 ## Interacting with the session
 
-To read or write session data in a handler, call `r.Session()` on the request:
+To read or write session data in a handler, call `r.Session()` on the request. The `Value` method reads an item as the type you name in brackets and tells you whether it succeeded. For example, this handler reads the user's preferred theme as a string and uses the light theme if `ok` is `false`:
 
 ```go
 package settings
@@ -139,18 +139,25 @@ Route middleware may call `r.Session()` as well. Calling `r.Session()` on a rout
 <a name="retrieving-data"></a>
 ### Retrieving data
 
-The `Value` method retrieves an item from the session and converts it into the type you name in brackets. Its second result is `false` if the key is missing or if the stored value can't become the requested type. You may use "dot" notation to read nested values:
+The second result of `Value` is `false` if the key is missing, holds `nil`, or can't be converted to the requested type. You may use "dot" notation to read a nested value:
 
 ```go
-theme, ok := r.Session().Value[string]("settings.theme")
-
 locale, ok := r.Session().Value[string]("settings.locale")
-if !ok {
-	locale = "en"
-}
 ```
 
-The session stores its data as JSON, so `Value` is the method to reach for when you need a specific type. The `Get` method returns the item as JSON decoded it, or `nil` when it's missing, so a number you stored as an `int` comes back from `Get` as a `float64`, and a struct comes back as a `map[string]any`:
+If you only check `ok` to supply a default, use `ValueOr` instead. Go infers the type from the default, so you can shorten the theme example above to one line:
+
+```go
+theme := r.Session().ValueOr("theme", "light")
+```
+
+`ValueOr` returns the default only when `Value` would report `false` for `ok`. For example, if the user turned off compact mode, this call returns the stored `false` even though the default is `true`:
+
+```go
+compact := r.Session().ValueOr("settings.compact", true)
+```
+
+The session stores its data as JSON. The `Get` method returns the item as JSON decoded it, or `nil` when it's missing. A number you stored as an `int` comes back from `Get` as a `float64`, and a struct comes back as a `map[string]any`:
 
 ```go
 status := r.Session().Get("status")

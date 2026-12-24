@@ -168,7 +168,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -229,7 +229,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -246,7 +246,7 @@ func Destroy(r *web.Request) *web.Response {
 새 게시물의 위치도 클라이언트에 알려주려면, 게시물 URL을 담은 `Location` 헤더를 추가합니다. [`urls.Route`](urls.md#models-and-your-own-types)는 라우트 이름과 게시물로 URL을 만듭니다.
 
 ```go
-link, err := urls.Route(r, "posts.show", "post", &post)
+link, err := urls.Route(r, "posts.show", &post)
 if err != nil {
 	return web.Fail(err)
 }
@@ -370,21 +370,45 @@ func Update(r *web.Request) *web.Response {
 <!-- ### Redirecting to routes -->
 ### Redirecting to routes
 
-<!-- To redirect to one of your application's [named routes](routing.md#named-routes), return `web.RedirectRoute` with the route's name. If you change the route's path later, the redirect follows it. Pass the route's parameters after the name, as names and values in pairs. For example, a handler that creates a post may redirect to the new post's page: -->
-애플리케이션의 [named routes](routing.md#named-routes) 중 하나로 리다이렉트하려면, 라우트 이름을 전달한 `web.RedirectRoute`를 반환합니다. 나중에 라우트 경로를 바꿔도 리다이렉트가 새 경로를 따릅니다. 이름 다음에 라우트 파라미터를 이름과 값의 쌍으로 전달합니다. 예를 들어 게시물 생성 핸들러는 새 게시물 페이지로 리다이렉트할 수 있습니다.
+<!-- To redirect to one of your application's [named routes](routing.md#named-routes), return `web.RedirectRoute` with the route's name. If you change the route's path later, the redirect follows it. For example, a handler that creates a post may redirect to the new post's page: -->
+애플리케이션의 [named routes](routing.md#named-routes) 중 하나로 리디렉션하려면 라우트 이름과 함께 `web.RedirectRoute`을 반환합니다. 나중에 라우트 경로를 변경하면 리디렉션도 변경된 경로를 따릅니다. 예를 들어 게시물을 생성하는 핸들러는 새 게시물의 페이지로 리디렉션할 수 있습니다:
 
 ```go
-return web.RedirectRoute("posts.show", "post", &post)
+return web.RedirectRoute("posts.show", &post)
 ```
 
-<!-- Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug (for example, `/posts/{post:slug}`). To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types). -->
-Laravel은 `post` 매개변수를 게시물의 ID로 채우며, 라우트에서 슬러그를 명시한 경우(예: `/posts/{post:slug}`)에는 게시물의 슬러그로 채웁니다. 자세한 내용은 URL 생성 가이드의 [models and your own types](urls.md#models-and-your-own-types) 섹션을 참고하세요.
+<!-- You may also name the parameter explicitly: `return web.RedirectRoute("posts.show", "post", &post)`. Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug (for example, `/posts/{post:slug}`). To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types). -->
+파라미터 이름을 명시적으로 지정할 수도 있습니다: `return web.RedirectRoute("posts.show", "post", &post)`. Laravel은 `post` 파라미터를 게시물의 ID로 채웁니다. 라우트에 슬러그가 지정되어 있으면(예: `/posts/{post:slug}`) 게시물의 슬러그로 채웁니다. 자세한 내용은 URL 생성 가이드의 [models and your own types](urls.md#models-and-your-own-types) 섹션을 확인하세요.
+
+<!-- To redirect to `/posts/{post}/comments/{comment}`, you may pass a `Post` and a `Comment` directly: -->
+`/posts/{post}/comments/{comment}`로 리디렉션하려면 `Post`과 `Comment`를 직접 전달할 수 있습니다:
+
+```go
+return web.RedirectRoute("comments.show", &post, &comment)
+```
+
+<!-- If you'd rather name the parameters, pass each name followed by its value: -->
+파라미터 이름을 지정하려면 각 이름 다음에 해당 값을 전달합니다:
+
+```go
+return web.RedirectRoute("comments.show", "post", &post, "comment", &comment)
+```
+
+<!-- Like `urls.Route`, `web.RedirectRoute` also accepts a [`urls.Params` map](urls.md#route-parameters): -->
+`urls.Route`와 마찬가지로 `web.RedirectRoute`도 [`urls.Params` map](urls.md#route-parameters)를 받습니다:
+
+```go
+return web.RedirectRoute("comments.show", urls.Params{
+	"post":    &post,
+	"comment": &comment,
+})
+```
 
 <!-- To attach query parameters to a redirect (like the active tab or a filter), chain `WithQuery` with a `url.Values`. To scroll the user to a specific section of the destination page, like a post's comments section, chain `WithFragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
 리디렉션에 쿼리 매개변수(예: 활성 탭이나 필터)를 추가하려면 `url.Values`을 전달하여 `WithQuery`을 체이닝하세요. 사용자가 대상 페이지의 특정 섹션(예: 게시물의 댓글 섹션)으로 스크롤하도록 하려면 `WithFragment`을 체이닝하세요. 예를 들어, 다음은 `/posts/42?tab=comments#reply`로 리디렉션합니다:
 
 ```go
-return web.RedirectRoute("posts.show", "post", &post).
+return web.RedirectRoute("posts.show", &post).
 	WithQuery(url.Values{"tab": {"comments"}}).
 	WithFragment("reply")
 ```
@@ -521,15 +545,15 @@ func Show(r *web.Request) *web.Response {
 return web.File(fmt.Sprintf("storage/avatars/%d", id)).WithHeader("Content-Type", "image/png")
 ```
 
-<!-- If you generated a temporary file on disk only for this response (like a one-off export), register a function with `r.OnFinish` that removes the file. Laravel calls the function once the response has been sent: -->
-이 응답만을 위해 디스크에 임시 파일을 생성했다면(예: 일회성 내보내기), 파일을 삭제하는 함수를 `r.OnFinish`에 등록하세요. Laravel은 응답 전송이 완료되면 이 함수를 호출합니다:
+<!-- If you generated a temporary file on disk only for this response (like a one-off export), register a function with `r.AfterResponse` that removes the file. Laravel calls the function once the response has been sent: -->
+이 응답에만 사용할 임시 파일을 디스크에 생성했다면(예: 일회성 내보내기 파일), 파일을 삭제하는 함수를 `r.AfterResponse`으로 등록합니다. Laravel은 응답을 전송한 후 이 함수를 호출합니다:
 
 ```go
 path := "storage/exports/tmp-users.csv"
 
 // Write the export...
 
-r.OnFinish(func() { os.Remove(path) })
+r.AfterResponse(func() { os.Remove(path) })
 
 return web.Download(path, "users.csv")
 ```

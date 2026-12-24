@@ -108,7 +108,23 @@ func (Timing) Handle(r *web.Request, next web.Next) *web.Response {
 
 `next` always returns a response, even when the handler fails. By then, Laravel has already turned the handler's error into an error page, so your middleware sees a status like `404` or `500` in `res.Status`, and the headers it adds reach error pages too.
 
-To do something after the response has been sent (for example, removing a temporary file), register a function with `r.OnFinish`. To learn more, check out the context guide's section on [running work after the response](context.md#running-work-after-the-response).
+When a middleware needs to replace a response's body without dropping its status code or headers such as `Retry-After` and `Set-Cookie`, call `WithBody`. It strips stale headers about the old body (such as `Content-Length`, `Content-Type`, and `ETag`) and applies the new body's headers instead:
+
+```go
+func wrapNotFound(r *web.Request, next web.Next) *web.Response {
+	res := next(r)
+	if res.Status != http.StatusNotFound {
+		return res
+	}
+
+	return res.WithBody(web.JSON(map[string]any{"error": "Not found"})).
+		WithHeader("Content-Type", "application/problem+json")
+}
+```
+
+To inspect or reformat responses produced by Laravel's error handler inside middleware, call `res.Cause()`. To learn more about customizing error responses, check out the [error handling guide](errors.md#formatting-json-error-responses).
+
+To do something after the response has been sent (for example, removing a temporary file), register a function with `r.AfterResponse`. To learn more, check out the context guide's section on [running work after the response](context.md#running-work-after-the-response).
 
 <a name="registering-middleware"></a>
 ## Registering middleware

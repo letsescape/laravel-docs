@@ -17,9 +17,13 @@
     - [Redirecting guests](#redirecting-guests)
     - [Pages for guests only](#pages-for-guests-only)
 - [Logging out](#logging-out)
+    - [Logging out the current device](#logging-out-the-current-device)
     - [Logging out other devices](#logging-out-other-devices)
 - [Changing a password](#changing-a-password)
 - [Stateless authentication](#stateless-authentication)
+    - [Fallback guards](#fallback-guards)
+    - [Optional authentication](#optional-authentication)
+- [Events](#events)
 - [Testing](#testing)
 
 <a name="introduction"></a>
@@ -158,7 +162,7 @@ func (Users) Find(ctx context.Context, id string) (*User, error) {
 }
 
 func (Users) FindForLogin(ctx context.Context, email string) (*User, error) {
-	user, err := model.Query[User]().WhereNull("suspended_at").Where("email", "=", email).First(ctx)
+	user, err := model.Query[User]().WhereNull("suspended_at").WhereEq("email", email).First(ctx)
 
 	return auth.Found(&user, err)
 }
@@ -255,15 +259,12 @@ Laravel hashes passwords with bcrypt. When you raise `BCRYPT_ROUNDS`, `Attempt` 
 <a name="throttling-login-attempts"></a>
 ### Throttling login attempts
 
-Throttle your login handler so an attacker can't try thousands of passwords a minute. To count only failed attempts and clear the counter once the user signs in, check the [rate limit](rate-limiting.md#counting-only-some-attempts) before calling `auth.Attempt` and call `rate.Hit` only on failure:
+To limit how often someone can try a password, use `auth.AttemptThrottled` in place of `auth.Attempt`. Pass a [rate limit](rate-limiting.md#limiting-your-own-code) as the last argument. For example, this handler allows five attempts per minute for each email address from the same client network. Laravel counts attempts by IPv4 address or IPv6 `/64` network:
 
 ```go
 package sessions
 
 import (
-	"errors"
-	"strings"
-
 	"go.laravel.com/auth"
 	"go.laravel.com/rate"
 	"go.laravel.com/web"
@@ -275,28 +276,24 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	limit := rate.PerMinute(5)
-	key := "login:" + strings.ToLower(form.Email) + "|" + r.IP()
-
-	if _, err := rate.Check(r, key, limit); err != nil {
-		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
-			return web.Fail(tooMany.On("email", "Too many login attempts. Please try again later."))
-		}
-
+	err = auth.AttemptThrottled(
+		r,
+		form.Email,
+		form.Password,
+		form.Remember,
+		rate.PerMinute(5),
+	)
+	if err != nil {
 		return web.Fail(err)
 	}
-
-	if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil {
-		_, _ = rate.Hit(r, key, limit)
-
-		return web.Fail(err)
-	}
-
-	_ = rate.Clear(r, key)
 
 	return auth.RedirectIntendedRoute("dashboard")
 }
 ```
+
+Laravel counts each attempt before checking the password and clears the count when the user signs in. The count ignores capitalization, accents, and surrounding spaces in the login, but your user provider receives the login as you passed it. If the user reaches the limit, the next attempt returns a validation error on the login field telling them how many seconds to wait.
+
+If you'd like to choose your own rate limit key or error message, use `auth.Attempt` with [`rate.Attempt` and `rate.Clear`](rate-limiting.md#clearing-attempts).
 
 <a name="remembering-users"></a>
 ### Remembering users
@@ -311,16 +308,33 @@ if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil 
 
 A remembered user gets an encrypted cookie, `remember_web`, that lasts 400 days. After their session expires, the cookie logs them in again on their next visit.
 
+To check whether the remember cookie signed the user in on this request, call `auth.ViaRemember`. Once the browser uses the new session, `auth.ViaRemember` returns `false` even if the browser still sends the cookie:
+
+```go
+if auth.ViaRemember(r) {
+	// The remember cookie signed the user in...
+}
+```
+
+If your application needs remembered logins to expire sooner, set `RememberFor` on `auth.Session` in `bootstrap/app.go`:
+
+```go
+Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+	m.Web.Append(auth.Session[models.User]{RememberFor: 30 * 24 * time.Hour})
+},
+```
+
 <a name="logging-in-a-user-you-already-have"></a>
 ### Logging in a user you already have
 
-To log in a user without checking a password (for example, right after registration), pass them to `auth.Login`. The last argument says whether to remember them:
+To log in a user without checking a password, pass them to `auth.Login`. The last argument says whether to remember them. For example, a registration handler may dispatch the [`Registered` event](#events) after creating the account, then log the new user in:
 
 ```go
 package registrations
 
 import (
 	"go.laravel.com/auth"
+	"go.laravel.com/event"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -360,6 +374,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if err := event.Dispatch(r, auth.Registered[models.User]{User: user}); err != nil {
+		return web.Fail(err)
+	}
+
 	if err := auth.Login(r, &user, false); err != nil {
 		return web.Fail(err)
 	}
@@ -375,7 +393,7 @@ On PostgreSQL and SQLite, text comparisons are case-sensitive, so `Taylor@exampl
 <a name="handling-a-failed-login-yourself"></a>
 ### Handling a failed login yourself
 
-`Attempt` calls `auth.Validate`, then `auth.Login`. When you'd like to decide what a failed login does, call both functions yourself. `Validate` returns the user whose email and password match, without logging them in, or nil.
+If you'd like to decide what a failed login does, call `auth.Validate` and `auth.Login` separately. `Validate` returns the user whose email and password match, without logging them in, or nil. Only `auth.Attempt` and `auth.AttemptThrottled` dispatch the `LoginFailed` event.
 
 For example, say your `users` table has a nullable `suspended_at` column, which your `User` holds in a `SuspendedAt *time.Time` field. This handler, for the `Login` form [above](#attempting-a-login), logs failed attempts and tells suspended users why they can't log in:
 
@@ -591,6 +609,17 @@ m.Web.Append(inertia.Middleware{
 })
 ```
 
+<a name="logging-out-the-current-device"></a>
+### Logging out the current device
+
+To log the user out of the current device only, call `auth.LogoutCurrentDevice`. Like `auth.Logout`, it clears the session, gives the session a new ID and CSRF token, and removes this browser's "remember me" cookie, but the user's "remember me" cookies on their other devices keep working:
+
+```go
+if err := auth.LogoutCurrentDevice(r); err != nil {
+	return web.Fail(err)
+}
+```
+
 <a name="logging-out-other-devices"></a>
 ### Logging out other devices
 
@@ -712,7 +741,7 @@ func User(r *web.Request) (*models.User, error) {
 	}
 	sum := sha256.Sum256([]byte(token))
 
-	user, err := model.Query[models.User]().Where("api_token", "=", hex.EncodeToString(sum[:])).First(r)
+	user, err := model.Query[models.User]().WhereEq("api_token", hex.EncodeToString(sum[:])).First(r)
 
 	return auth.Found(&user, err)
 }
@@ -734,7 +763,86 @@ func Me(r *web.Request) *web.Response {
 }
 ```
 
-A request guard needs no session, so it works on routes in the `api` group. Because there's no session there, `Attempt`, `Login`, `Logout`, and `UpdatePassword` return an error on those routes.
+A request guard needs no session, so it works on routes in the `api` group. Because there's no session there, `Attempt`, `Login`, `Logout`, `LogoutCurrentDevice`, and `UpdatePassword` return an error on those routes.
+
+<a name="fallback-guards"></a>
+### Fallback guards
+
+To accept more than one request guard on the same route, chain `.Or`. Laravel tries the guards in order and uses the first user found:
+
+```go
+route.Middleware(auth.Via(apitokens.User).Or(devicetokens.User)).
+	Get("/items", items.Index)
+```
+
+To fall back to the session guard when no request guard matches, chain `.OrSession()`. Because session fallback reads the session, use it on routes that run `auth.Session`, such as routes in the `web` group. Note that on `web` routes, `ValidateCSRFToken` runs before route middleware, so state-changing (`POST`, `PUT`, `PATCH`, `DELETE`) requests from non-browser token clients need CSRF handling or a separate stateless `api` route:
+
+```go
+route.Middleware(auth.Via(apitokens.User).OrSession()).
+	Get("/me", users.Me)
+```
+
+<a name="optional-authentication"></a>
+### Optional authentication
+
+To allow guests through on a public route that tailors its response when a credential is present, chain `.Optional()`. On stateless routes, `r.User` and `auth.User` then return `nil` for guests instead of panicking for lack of authentication middleware. Without `.OrSession()`, `.Optional()` ignores session cookies even on `web` routes; chain `.OrSession().Optional()` (in either order) to try the request guard, then the session guard, and still allow guests:
+
+```go
+// Bearer token or guest (stateless API route)...
+route.Middleware(auth.Via(apitokens.User).Optional()).
+	Get("/posts", posts.Index)
+
+// Bearer token, browser session, or guest (web route)...
+route.Middleware(auth.Via(apitokens.User).OrSession().Optional()).
+	Get("/feed", feed.Index)
+```
+
+<a name="events"></a>
+## Events
+
+You may want to record when a user logs in or notify them when they reset their password. For example, to log each sign-in without recording every request the user makes, [register a listener](events.md#registering-listeners) for `auth.LoggedIn[models.User]` in `listeners/listeners.go`:
+
+```go
+package listeners
+
+import (
+	"context"
+	"log/slog"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/auth"
+
+	"app/models"
+)
+
+var All = []laravel.Listener{
+	laravel.Listen(func(ctx context.Context, e auth.LoggedIn[models.User]) error {
+		slog.InfoContext(ctx, "User logged in", "user_id", e.User.ID)
+
+		return nil
+	}),
+}
+```
+
+Laravel provides the following events in the `auth` package. For events that carry a user, replace `U` with your user type:
+
+| Event | When it fires |
+| --- | --- |
+| `Registered[U]` | Your [registration handler](#logging-in-a-user-you-already-have) dispatches this event after creating the account. |
+| `LoginThrottled` | `AttemptThrottled` blocks an attempt before checking the credentials. |
+| `AttemptingLogin` | `Attempt` or `AttemptThrottled` is about to check the credentials. |
+| `CredentialsValidated[U]` | A login attempt or `Validate` accepts the credentials, before login. |
+| `LoginFailed[U]` | A login attempt fails because the credentials are wrong. `User` is nil if no account matches the login. |
+| `LoggedIn[U]` | A login attempt succeeds, you call `Login`, or a remember cookie logs the user back in. |
+| `UserAuthenticated[U]` | A request loads the user from the session, or the user logs in through `Attempt`, `AttemptThrottled`, or `Login`. |
+| `LoggedOut[U]` | `Logout` signs the user out. |
+| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice` signs the user out, or a password change on another device invalidates this session. |
+| `OtherDevicesLoggedOut[U]` | `UpdatePassword` signs the user out of their other devices. |
+| `PasswordResetLinkSent[U]` | Laravel queues the reset email or your custom sender succeeds. |
+| `PasswordReset[U]` | `ResetPassword` changes the password using a valid reset token. |
+| `EmailVerified[U]` | `VerifyEmail` verifies a previously unverified address. |
+
+When Laravel dispatches an authentication event automatically, it reports listener errors and panics without interrupting authentication. Events you dispatch yourself, such as `Registered`, follow the usual [error handling rules](events.md#failures).
 
 <a name="testing"></a>
 ## Testing

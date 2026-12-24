@@ -47,7 +47,7 @@ func (f *NewPost) Rules() validation.Rules {
 }
 
 func Index(r *web.Request) *web.Response {
-	posts, err := model.Query[models.Post]().Latest("created_at").Get(r)
+	posts, err := model.Query[models.Post]().Latest().Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -56,7 +56,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -75,13 +75,13 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", &post)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
 Each handler reads only what it needs from the request:
 
-- `Show` finds the [post that the route's path names](models.md#finding-a-model-from-a-route) (like post 42 for `/posts/42`). If no post has that ID, `model.FromRoute` returns an error, and `web.Fail` responds with a `404` page.
+- `Show` finds the [post that the route's path names](models.md#finding-a-model-from-a-route) (like post 42 for `/posts/42`). If the route uses `{article}` instead of `{post}`, pass the name explicitly: `model.FromRoute[models.Post](r, "article")`. If no post has that ID, `web.Fail` responds with a `404` page.
 - `Store` [validates](validation.md) the form's input into a `NewPost`. If the input is invalid, `web.Fail` sends the user back to the form with the errors. Otherwise, `Store` creates the post and redirects to the new post's page.
 
 When a handler gets an error back (from a failed database query, for example), it returns `web.Fail(err)`. Laravel [renders](errors.md) the error as a response (like an error page) and reports it when it's a server error. If a handler needs to answer with a status of its own, like a `403` for a user who may not see a post, it returns `web.Abort(http.StatusForbidden)`. To learn more, check out the error handling guide's section on [HTTP errors](errors.md#http-errors).
@@ -108,7 +108,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 }
 ```
 
-A route's name lets the rest of your application link to it without repeating its path. For example, `urls.Route(r, "posts.show", "post", &post)` returns the post's URL (`http://example.com/posts/42`). To learn more, check out the routing guide's section on [named routes](routing.md#named-routes).
+A route's name lets the rest of your application link to it without repeating its path. For example, `urls.Route(r, "posts.show", &post)` returns the post's URL (`http://example.com/posts/42`).
+
+Since `posts.show` has only one parameter, you may omit the parameter name. To name it explicitly, use `urls.Route(r, "posts.show", "post", &post)` or `web.RedirectRoute("posts.show", "post", &post)`.
+
+For a route with several parameters, Laravel can match each model to its parameter by name. For example, you may link to `/users/{user}/posts/{post}` with `urls.Route(r, "users.posts.show", &user, &post)`. To learn how to name multiple parameters explicitly, check out the routing guide's section on [named routes](routing.md#named-routes).
 
 Some handlers should only run for certain users, like a handler that creates posts and should only be reachable when logged in. To check the request before the handler runs, attach a [middleware](middleware.md#assigning-middleware-to-routes) to the handler's route. For example, `auth.Authenticate` redirects guests to your login page:
 
@@ -129,7 +133,7 @@ These are the calls handlers make most often:
 
 | Call | What it returns |
 | --- | --- |
-| `model.FromRoute[models.Post](r, "post")` | The model that the [route parameter](models.md#finding-a-model-from-a-route) names, or an error that responds with a `404`. |
+| `model.FromRoute[models.Post](r)` | The model that the [route parameter](models.md#finding-a-model-from-a-route) names, or an error that responds with a `404`. |
 | `r.User[models.User]()` | The [logged-in user](authentication.md#retrieving-the-logged-in-user), or nil for a guest. |
 | `r.Validate[NewPost]()` | The request's body input, [validated](validation.md) into your struct. |
 | `r.Query[PostFilters]()` | The request's [query string](requests.md#query-string-input), parsed into your struct. |

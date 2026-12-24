@@ -14,6 +14,7 @@
 - [Authorization and rules from the request](#request-hooks)
     - [Authorizing the request](#authorizing-the-request)
     - [Adding rules from the request](#adding-rules-from-the-request)
+- [Live validation with Precognition](#precognition)
 - [Validating in a handler](#validating-in-a-handler)
     - [Adding rules in the handler](#adding-rules-in-the-handler)
     - [Adding errors after validation](#adding-errors-after-validation)
@@ -124,7 +125,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", post.ID)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
@@ -498,7 +499,7 @@ To tell the user why you rejected the request, return `auth.Deny` with your own 
 
 ```go
 func (RenameTeam) Authorize(r *web.Request) error {
-	team, err := model.FromRoute[models.Team](r, "team")
+	team, err := model.FromRoute[models.Team](r)
 	if err != nil {
 		return err
 	}
@@ -527,7 +528,7 @@ When a [policy](authorization.md) decides who may submit a form, return `auth.Au
 
 ```go
 func (UpdatePost) Authorize(r *web.Request) error {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return err
 	}
@@ -560,7 +561,7 @@ type StoreOrder struct {
 }
 
 func (f *StoreOrder) Rules(r *web.Request) (validation.Rules, error) {
-	product, err := model.FromRoute[models.Product](r, "product")
+	product, err := model.FromRoute[models.Product](r)
 	if err != nil {
 		return validation.Rules{}, err
 	}
@@ -591,6 +592,164 @@ func (f *StoreMonitor) Rules() validation.Rules {
 		),
 	)
 }
+```
+
+<a name="precognition"></a>
+## Live validation with Precognition
+
+If your application uses [Inertia](inertia.md), Laravel Precognition lets you validate fields on the fly as a user fills out a form. For example, when someone writes a post, you can let them know the title is already taken before they finish writing the body, checking it against the rules on `StorePost` without saving the post.
+
+<a name="enabling-precognition-on-a-route"></a>
+#### Enabling Precognition on a route
+
+In `routes/web.go`, call `Precognitive` on the route that handles the form:
+
+```go
+route.Post("/posts", posts.Store).Precognitive()
+```
+
+You may also call `Precognitive` on a [route group](routing.md#route-groups) to enable live validation for every route in the group:
+
+```go
+route.Precognitive().Group(func(route *routing.Router) {
+	route.Post("/posts", posts.Store)
+	route.Patch("/posts/{post}", posts.Update)
+})
+```
+
+When your frontend sends a live validation request (identified by the `Precognition: true` header), Laravel matches the route, runs its middleware, and enters your handler just like a normal submission. Inside the handler, `r.Validate` runs any authorization checks and evaluates the validation rules for the fields being checked.
+
+Even when those fields pass, `r.Validate` returns a non-nil sentinel error during a live check so your handler stops before saving anything to the database. Passing that error to `web.Fail(err)` turns a passing check into an empty `204 No Content` response and a failing check into a `422` JSON response containing the error messages so Inertia can display them next to the form inputs:
+
+```go
+form, err := r.Validate[StorePost]()
+if err != nil {
+	return web.Fail(err)
+}
+
+// Store the post using form.Title and form.Body...
+```
+
+> [!WARNING]
+> Code before `r.Validate` or `r.ValidateInto` runs on every live check. Keep database writes and other side effects after the error check, and only call `Precognitive` on a [route group](routing.md#route-groups) when every handler in the group follows this pattern.
+
+<a name="validating-form-fields"></a>
+#### Validating form fields
+
+Inertia's [`useForm`](https://laravel.com/inertia/docs/forms) helper has built-in support for Precognition, so you don't need an extra JavaScript package to validate fields live. Pass the HTTP method and endpoint URL to `useForm`, then call `form.validate` with a field name whenever you want to check that field against your backend rules. For example, you can validate a post's title as soon as the user tabs out of the input:
+
+```tsx
+import { useForm } from "@inertiajs/react";
+
+export default function PostTitle() {
+	const form = useForm("post", "/posts", { title: "", body: "" });
+
+	return (
+		<label>
+			Title
+			<input
+				value={form.data.title}
+				onChange={event => form.setData("title", event.target.value)}
+				onBlur={() => form.validate("title")}
+			/>
+			{form.errors.title && <span>{form.errors.title}</span>}
+		</label>
+	);
+}
+```
+
+When `form.validate("title")` runs, Inertia sends the form's current values to `/posts` along with a `Precognition-Validate-Only: title` header. Sending the rest of the form data means rules that depend on other fields (like password confirmation or conditional rules) still work, while the header tells Laravel to only report errors for the field you asked about. You can pass nested paths like `items.*.sku` too, and when the user eventually submits the form, Laravel validates every field as usual. Make sure the route uses `POST`, `PUT`, or `PATCH`, since `GET` and `DELETE` requests put their data in the query string rather than the request body.
+
+Keep in mind that Laravel still runs your [`Rules` method](#adding-rules-from-the-request) during a live check, even when the user has only filled in one field so far. If another field on your form struct is still blank or hasn't finished being typed, that field may hold its zero value while your `Rules` method runs, such as `0` for an empty integer input.
+
+<a name="handling-file-uploads"></a>
+#### Handling file uploads
+
+Inertia omits file inputs from live validation requests by default so large uploads aren't sent every time a user tabs between fields. If your form requires an uploaded file (like a post's cover image), use `r.IsPrecognitive()` in your [`Rules` method](#adding-rules-from-the-request) so the file is only required when the form is actually submitted:
+
+```go
+package posts
+
+import (
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+)
+
+type StorePost struct {
+	Title string      `json:"title"`
+	Cover *web.Upload `json:"cover"`
+}
+
+func (f *StorePost) Rules(r *web.Request) (validation.Rules, error) {
+	return validation.For(f,
+		rule.Field(&f.Title, rule.Required, rule.Max(255)),
+		rule.Field(&f.Cover,
+			rule.When(!r.IsPrecognitive(), rule.Required),
+			rule.Image,
+			rule.Max(2048),
+		),
+	), nil
+}
+```
+
+If you do want to validate uploaded files live (for example, to check an image's file type or size before the user submits the form), call `validateFiles` on your Inertia form:
+
+```tsx
+const form = useForm("post", "/posts", {
+	title: "",
+	cover: null as File | null,
+});
+
+form.validateFiles();
+```
+
+<a name="managing-middleware-side-effects"></a>
+#### Managing middleware side effects
+
+Because Precognition runs your route's middleware before stopping, you should check whether any middleware performs side effects that shouldn't happen during live validation, such as recording user activity or incrementing an analytics counter. In route middleware, call `r.IsPrecognitive()` to skip that work:
+
+```go
+package activity
+
+import "go.laravel.com/web"
+
+type RecordActivity struct{}
+
+func (RecordActivity) Handle(r *web.Request, next web.Next) *web.Response {
+	if !r.IsPrecognitive() {
+		// Record the user's activity...
+	}
+
+	return next(r)
+}
+```
+
+Global middleware runs before Laravel matches a route, so `r.IsPrecognitive()` isn't known yet. In global middleware, call `r.IsAttemptingPrecognition()` instead to check whether the client sent the `Precognition: true` header (though the header alone doesn't guarantee the matched route enables Precognition).
+
+<a name="testing-precognition"></a>
+#### Testing Precognition
+
+You can test live validation in your [HTTP tests](testing.md) by calling `WithPrecognition` on your test client. Calling `WithPrecognition` attaches the `Precognition: true` and `Accept: application/json` headers, matching what Inertia sends from the browser.
+
+To verify that a single field passes validation while the rest of the form is still empty, include the `Precognition-Validate-Only` header and call `AssertSuccessfulPrecognition()`. That assertion confirms Laravel responded with `204 No Content` and the `Precognition: true` and `Precognition-Success: true` headers, meaning the field passed validation and the rest of the handler didn't run:
+
+```go
+client.WithPrecognition().
+	WithHeader("Precognition-Validate-Only", "title").
+	PostJSON("/posts", map[string]string{"title": "A day in Kyoto", "body": ""}).
+	AssertSuccessfulPrecognition()
+```
+
+When a checked field fails validation, Laravel returns a `422` response containing only the errors for the requested fields, leaving errors on untouched fields out of the response:
+
+```go
+client.WithPrecognition().
+	WithHeader("Precognition-Validate-Only", "title").
+	PostJSON("/posts", map[string]string{"title": "", "body": ""}).
+	AssertStatus(422).
+	AssertInvalid("title").
+	AssertValid("body")
 ```
 
 <a name="validating-in-a-handler"></a>
@@ -642,7 +801,7 @@ import (
 )
 
 func Rename(r *web.Request) *web.Response {
-	team, err := model.FromRoute[models.Team](r, "team")
+	team, err := model.FromRoute[models.Team](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -667,7 +826,7 @@ func Rename(r *web.Request) *web.Response {
 }
 ```
 
-When you prefer a named form struct with its own `Rules` and `Authorize` methods, add an unexported field for the loaded value, set it on the struct, and call `r.ValidateInto(&form)` with no extra arguments. Binding leaves unexported fields alone, so `Authorize` and `Rules` read what you set. (`ValidateInInto` takes a bag name before the pointer for [named error bags](#pages-with-several-forms), and `r.QueryInto` accepts inline `rule.Field` arguments the same way.)
+When you prefer a named form struct with its own `Rules` and `Authorize` methods, add an unexported field for the loaded value, set it on the struct, and call `r.ValidateInto(&form)` with no extra arguments. Binding leaves unexported fields alone, so `Authorize` and `Rules` read what you set. (`ValidateIntoBag` takes a bag name before the pointer for [named error bags](#pages-with-several-forms), and `r.QueryInto` accepts inline `rule.Field` arguments the same way.)
 
 If validation fails, Laravel redirects a browser back to the form with the errors and the user's input, and gives an API client a `422` JSON response that lists the errors.
 

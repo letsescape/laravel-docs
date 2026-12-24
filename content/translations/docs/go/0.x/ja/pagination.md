@@ -134,7 +134,7 @@ summaries := posts.Map(func(post models.Post) PostSummary {
 
 ```go
 posts, err := model.Query[models.Post]().
-	Latest("created_at").
+	Latest().
 	Latest("id").
 	CursorPaginate(r, r.Page(15))
 ```
@@ -585,5 +585,5 @@ export default function Index({ posts }) {
 }
 ```
 
-<!-- For additional options such as reverse scrolling, scroll buffers, and table layouts, check out [Inertia's infinite scroll documentation](https://inertiajs.com/docs/v3/data-props/infinite-scroll). -->
-逆方向スクロール、スクロールバッファー、テーブルレイアウトなどの追加オプションは、[Inertia's infinite scroll documentation](https://inertiajs.com/docs/v3/data-props/infinite-scroll) を参照してください。
+<!-- For additional options such as reverse scrolling, scroll buffers, and table layouts, check out [Inertia's infinite scroll documentation](https://laravel.com/inertia/docs/infinite-scroll). -->
+逆方向スクロール、スクロールバッファ、テーブルレイアウトなどの追加オプションについては、[Inertia's infinite scroll documentation](https://laravel.com/inertia/docs/infinite-scroll)を参照してください。

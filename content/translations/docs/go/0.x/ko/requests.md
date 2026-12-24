@@ -76,6 +76,7 @@ r.Host         // "example.com", with the port when the URL has one
 r.Hostname()   // "example.com", without the port
 r.IsSecure()   // Whether it was made over HTTPS
 r.IP()         // The client's IP address, such as "203.0.113.5"
+r.IPNetwork()  // The IPv4 address or IPv6 network, such as "2001:db8::/64"
 
 if r.Method == http.MethodPost {
 	// ...

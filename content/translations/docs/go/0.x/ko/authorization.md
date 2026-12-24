@@ -262,7 +262,7 @@ func DeletePost(post *models.Post) auth.Ability[models.User] {
 			return auth.Deny("You do not own this post.")
 		}
 
-		commented, err := model.Query[models.Comment]().Where("post_id", "=", post.ID).Exists(ctx)
+		commented, err := model.Query[models.Comment]().WhereEq("post_id", post.ID).Exists(ctx)
 		if err != nil {
 			return err
 		}
@@ -303,7 +303,7 @@ import (
 )
 
 func Edit(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -316,7 +316,7 @@ func Edit(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -399,7 +399,7 @@ type UpdatePost struct {
 }
 
 func (UpdatePost) Authorize(r *web.Request) error {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return err
 	}
@@ -446,7 +446,7 @@ func CreateProject() auth.Ability[models.Team] {
 
 ```go
 func Store(r *web.Request) *web.Response {
-	team, err := model.FromRoute[models.Team](r, "team")
+	team, err := model.FromRoute[models.Team](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -499,29 +499,20 @@ func Publish(ctx context.Context, author *models.User, post *models.Post) error 
 <!-- ### With Inertia -->
 ### With Inertia
 
-<!-- With [Inertia](inertia.md), check the abilities in your handler and pass the results as props: -->
-[Inertia](inertia.md)에서는 핸들러에서 확인하고 props로 전달하세요.
+<!-- To show only the buttons a user may use, pass each ability's `Allowed` method as a [lazy Inertia prop](inertia.md#lazy-deferred-and-other-props). Inertia calls the method only when the page requests the prop, so a partial reload of `post` skips both checks: -->
+사용자가 사용할 수 있는 버튼만 표시하려면 각 권한의 `Allowed` 메서드를 [lazy Inertia prop](inertia.md#lazy-deferred-and-other-props)로 전달합니다. Inertia는 페이지에서 해당 프로퍼티를 요청할 때만 메서드를 호출하므로, `post`를 부분 리로드하면 두 검사를 모두 건너뜁니다:
 
 ```go
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	canUpdate, err := auth.Can(r, policies.UpdatePost(&post))
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	canDelete, err := auth.Can(r, policies.DeletePost(&post))
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	return inertia.Render("Posts/Show", inertia.Props{
-		"post": post,
-		"can":  map[string]bool{"update": canUpdate, "delete": canDelete},
+		"post":       post,
+		"can.update": policies.UpdatePost(&post).Allowed,
+		"can.delete": policies.DeletePost(&post).Allowed,
 	})
 }
 ```
@@ -531,15 +522,10 @@ func Show(r *web.Request) *web.Response {
 
 ```go
 func share(r *web.Request) (inertia.Props, error) {
-	canCreatePosts, err := auth.Can(r, policies.CreatePost())
-	if err != nil {
-		return nil, err
-	}
-
 	return inertia.Props{
 		"name":                         config.From(r).App.Name,
 		"auth.user":                    models.CurrentUser(r),
-		"auth.permissions.post.create": canCreatePosts,
+		"auth.permissions.post.create": policies.CreatePost().Allowed,
 	}, nil
 }
 ```

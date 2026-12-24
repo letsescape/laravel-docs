@@ -9,6 +9,186 @@
 
 ---
 
+<a name="v0-4-0"></a>
+<!-- ## v0.4.0 -->
+## v0.4.0
+
+<!-- ### Renamed relationship methods and functions -->
+### Renamed relationship methods and functions
+
+<!-- The [relationship methods](model-relationships.md#filtering-by-related-models) that accept a query callback now end in `Where`. Rename these calls without changing their arguments. The callback still accepts the same builder, so you can keep any ordering and limits on eager loads. -->
+쿼리 콜백을 받는 [relationship methods](model-relationships.md#filtering-by-related-models)는 이제 `Where`로 끝납니다. 인수는 변경하지 않고 이러한 호출의 이름을 바꾸세요. 콜백은 여전히 동일한 빌더를 받으므로 즉시 로딩에 적용한 정렬과 제한을 그대로 유지할 수 있습니다.
+
+<!--
+| Previous name | New name |
+| --- | --- |
+| `WithQuery` | `WithWhere` |
+| `WithCountQuery` | `WithCountWhere` |
+| `model.LoadQuery` | `model.LoadWhere` |
+| `model.LoadManyQuery` | `model.LoadManyWhere` |
+| `WhereHas` | `HasWhere` |
+| `OrWhereHas` | `OrHasWhere` |
+| `WhereDoesntHave` | `DoesntHaveWhere` |
+| `OrWhereDoesntHave` | `OrDoesntHaveWhere` |
+| `WhereHasCount` | `HasCountWhere` |
+-->
+| 이전 이름 | 새 이름 |
+| --- | --- |
+| `WithQuery` | `WithWhere` |
+| `WithCountQuery` | `WithCountWhere` |
+| `model.LoadQuery` | `model.LoadWhere` |
+| `model.LoadManyQuery` | `model.LoadManyWhere` |
+| `WhereHas` | `HasWhere` |
+| `OrWhereHas` | `OrHasWhere` |
+| `WhereDoesntHave` | `DoesntHaveWhere` |
+| `OrWhereDoesntHave` | `OrDoesntHaveWhere` |
+| `WhereHasCount` | `HasCountWhere` |
+
+<!-- Leave `WithQuery` on redirect responses and `WhereDoesntHaveRelation` on model queries unchanged. -->
+리다이렉트 응답의 `WithQuery`와 모델 쿼리의 `WhereDoesntHaveRelation`는 변경하지 않습니다.
+
+<!-- If you already chain `Has("posts").With("posts")`, you may replace both calls with `WithRequired("posts")`. When both queries use the same filter, `HasWhere("posts", published).WithWhere("posts", published)` becomes [`WithRequiredWhere("posts", published)`](model-relationships.md#constraining-eager-loads). -->
+이미 `Has("posts").With("posts")`를 체이닝하고 있다면 두 호출을 `WithRequired("posts")`로 대체할 수 있습니다. 두 쿼리에서 같은 필터를 사용하는 경우 `HasWhere("posts", published).WithWhere("posts", published)`는 [`WithRequiredWhere("posts", published)`](model-relationships.md#constraining-eager-loads)가 됩니다.
+
+<!-- ### Move relationship names to the end -->
+### Move relationship names to the end
+
+<!-- Move the relationship name to the last argument in these [model](model-relationships.md#creating-related-models) and [factory](factories.md#factory-relationships) calls. If exactly one compatible relationship matches the model type, you may omit the name. If several match, Laravel panics and lists the choices. -->
+다음 [model](model-relationships.md#creating-related-models) 및 [factory](factories.md#factory-relationships) 호출에서 연관관계 이름을 마지막 인수로 옮깁니다. 모델 타입과 일치하는 호환 연관관계가 정확히 하나라면 이름을 생략할 수 있습니다. 여러 개가 일치하면 Laravel이 패닉을 발생시키고 선택지를 나열합니다.
+
+<!--
+| Previous call | Explicit name | Inferred name |
+| --- | --- | --- |
+| `model.CreateRelated(r, &post, "comments", &comment)` | `model.CreateRelated(r, &post, &comment, "comments")` | `model.CreateRelated(r, &post, &comment)` |
+| `model.CreateManyRelated(r, &post, "comments", comments)` | `model.CreateManyRelated(r, &post, comments, "comments")` | `model.CreateManyRelated(r, &post, comments)` |
+| `model.Relate(&post, "comments", &comment)` | `model.Relate(&post, &comment, "comments")` | `model.Relate(&post, &comment)` |
+| `model.Associate(&post, "user", &user)` | `model.Associate(&post, &user, "user")` | `model.Associate(&post, &user)` |
+| `WhereBelongsTo("user", &user)` | `WhereBelongsTo(&user, "user")` | `WhereBelongsTo(&user)` |
+| `OrWhereBelongsTo("user", &user)` | `OrWhereBelongsTo(&user, "user")` | `OrWhereBelongsTo(&user)` |
+| `For("user", user)` | `For(user, "user")` | `For(user)` |
+| `Has("posts", 3, posts)` | `Has(3, posts, "posts")` | `Has(3, posts)` |
+| `HasOne("profile", profiles)` | `HasOne(profiles, "profile")` | `HasOne(profiles)` |
+| `HasWith("tags", 2, tags, pinned)` | `HasWith(2, tags, pinned, "tags")` | `HasWith(2, tags, pinned)` |
+-->
+| 이전 호출 | 명시적 이름 | 추론된 이름 |
+| --- | --- | --- |
+| `model.CreateRelated(r, &post, "comments", &comment)` | `model.CreateRelated(r, &post, &comment, "comments")` | `model.CreateRelated(r, &post, &comment)` |
+| `model.CreateManyRelated(r, &post, "comments", comments)` | `model.CreateManyRelated(r, &post, comments, "comments")` | `model.CreateManyRelated(r, &post, comments)` |
+| `model.Relate(&post, "comments", &comment)` | `model.Relate(&post, &comment, "comments")` | `model.Relate(&post, &comment)` |
+| `model.Associate(&post, "user", &user)` | `model.Associate(&post, &user, "user")` | `model.Associate(&post, &user)` |
+| `WhereBelongsTo("user", &user)` | `WhereBelongsTo(&user, "user")` | `WhereBelongsTo(&user)` |
+| `OrWhereBelongsTo("user", &user)` | `OrWhereBelongsTo(&user, "user")` | `OrWhereBelongsTo(&user)` |
+| `For("user", user)` | `For(user, "user")` | `For(user)` |
+| `Has("posts", 3, posts)` | `Has(3, posts, "posts")` | `Has(3, posts)` |
+| `HasOne("profile", profiles)` | `HasOne(profiles, "profile")` | `HasOne(profiles)` |
+| `HasWith("tags", 2, tags, pinned)` | `HasWith(2, tags, pinned, "tags")` | `HasWith(2, tags, pinned)` |
+
+<!-- In interfaces and explicit function types, move the name to the end and change its type from `string` to `...string`. The query builder's `Has("posts")` hasn't changed. -->
+인터페이스와 명시적 함수 타입에서는 이름을 끝으로 옮기고 타입을 `string`에서 `...string`로 변경합니다. 쿼리 빌더의 `Has("posts")`는 변경되지 않았습니다.
+
+<a name="attaching-and-detaching-models"></a>
+<!-- ### Attaching and detaching models -->
+### Attaching and detaching models
+
+<!-- When you pass models or pointers to [attach or detach](model-relationships.md#attaching-and-syncing-join-rows), omit the name if only one join-table relationship matches. For IDs, UUIDs, or multiple matching relationships, use the named form: -->
+[attach or detach](model-relationships.md#attaching-and-syncing-join-rows)에 모델이나 포인터를 전달할 때 일치하는 조인 테이블 연관관계가 하나뿐이면 이름을 생략합니다. ID, UUID 또는 일치하는 연관관계가 여러 개인 경우에는 이름을 지정하는 형식을 사용합니다:
+
+<!--
+| Before | With a name | With models alone |
+| --- | --- | --- |
+| `model.Attach(r, &post, "tags", tag)` | `model.AttachTo(r, &post, "tags", tag)` | `model.Attach(r, &post, tag)` |
+| `model.Detach(r, &post, "tags", tag)` | `model.DetachFrom(r, &post, "tags", tag)` | `model.Detach(r, &post, tag)` |
+| `posts.Attach("tags", tags...)` | `posts.AttachTo("tags", tags...)` | `posts.Attach(tags...)` |
+-->
+| 이전 | 이름을 지정한 경우 | 모델만 사용한 경우 |
+| --- | --- | --- |
+| `model.Attach(r, &post, "tags", tag)` | `model.AttachTo(r, &post, "tags", tag)` | `model.Attach(r, &post, tag)` |
+| `model.Detach(r, &post, "tags", tag)` | `model.DetachFrom(r, &post, "tags", tag)` | `model.Detach(r, &post, tag)` |
+| `posts.Attach("tags", tags...)` | `posts.AttachTo("tags", tags...)` | `posts.Attach(tags...)` |
+
+<!-- Check calls with string IDs even if your code compiles. `model.Attach(r, &post, "tags", "abc")` now treats both strings as related values and panics before writing. Use `model.AttachTo(r, &post, "tags", "abc")` instead. -->
+코드가 컴파일되더라도 문자열 ID를 사용하는 호출을 확인하세요. 이제 `model.Attach(r, &post, "tags", "abc")`은 두 문자열을 모두 연관된 값으로 취급하며 쓰기 전에 패닉이 발생합니다. 대신 `model.AttachTo(r, &post, "tags", "abc")`을 사용하세요.
+
+<!-- If you already use `AttachMissing` on the development branch, use `model.AttachMissing(r, &post, tags...)` or `model.AttachMissingTo(r, &post, "tags", ids...)`. Move the name to the end in `model.AttachMissingWith(r, &post, links, "tags")`. -->
+개발 브랜치에서 이미 `AttachMissing`을 사용하고 있다면 `model.AttachMissing(r, &post, tags...)` 또는 `model.AttachMissingTo(r, &post, "tags", ids...)`를 사용하세요. `model.AttachMissingWith(r, &post, links, "tags")`에서는 이름을 끝으로 옮기세요.
+
+<!-- Move the name to the end in `model.AttachWith(r, &post, links, "tags")`, `posts.AttachWith(links, "tags")`, and `model.UpdateJoinRow(r, &post, tag.ID, values, "tags")`. You may omit it when the map keys or the argument to `UpdateJoinRow` are models that identify one relationship. `Sync`, `SyncWith`, and `Toggle` still take the name first. -->
+`model.AttachWith(r, &post, links, "tags")`, `posts.AttachWith(links, "tags")`, `model.UpdateJoinRow(r, &post, tag.ID, values, "tags")`에서는 이름을 끝으로 옮기세요. 맵의 키 또는 `UpdateJoinRow`의 인수가 하나의 연관관계를 식별하는 모델이면 이름을 생략할 수 있습니다. `Sync`, `SyncWith`, `Toggle`은 여전히 이름을 첫 번째로 받습니다.
+
+<!-- ### Optional column, relationship, and route parameter names -->
+### Optional column, relationship, and route parameter names
+
+<!-- Existing calls to `Latest`, `Oldest`, and `FromRoute` still work. If you declare these methods in an interface or store them in a variable with an explicit function type, change the final `string` parameter to `...string`. The same applies to `model.FromRoute` and `model.Related`. -->
+기존 `Latest`, `Oldest`, `FromRoute` 호출은 여전히 동작합니다. 인터페이스에서 이 메서드를 선언하거나 명시적인 함수 타입을 가진 변수에 저장한다면 마지막 `string` 파라미터를 `...string`로 변경하세요. `model.FromRoute`와 `model.Related`에도 동일하게 적용됩니다.
+
+<!-- If `User` has only one relationship to `Post`, you may shorten `model.Related[Post](&user, "posts")` to [`model.Related[Post](&user)`](model-relationships.md#querying-related-models). If several relationships match, keep the name. -->
+`User`에 `Post`과의 연관관계가 하나뿐이라면 `model.Related[Post](&user, "posts")`를 [`model.Related[Post](&user)`](model-relationships.md#querying-related-models)로 줄일 수 있습니다. 일치하는 연관관계가 여러 개라면 이름을 유지하세요.
+
+<!-- ### Optional environment defaults -->
+### Optional environment defaults
+
+<!-- Existing calls to `env.String`, `env.Int`, and `env.Bool` still work. You may [omit the fallback](configuration.md#reading-environment-variables) when you want `""`, `0`, or `false`. If you declare these methods in an interface or use an explicit function type, make the fallback variadic. For example, change `String(string, string) string` to `String(string, ...string) string`. -->
+기존 `env.String`, `env.Int`, `env.Bool` 호출은 여전히 동작합니다. `""`, `0` 또는 `false`을 원할 때는 [omit the fallback](configuration.md#reading-environment-variables)할 수 있습니다. 인터페이스에서 이 메서드를 선언하거나 명시적인 함수 타입을 사용한다면 대체값을 가변 인수로 변경하세요. 예를 들어 `String(string, string) string`를 `String(string, ...string) string`로 변경하세요.
+
+<!-- ### Renamed validation method -->
+### Renamed validation method
+
+<!-- Replace `r.ValidateInInto(bag, &form, rules...)` with `r.ValidateIntoBag(bag, &form, rules...)`. The arguments and behavior are unchanged. -->
+`r.ValidateInInto(bag, &form, rules...)`를 `r.ValidateIntoBag(bag, &form, rules...)`로 교체하세요. 인수와 동작은 변경되지 않았습니다.
+
+<!-- ### Renamed request cleanup method -->
+### Renamed request cleanup method
+
+<!-- Replace `r.OnFinish(fn)` with [`r.AfterResponse(fn)`](context.md#running-work-after-the-response) for quick cleanup that runs after the HTTP response is flushed. Use [`laravel.OnFinish`](context.md#finish-callbacks) or `laravel.OnFinishFor` when you need a context-aware finish callback that runs before the response is sent or across commands, jobs, and scheduled tasks. -->
+HTTP 응답이 플러시된 후 실행되는 빠른 정리 작업에는 `r.OnFinish(fn)`를 [`r.AfterResponse(fn)`](context.md#running-work-after-the-response)로 교체하세요. 응답을 보내기 전이나 명령어, 잡, 예약된 작업 전반에서 실행되는 컨텍스트 인식 종료 콜백이 필요할 때는 [`laravel.OnFinish`](context.md#finish-callbacks) 또는 `laravel.OnFinishFor`을 사용하세요.
+
+<a name="v0-4-0-behavioral-changes"></a>
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<a name="tracking-loaded-relationships"></a>
+<!-- #### Embed `model.Model` to track loaded relationships -->
+#### Embed `model.Model` to track loaded relationships
+
+<!-- Embed `model.Model` by value in each model in `models/`, including `models.User`. You may upgrade one model at a time. Plain structs keep their previous behavior, and no database migration is required. -->
+`models.User`를 포함하여 `models/`의 각 모델에 `model.Model`를 값으로 임베드합니다. 모델을 한 번에 하나씩 업그레이드해도 됩니다. 일반 구조체는 기존 동작을 유지하며, 데이터베이스 마이그레이션은 필요하지 않습니다.
+
+<!-- For example, add the `go.laravel.com/model` import and the embedded field to `models/post.go`. Keep your existing columns, relationships, and tags: -->
+예를 들어 `models/post.go`에 `go.laravel.com/model` import와 임베디드 필드를 추가합니다. 기존 컬럼, 연관관계, 태그는 그대로 유지합니다:
+
+```go
+package models
+
+import "go.laravel.com/model"
+
+type Post struct {
+	model.Model
+
+	ID       int64  `json:"id"`
+	EditorID *int64 `json:"editor_id"`
+	Editor   *User  `json:"editor,omitzero" model:"belongs_to"`
+}
+```
+
+<!-- If you construct models by position, switch to named fields before adding the embed. For example, replace `Post{1, nil, nil}` with `Post{ID: 1}`. -->
+위치에 따라 모델을 생성한다면 임베드하기 전에 이름이 지정된 필드를 사용하도록 변경합니다. 예를 들어 `Post{1, nil, nil}`를 `Post{ID: 1}`로 바꿉니다.
+
+<!-- **What to search for:** `LoadMissing`, `LoadManyMissing`, `Refresh`, `model.Is`, and tests that assert which relationships appear in JSON or Inertia responses. -->
+**검색할 항목:** `LoadMissing`, `LoadManyMissing`, `Refresh`, `model.Is` 및 JSON 또는 Inertia 응답에 어떤 연관관계가 나타나는지 확인하는 테스트.
+
+<!--
+- If you check `post.Editor == nil` to decide whether to load the editor, use [`!post.RelationLoaded("editor")`](model-relationships.md#checking-whether-a-relationship-is-loaded) instead. A nil `post.Editor` can also mean the query found no editor.
+- `LoadMissing` and `LoadManyMissing` skip relationships that returned no match, even after you change the foreign key. If you relied on a second query, use `Load` or `LoadMany` instead. `Refresh` now queries those relationships again when it reloads the model.
+- With `json:"editor,omitzero"`, `web.JSON` and Inertia still omit an unloaded editor but now send `"editor": null` when no editor matched. Update clients to accept `null`. Go's `json.Marshal` still omits both nil values.
+- [`model.Is`](models.md#comparing-models) now compares connections as well as primary keys. If a test compares a database record with `Post{ID: 1}`, compare the IDs directly or fetch both models from the same connection.
+-->
+- editor를 로드할지 결정하기 위해 `post.Editor == nil`를 확인한다면 대신 [`!post.RelationLoaded("editor")`](model-relationships.md#checking-whether-a-relationship-is-loaded)를 사용합니다. `post.Editor`가 nil인 경우는 쿼리에서 editor를 찾지 못했다는 뜻일 수도 있습니다.
+- `LoadMissing`와 `LoadManyMissing`는 외래 키를 변경한 후에도 일치하는 결과가 없었던 연관관계를 건너뜁니다. 두 번째 쿼리에 의존했다면 대신 `Load` 또는 `LoadMany`를 사용합니다. 이제 `Refresh`는 모델을 다시 로드할 때 해당 연관관계를 다시 쿼리합니다.
+- `json:"editor,omitzero"`를 사용하면 `web.JSON`와 Inertia는 로드되지 않은 editor를 여전히 생략하지만, 일치하는 editor가 없을 때는 이제 `"editor": null`를 전송합니다. 클라이언트가 `null`를 허용하도록 업데이트합니다. Go의 `json.Marshal`는 여전히 두 nil 값을 모두 생략합니다.
+- [`model.Is`](models.md#comparing-models)는 이제 기본 키뿐만 아니라 연결도 비교합니다. 테스트에서 데이터베이스 레코드를 `Post{ID: 1}`와 비교한다면 ID를 직접 비교하거나 동일한 연결에서 두 모델을 모두 가져옵니다.
+
+---
+
 <a name="v0-3-0"></a>
 <!-- ## v0.3.0 -->
 ## v0.3.0
@@ -117,11 +297,13 @@ Laravel은 `EmailVerified` bool 필드나 `time.Time` 또는 `sql.NullTime` 타�
 <!--
 - **Fallbacks handle only `GET` and `HEAD`.** Any other request to an unknown path, such as a form posted to a page that doesn't exist, now gets a `404` without running the fallback or its middleware, so it no longer gets a `403` from `ValidateCSRFToken`. Under the API prefix, that `404` is JSON. If a fallback must accept other methods, such as one that forwards requests to another application, register it with `route.Any("/{path...}", ..)` instead.
 - **Mounted storage disks are regular routes.** `route:list` now shows each mounted local disk as `GET|HEAD|PUT /storage/{path...}` instead of an `ANY` fallback. The route names, such as `storage.public`, don't change.
+- **Generated ULIDs are now lowercase.** `str.ULID`, `factory.Faker.ULID`, and auto-generated `db:",ulid"` model keys now produce lowercase ULIDs such as `01arz3ndektsv4rrffq69g5fav` instead of uppercase. Existing uppercase keys still pass `routing.ULID` and `rule.ULID`, and they still match `model.Find`, `model.FromRoute`, and `WhereEq` when queried with their stored uppercase string. Update any tests or regular expressions that expect uppercase ULIDs. Existing rows remain uppercase while new rows are lowercase. On PostgreSQL and SQLite, text comparisons and sorting are case-sensitive, so a lowercased lookup doesn't match an uppercase row. To make all keys lowercase, run a migration that lowercases both the keys and the columns that reference them, such as `UPDATE posts SET id = lower(id)` and `UPDATE comments SET post_id = lower(post_id)`. Where a foreign key constraint checks those columns, drop it before the updates and add it back after them.
 - **Remove the CSRF workaround on the web fallback (optional).** If you added `.Without(middleware.ValidateCSRFToken{})` to the fallback in `routes/web.go`, remove it:
 -->
-- **폴백은 `GET`과 `HEAD`만 처리합니다.** 존재하지 않는 페이지에 폼을 전송하는 경우처럼 알 수 없는 경로에 대한 그 밖의 요청은 이제 폴백이나 그 미들웨어를 실행하지 않고 `404`를 반환하므로, 더 이상 `ValidateCSRFToken`에서 `403`을 받지 않습니다. API 접두사 아래에서는 해당 `404`가 JSON입니다. 요청을 다른 애플리케이션으로 전달하는 폴백처럼 다른 메서드도 허용해야 한다면 대신 `route.Any("/{path...}", ..)`으로 등록합니다.
-- **마운트된 스토리지 디스크는 일반 라우트입니다.** 이제 `route:list`은 마운트된 각 로컬 디스크를 `ANY` 폴백이 아닌 `GET|HEAD|PUT /storage/{path...}`로 표시합니다. `storage.public`과 같은 라우트 이름은 변경되지 않습니다.
-- **웹 폴백의 CSRF 우회 방법을 제거합니다(선택 사항).** `routes/web.go`의 폴백에 `.Without(middleware.ValidateCSRFToken{})`을 추가했다면 제거합니다:
+- **폴백은 `GET`와 `HEAD`만 처리합니다.** 존재하지 않는 페이지에 폼을 전송하는 경우처럼 알 수 없는 경로에 대한 그 밖의 요청은 이제 폴백이나 해당 미들웨어를 실행하지 않고 `404`를 반환하므로, 더 이상 `ValidateCSRFToken`에서 `403`를 반환하지 않습니다. API 접두사 아래에서 해당 `404`는 JSON입니다. 요청을 다른 애플리케이션으로 전달하는 폴백처럼 다른 메서드도 허용해야 한다면 대신 `route.Any("/{path...}", ..)`로 등록합니다.
+- **마운트된 스토리지 디스크는 일반 라우트입니다.** 이제 `route:list`는 마운트된 각 로컬 디스크를 `ANY` 폴백이 아닌 `GET|HEAD|PUT /storage/{path...}`로 표시합니다. `storage.public`과 같은 라우트 이름은 변경되지 않습니다.
+- **생성된 ULID가 이제 소문자입니다.** `str.ULID`, `factory.Faker.ULID` 및 자동 생성된 `db:",ulid"` 모델 키는 이제 대문자 대신 `01arz3ndektsv4rrffq69g5fav`와 같은 소문자 ULID를 생성합니다. 기존 대문자 키는 여전히 `routing.ULID`와 `rule.ULID`를 통과하며, 저장된 대문자 문자열로 쿼리할 때 `model.Find`, `model.FromRoute`, `WhereEq`와 계속 일치합니다. 대문자 ULID를 기대하는 테스트나 정규 표현식을 업데이트합니다. 기존 행은 대문자로 유지되고 새 행은 소문자가 됩니다. PostgreSQL과 SQLite에서는 텍스트 비교와 정렬이 대소문자를 구분하므로, 소문자로 조회하면 대문자 행과 일치하지 않습니다. 모든 키를 소문자로 바꾸려면 키와 이를 참조하는 `UPDATE posts SET id = lower(id)`, `UPDATE comments SET post_id = lower(post_id)` 등의 컬럼을 모두 소문자로 바꾸는 마이그레이션을 실행합니다. 해당 컬럼을 확인하는 외래 키 제약 조건이 있다면 업데이트 전에 제거하고 업데이트 후 다시 추가합니다.
+- **웹 폴백에서 CSRF 우회 코드를 제거합니다(선택 사항).** `routes/web.go`의 폴백에 `.Without(middleware.ValidateCSRFToken{})`를 추가했다면 제거합니다:
 
 ```go
 // Before

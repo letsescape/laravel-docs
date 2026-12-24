@@ -266,7 +266,7 @@ func Channels(channel *routing.Channels) {
 }
 
 func order(r *web.Request, user *models.User) (bool, error) {
-	order, err := model.FromRoute[models.Order](r, "order")
+	order, err := model.FromRoute[models.Order](r)
 	if err != nil {
 		return false, err
 	}
@@ -615,7 +615,7 @@ func (j ExportReport) Handle(ctx context.Context) error {
 ```go
 err := db.Transaction(r, func(ctx context.Context) error {
 	_, err := db.Table("orders").
-		Where("id", "=", 42).
+		WhereEq("id", 42).
 		Update(ctx, db.Values{"status": "shipped"})
 	if err != nil {
 		return err

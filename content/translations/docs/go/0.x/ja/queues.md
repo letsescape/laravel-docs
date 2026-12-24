@@ -19,6 +19,7 @@
     - [Database transactions](#jobs-and-database-transactions)
     - [Synchronous dispatching](#synchronous-dispatching)
     - [Dispatching jobs in bulk](#dispatching-jobs-in-bulk)
+    - [Unique jobs](#unique-jobs)
     - [Debounced jobs](#debounced-jobs)
 - [Retries and timeouts](#job-options)
     - [Limiting errors](#limiting-errors)
@@ -237,7 +238,7 @@ SQS の 15 分の上限を超える遅延も指定でき、Laravel が予定時�
 
 ```go
 func Ship(r *web.Request) *web.Response {
-	order, err := model.FromRoute[models.Order](r, "order")
+	order, err := model.FromRoute[models.Order](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -635,6 +636,70 @@ if _, err := queue.OnQueue("notifications").Bulk(r, notify); err != nil {
 <!-- `Bulk` returns the jobs' IDs in order. If pushing fails partway through, earlier jobs may already be queued. When you need to track a group of jobs together or run callbacks once they complete, use a [job batch](#job-batches) instead. -->
 `Bulk` はジョブの ID を順番に返します。途中で投入に失敗した場合、それ以前のジョブはすでにキューに入っている可能性があります。ジョブのグループをまとめて追跡する場合や、完了後にコールバックを実行する場合は、[job batch](#job-batches) を使います。
 
+<a name="unique-jobs"></a>
+<!-- ### Unique jobs -->
+### Unique jobs
+
+<!-- Sometimes you want to ensure that only one instance of a job is on the queue at any given time. Set `Unique: true` in `JobOptions` to prevent duplicate dispatches while an existing instance is waiting or running: -->
+ジョブのインスタンスが常にキュー内に1つだけ存在するようにしたい場合があります。`JobOptions`で`Unique: true`を設定すると、既存のインスタンスが待機中または実行中の間、重複したディスパッチを防げます。
+
+```go
+type UpdateSearchIndex struct{}
+
+func (UpdateSearchIndex) JobOptions() queue.Options {
+	return queue.Options{Unique: true}
+}
+
+func (UpdateSearchIndex) Handle(ctx context.Context) error {
+	// Update the search index...
+
+	return nil
+}
+```
+
+<!-- While `UpdateSearchIndex` is queued or running, Laravel silently ignores additional dispatches across all connections and queues. The lock is released automatically once the job finishes or fails permanently. -->
+`UpdateSearchIndex`がキューに入っている間、または実行中の間、Laravelはすべての接続とキューにわたって追加のディスパッチを通知せずに無視します。ジョブが完了するか、最終的に失敗すると、ロックは自動的に解放されます。
+
+<!--
+> [!WARNING]
+> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same default cache store (like `database` or `redis`).
+-->
+> [!WARNING]
+> 一意なジョブは[atomic cache locks](cache.md#atomic-locks)に依存するため、すべてのディスパッチャとワーカーが同じデフォルトのキャッシュストア（`database`や`redis`など）を共有する必要があります。
+
+<a name="unique-id-and-lock-duration"></a>
+<!-- #### Unique ID and lock duration -->
+#### Unique ID and lock duration
+
+<!-- By default, uniqueness applies to the job type as a whole. If you want to allow concurrent jobs for different records (for example, updating search indexes for different products at the same time), define a `UniqueID() string` method. You may also set `UniqueFor` instead of `Unique` to cap how long the lock is held: -->
+デフォルトでは、一意性はジョブの型全体に適用されます。異なるレコードに対するジョブの同時実行を許可する場合（たとえば、異なる製品の検索インデックスを同時に更新する場合）は、`UniqueID() string`メソッドを定義します。また、ロックの保持時間に上限を設けるには、`Unique`の代わりに`UniqueFor`を設定できます。
+
+```go
+type UpdateSearchIndex struct {
+	ProductID int64
+}
+
+func (UpdateSearchIndex) JobOptions() queue.Options {
+	return queue.Options{UniqueFor: time.Hour}
+}
+
+func (j UpdateSearchIndex) UniqueID() string {
+	return strconv.FormatInt(j.ProductID, 10)
+}
+
+func (j UpdateSearchIndex) Handle(ctx context.Context) error {
+	// Update the product's search index...
+
+	return nil
+}
+```
+
+<!-- With `UniqueFor: time.Hour`, Laravel ignores duplicate dispatches for the same product until the job finishes, fails permanently, or an hour passes (including delays and retries). Setting a lock duration also prevents a lost or cleared job from holding the lock indefinitely. -->
+`UniqueFor: time.Hour`を設定すると、Laravelはジョブが完了するか、最終的に失敗するか、または1時間が経過するまで、同じ製品に対する重複したディスパッチを無視します（遅延とリトライを含みます）。ロックの保持時間を設定すると、失われたジョブや削除されたジョブがロックを無期限に保持することも防げます。
+
+<!-- Jobs dispatched inside a [chain](#job-chains) release their lock before the next job in the chain is dispatched; if the next job's lock is already held, the remainder of the chain is skipped. Jobs in [batches](#job-batches) and direct `DispatchSync` calls bypass uniqueness. If you want to keep the *latest* dispatch rather than the first, use a [debounced job](#debounced-jobs) instead. -->
+[chain](#job-chains)内でディスパッチされたジョブは、チェーン内の次のジョブがディスパッチされる前にロックを解放します。次のジョブのロックがすでに保持されている場合、チェーンの残りはスキップされます。[batches](#job-batches)内のジョブと直接の`DispatchSync`呼び出しは、一意性の制約を受けません。最初のディスパッチではなく*最新の*ディスパッチを保持したい場合は、代わりに[debounced job](#debounced-jobs)を使用してください。
+
 <a name="debounced-jobs"></a>
 <!-- ### Debounced jobs -->
 ### Debounced jobs
@@ -705,19 +770,21 @@ func (ProcessPodcast) JobOptions() queue.Options {
 | `Timeout` | Maximum duration for a single attempt | 60 seconds |
 | `RetryFor` | Time window after dispatch during which the job may be retried, replacing `Tries` | No limit |
 | `MaxErrors` | Maximum failed attempts before [stopping retries](#limiting-errors) | Governed by `Tries` |
+| `Unique`, `UniqueFor` | Ignore duplicate dispatches of [unique jobs](#unique-jobs) | Accept duplicates |
 | `DebounceFor`, `MaxWait` | Deduplication window for [debounced jobs](#debounced-jobs) | Not debounced |
 | `FailWhenMissingModels` | Fails the job when [a model row is missing](#models-in-jobs) | Deletes the job |
 -->
 | オプション | 説明 | デフォルト |
 | --- | --- | --- |
-| `Queue` | ディスパッチ時に `OnQueue` を呼び出さない場合のデフォルトキュー | 接続のデフォルトキュー |
-| `Tries` | キューに戻す場合を含む最大試行回数 | `1` |
-| `Backoff` | 各再試行までの待機時間 | 遅延なし |
-| `Timeout` | 1 回の試行の最大実行時間 | 60 秒 |
-| `RetryFor` | `Tries` に代わり、ディスパッチ後にジョブを再試行できる期間 | 制限なし |
-| `MaxErrors` | [stopping retries](#limiting-errors)までの最大失敗回数 | `Tries`によって決まる |
-| `DebounceFor`, `MaxWait` | [debounced jobs](#debounced-jobs) の重複排除期間 | デバウンスなし |
-| `FailWhenMissingModels` | [a model row is missing](#models-in-jobs) の場合にジョブを失敗にする | ジョブを削除する |
+| `Queue` | ディスパッチ時に`OnQueue`を呼び出さない場合のデフォルトキュー | 接続のデフォルトキュー |
+| `Tries` | キューへの戻しを含む最大試行回数 | `1` |
+| `Backoff` | 各再試行前の待機時間 | 遅延なし |
+| `Timeout` | 1回の試行の最大実行時間 | 60秒 |
+| `RetryFor` | ジョブを再試行できるディスパッチ後の期間。`Tries`の代わりに使用 | 制限なし |
+| `MaxErrors` | [stopping retries](#limiting-errors)までの最大失敗回数 | `Tries`に従う |
+| `Unique`、`UniqueFor` | [unique jobs](#unique-jobs)の重複したディスパッチを無視 | 重複を受け入れる |
+| `DebounceFor`、`MaxWait` | [debounced jobs](#debounced-jobs)の重複排除期間 | デバウンスなし |
+| `FailWhenMissingModels` | [a model row is missing](#models-in-jobs)の場合にジョブを失敗させる | ジョブを削除する |
 
 <!-- The worker calls `JobOptions` on the job it reads from the queue, so updating the method applies to jobs already sitting on the queue once you deploy the new code. Because the method receives the job, it may also return options from the job's fields, like a `Tries` value that the dispatching code chose. -->
 ワーカーはキューから読み取ったジョブの`JobOptions`を呼び出すため、このメソッドを更新すると、新しいコードをデプロイした時点で、すでにキューにあるジョブにも変更が適用されます。このメソッドはジョブを受け取るため、ディスパッチするコードが選択した`Tries`の値など、ジョブのフィールドに基づくオプションを返すこともできます。
@@ -968,7 +1035,7 @@ func (j SendNewsletter) Middleware() []queue.Middleware {
 
 ```go
 func Publish(r *web.Request) *web.Response {
-	podcast, err := model.FromRoute[models.Podcast](r, "podcast")
+	podcast, err := model.FromRoute[models.Podcast](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -1549,6 +1616,9 @@ laravel queue:retry 01a1cd68-56b9-7d71-b378-e1ee2d238aa1
 laravel queue:retry all
 ```
 
+<!-- When you retry a [unique job](#unique-jobs), Laravel takes a fresh lock. If another dispatch holds the lock, `queue:retry` leaves the failed job in place so you can retry it later. -->
+[unique job](#unique-jobs)を再試行すると、Laravelは新たにロックを取得します。別のディスパッチがロックを保持している場合、`queue:retry`は失敗したジョブをそのまま残すため、後で再試行できます。
+
 <!-- To delete a single failed job, pass its ID to `queue:forget`. To clear the entire table, run `queue:flush`, or pass `--hours=48` to delete only jobs that failed more than 48 hours ago. You may [schedule](scheduling.md) `queue:flush` to keep the table manageable: -->
 失敗ジョブを一つ削除するには `queue:forget` に ID を渡します。テーブル全体を空にするには `queue:flush` を実行し、失敗から 48 時間を超えたものだけ削除するには `--hours=48` を渡します。テーブルの規模を管理するため、`queue:flush` を [schedule](scheduling.md) できます。
 
@@ -1564,6 +1634,9 @@ laravel queue:flush --hours=48
 laravel queue:clear database --queue=emails
 ```
 
+<!-- Because clearing can't be undone, `queue:clear` asks for confirmation in production. Pass `--force` to skip the prompt. -->
+クリアは元に戻せないため、本番環境では`queue:clear`が確認を求めます。確認を省略するには、`--force`を渡します。
+
 <!--
 > [!NOTE]
 > When using [Laravel Cloud managed queues](#laravel-cloud), permanently failed jobs are tracked in the Laravel Cloud dashboard rather than your database's `failed_jobs` table. You can inspect error details and payloads, retry individual or bulk failed jobs, and delete failed records directly from the dashboard without running commands against your server.
@@ -1578,8 +1651,8 @@ laravel queue:clear database --queue=emails
 <!-- Workers dispatch [events](events.md) as they process jobs, so you may record how long jobs take or report failed jobs to a service of your own. Both `queue.JobProcessed` and `queue.JobFailed` have a `Job` field of type `queue.JobInfo` describing the job: its `ID`, `Name`, `Connection`, `Queue`, and `Attempt` number, starting at 1. -->
 ワーカーはジョブ処理時に [events](events.md) をディスパッチするため、所要時間の記録や独自サービスへの失敗報告ができます。`queue.JobProcessed` と `queue.JobFailed` はどちらも、ジョブを表す `queue.JobInfo` 型の `Job` フィールドを持ちます。そこには `ID`、`Name`、`Connection`、`Queue`、1 から始まる `Attempt` 番号が含まれます。
 
-<!-- `JobProcessed` fires after every attempt with `Duration` and `Outcome`, which is one of `queue.Succeeded`, `queue.Released`, `queue.Deleted`, `queue.Debounced`, `queue.MissingModels`, `queue.Retrying`, or `queue.Failed`. A job the worker deleted because [a model's row was deleted](#models-in-jobs) reports `queue.MissingModels`, so you may count or alert on those jobs without failing them. For example, this listener logs a warning whenever a job takes longer than 30 seconds: -->
-`JobProcessed` は試行ごとに `Duration` と `Outcome` を伴って発生します。結果は `queue.Succeeded`、`queue.Released`、`queue.Deleted`、`queue.Debounced`、`queue.MissingModels`、`queue.Retrying`、`queue.Failed` のいずれかです。[a model's row was deleted](#models-in-jobs) により削除したジョブは `queue.MissingModels` を報告するため、失敗させずに集計や通知ができます。たとえば次のリスナはジョブが 30 秒を超えるたびに警告を記録します。
+<!-- `JobProcessed` fires after every attempt with `Duration` and `Outcome`, which is one of `queue.Succeeded`, `queue.Released`, `queue.Deleted`, `queue.Debounced`, `queue.MissingModels`, `queue.Retrying`, or `queue.Failed`. For `queue.Retrying` and `queue.Failed` outcomes, and for `queue.Released` when a rate limit releases the job, `Err` is non-nil with that error. Otherwise, `Err` is `nil`. A job the worker deleted because [a model's row was deleted](#models-in-jobs) reports `queue.MissingModels`, so you may count or alert on those jobs without failing them. For example, this listener logs a warning whenever a job takes longer than 30 seconds: -->
+`JobProcessed`は各試行の後に`Duration`と`Outcome`を伴って発火します。後者は`queue.Succeeded`、`queue.Released`、`queue.Deleted`、`queue.Debounced`、`queue.MissingModels`、`queue.Retrying`、`queue.Failed`のいずれかです。結果が`queue.Retrying`または`queue.Failed`の場合、およびレート制限によってジョブがキューに戻されたときの`queue.Released`の場合、`Err`はnilではなく、そのエラーが設定されます。それ以外の場合、`Err`は`nil`です。[a model's row was deleted](#models-in-jobs)のためにワーカーが削除したジョブは`queue.MissingModels`を報告するため、ジョブを失敗させることなく、これらのジョブをカウントしたりアラートを出したりできます。たとえば、次のリスナはジョブに30秒を超える時間がかかるたびに警告をログに記録します。
 
 ```go
 // listeners/warn_about_slow_jobs.go
@@ -1830,8 +1903,8 @@ func (j *Job) ack(ctx context.Context, body map[string]any) (ackResult, error) {
 Register: func(app *laravel.Registrar) error {
 	app.QueueConnection("cloudflare", queue.Connection{
 		Driver: cloudflare.New(
-			app.Env().String("CLOUDFLARE_ACCOUNT_ID", ""),
-			app.Env().String("CLOUDFLARE_API_TOKEN", ""),
+			app.Env().String("CLOUDFLARE_ACCOUNT_ID"),
+			app.Env().String("CLOUDFLARE_API_TOKEN"),
 		),
 		Queue: "emails-queue-id",
 	})
@@ -1919,8 +1992,8 @@ func TestUploadingAPodcastQueuesItForProcessing(t *testing.T) {
 <!-- The match function receives a `queuetest.Job`, which holds the job in `Job` along with its `ID`, `Connection`, `Queue`, and `Delay`. `Connection` reflects the connection requested at dispatch, and `Delay` is a `time.Duration`, so you may compare it directly (`job.Delay == 10*time.Minute`). You may also assert with `AssertNotPushed[T]()`, which takes the same optional match function, and `AssertNothingPushed()`, and `Pushed[T]()` returns the recorded jobs of a type. -->
 マッチ関数は `queuetest.Job` を受け取ります。これは、ジョブを `Job` に保持し、その `ID`、`Connection`、`Queue`、`Delay` も保持します。`Connection` はディスパッチ時に要求された接続を反映し、`Delay` は `time.Duration` なので、直接比較できます（`job.Delay == 10*time.Minute`）。同じ任意のマッチ関数を受け取る `AssertNotPushed[T]()` や、`AssertNothingPushed()` を使ってアサーションを行うこともできます。また、`Pushed[T]()` は、ある型の記録されたジョブを返します。
 
-<!-- The fake respects database transactions and records jobs only after commit. It also stores and reads back each job as the queue would, so a job the queue can't store fails your test immediately. -->
-フェイクはデータベーストランザクションに従い、コミット後にのみジョブを記録します。また、キューと同じように各ジョブを保存して読み戻すため、キューが保存できないジョブがあると、テストは即座に失敗します。
+<!-- The fake respects database transactions and records jobs only after commit. It also tracks [unique jobs](#unique-jobs) without taking locks in your application's cache, and stores and reads back each job as the queue would, so a job the queue can't store fails your test immediately. -->
+フェイクはデータベーストランザクションを尊重し、コミット後にのみジョブを記録します。また、アプリケーションのキャッシュでロックを取得せずに[unique jobs](#unique-jobs)を追跡し、キューと同じ方法で各ジョブを保存して読み戻します。そのため、キューに保存できないジョブがあると、テストはすぐに失敗します。
 
 <!-- To fake only specific job types, or fake everything except certain jobs, pass `queuetest.Only` or `queuetest.Except` with a value of each type. Unfaked jobs dispatch normally: -->
 特定のジョブ型だけをフェイクにする場合や、特定のジョブ以外をすべてフェイクにする場合は、各型の値とともに `queuetest.Only` または `queuetest.Except` を渡します。フェイクにしないジョブは通常どおりディスパッチされます。
@@ -2031,6 +2104,21 @@ queued.AssertBatched(func(batch queue.Batched) bool {
 
 <!-- Inside the match function, you may also inspect the batch's `Then`, `Catch`, and `Finally` callbacks and `AllowFailures`. Call `queued.AssertBatchCount(n)` to check how many batches were dispatched, or `queued.AssertNothingBatched()` to verify no batches were. -->
 マッチ関数内では、バッチの `Then`、`Catch`、`Finally` コールバックと `AllowFailures` も確認できます。ディスパッチしたバッチ数を調べるには `queued.AssertBatchCount(n)` を、ゼロ件を確認するには `queued.AssertNothingBatched()` を呼びます。
+
+<!-- When you want to assert on the jobs inside a batch without indexing into `batch.Jobs` or unwrapping chains by hand, use `AssertBatchedJob` or `AssertBatchedJobTimes`. These assertions search every dispatched batch and flatten any chains inside a batch: -->
+`batch.Jobs`をインデックスで参照したり、チェーンを手動で展開したりせずにバッチ内のジョブをアサートしたい場合は、`AssertBatchedJob`または`AssertBatchedJobTimes`を使用します。これらのアサーションは、ディスパッチされたすべてのバッチを検索し、バッチ内のチェーンをすべてフラット化します。
+
+```go
+queued.AssertBatchedJob[jobs.ImportCsv]()
+queued.AssertBatchedJobTimes[jobs.ImportCsv](3)
+
+queued.AssertBatchedJob(func(job jobs.ImportCsv) bool {
+	return job.From == 1 && job.To == 100
+})
+```
+
+<!-- You may also call `BatchedJobs[T]()` to retrieve every batched job of a type in dispatch order. -->
+`BatchedJobs[T]()`を呼び出して、ある型のバッチに含まれるすべてのジョブをディスパッチ順に取得することもできます。
 
 <!-- Because the fake doesn't run batch callbacks, you may test a callback by calling its method directly with `client.Context()`, building a `*queue.Batch` when the method takes one: -->
 フェイクはバッチのコールバックを実行しないため、`client.Context()` でメソッドを直接呼んでテストできます。メソッドが `*queue.Batch` を受け取る場合は、それを作成して渡します。

@@ -48,7 +48,7 @@
 
 Laravel includes a built-in object-relational mapper (ORM) for working with your database using plain Go structs. Each database table has a corresponding model that lets you query, insert, update, and delete records cleanly without writing boilerplate SQL.
 
-A model is a Go struct where each field maps to a column and each instance represents a row. Models build on the same [query builder](queries.md) used for raw tables and require no base struct or code generation.
+A model is a Go struct that represents a row in a database table. Embed `model.Model` so Laravel tracks which connection returned the row and which [relationships](model-relationships.md#reading-loaded-relationships) you've loaded. You define the columns yourself, including the primary key and timestamps.
 
 Before getting started, [configure your database](database.md#configuration) and create the model's table with a [migration](migrations.md). Models live in your application's `models` package, one file per model, alongside the included `User` model:
 
@@ -56,9 +56,15 @@ Before getting started, [configure your database](database.md#configuration) and
 // models/post.go
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 type Post struct {
+	model.Model
+
 	ID          int64      `json:"id"`
 	UserID      int64      `json:"user_id"`
 	Title       string     `json:"title"`
@@ -106,7 +112,9 @@ func Index(r *web.Request) *web.Response {
 <a name="declaring-models"></a>
 ## Declaring models
 
-A model is a Go struct with an `ID` field and a field for each [column](#defining-fields). Each field's Go type determines how its column is read and written, and nullable columns are pointers (`*T`).
+Declare an `ID` field and a field for each additional [column](#defining-fields). Each field's Go type determines how Laravel reads and writes the column. The embedded `model.Model` adds no database columns or JSON fields.
+
+You may also query and save a struct without `model.Model`. In that case, Laravel can only tell a relationship was loaded when its field is non-nil, and `model.Is` compares primary keys alone.
 
 Models serialize to JSON using standard `json` struct tags. To control which fields appear in JSON and Inertia responses, check out [Serializing models](#serializing-models).
 
@@ -123,6 +131,8 @@ Laravel infers table and column names by convention, so most models require no o
 
 ```go
 type Person struct {
+	model.Model
+
 	ID    int64  `json:"id"`
 	Admin bool   `json:"admin" db:"is_admin"`
 	Notes string `json:"-" db:"-"`
@@ -151,7 +161,7 @@ If you set a `uuid.UUID`, `db:",uuid"`, or `db:",ulid"` key yourself before crea
 <a name="defining-fields"></a>
 ### Defining fields
 
-Each field on a model struct corresponds to a column in its database table. Use pointers (`*T`) for nullable columns, and tag columns that have a database default value with `db:",default"` so you can omit them when creating records.
+Use pointers (`*T`) for nullable columns, and tag columns that have a database default value with `db:",default"` so you can omit them when creating records.
 
 For example, an `Invoice` model might combine numbers, exact decimals, calendar dates, IP addresses, and timestamps:
 
@@ -165,10 +175,13 @@ import (
 	"uuid"
 
 	"go.laravel.com/date"
+	"go.laravel.com/model"
 	"go.laravel.com/numeric"
 )
 
 type Invoice struct {
+	model.Model
+
 	ID         uuid.UUID       `json:"id"`
 	Number     string          `json:"number"`
 	Subtotal   numeric.Decimal `json:"subtotal"`
@@ -209,6 +222,8 @@ Tag those fields with `db:",default"`. When a tagged field holds its zero value,
 
 ```go
 type Order struct {
+	model.Model
+
 	ID        int64     `json:"id"`
 	Status    string    `json:"status" db:",default"`
 	CreatedAt time.Time `json:"created_at"`
@@ -236,6 +251,8 @@ To store an enum in a text column, define a string type with constants for each 
 // models/customer.go
 package models
 
+import "go.laravel.com/model"
+
 type Plan string
 
 const (
@@ -244,6 +261,8 @@ const (
 )
 
 type Customer struct {
+	model.Model
+
 	ID    int64  `json:"id"`
 	Email string `json:"email"`
 	Plan  Plan   `json:"plan"`
@@ -265,13 +284,15 @@ type Preferences struct {
 }
 
 type User struct {
+	model.Model
+
 	ID          int64                `json:"id"`
 	Email       string               `json:"email"`
 	Preferences db.JSON[Preferences] `json:"preferences"`
 }
 ```
 
-`model.Create` serializes the value as JSON, and reading the model decodes it into `user.Preferences.V`. To update a single nested key in place without replacing the entire JSON document, use arrow notation (`column->key`) in [`model.Update`](#updating-models). Calling `model.Update` writes the change in SQL and reloads the column on the struct, while calling `Update` on a query updates all matching rows in a single statement:
+`model.Create` serializes the value as JSON, and reading the model decodes it into `user.Preferences.V`. In `model.Update`, `model.Query[T]().Update`, `model.FirstOrCreate`, and `model.UpdateOrCreate`, you can pass the wrapped value (or a pointer to one, or a `validation.Sometimes` field) directly in `db.Values` without wrapping it in `db.NewJSON`. To update a single nested key in place without replacing the entire JSON document, use arrow notation (`column->key`) in [`model.Update`](#updating-models). Calling `model.Update` writes the change in SQL and reloads the column on the struct, while calling `Update` on a query updates all matching rows in a single statement:
 
 ```go
 err := model.Update(r, &user, db.Values{"preferences->theme": "dark"})
@@ -304,6 +325,8 @@ type Money struct {
 }
 
 type Order struct {
+	model.Model
+
 	ID       int64 `json:"id"`
 	Total    Money `json:"total" db:",embed"`
 	Refunded Money `json:"refunded" db:"refund,embed"`
@@ -556,12 +579,13 @@ func By(userID int64) func(*model.Builder[Post]) *model.Builder[Post] {
 }
 ```
 
-To apply a clause conditionally based on runtime input, use `When`:
+Use [`WhereContainsIf`](queries.md#conditional-clauses) to search titles only when the visitor enters a search term. Laravel treats `%` and `_` as ordinary characters. To apply several clauses together, use `When`:
 
 ```go
 posts, err := model.Query[models.Post]().
-	When(search != "", func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
-		return q.WhereLike("title", "%"+search+"%", false)
+	WhereContainsIf(search != "", "title", search).
+	When(publishedOnly, func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
+		return q.WhereNotNull("published_at").Latest("published_at")
 	}).
 	Get(r)
 ```
@@ -608,10 +632,10 @@ posts, err := model.Query[models.Post]().
 	Get(r)
 ```
 
-`Latest` and `Oldest` sort by a timestamp column in descending or ascending order:
+`Latest()` and `Oldest()` sort by `created_at`, newest or oldest first. To sort by another column, pass its name, as in `Latest("published_at")`:
 
 ```go
-posts, err := model.Query[models.Post]().Latest("created_at").Limit(10).Get(r)
+posts, err := model.Query[models.Post]().Latest().Limit(10).Get(r)
 ```
 
 To order models by a value from another table (for example, sorting users by their most recent login), pass a scalar [`db.Table`](queries.md) subquery to `OrderBySub` or `OrderBySubDesc`:
@@ -632,7 +656,11 @@ To sort rows in a custom domain order rather than alphabetically or numerically 
 // models/ticket.go
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 type Priority string
 
@@ -644,6 +672,8 @@ const (
 )
 
 type Ticket struct {
+	model.Model
+
 	ID        int64     `json:"id"`
 	Priority  Priority  `json:"priority"`
 	CreatedAt time.Time `json:"created_at"`
@@ -676,12 +706,14 @@ for _, comment := range post.Comments {
 }
 ```
 
-`model.Is` compares primary keys and ignores in-memory field changes, returning `false` when either pointer is `nil` or either model has a zero ID. To compare field values in tests, use `==` or `cmp.Diff`.
+`model.Is` compares the primary keys and the database connections that returned the records. For example, a user from your archive database and a user from your main database may both have an ID of `1`. Laravel treats them as different users. A transaction and its parent connection count as the same connection.
+
+Changing a field such as `Name` doesn't affect the comparison. `model.Is` returns `false` if either pointer is `nil`, either ID is zero, or only one model has a recorded connection. The connection you pass through the context still determines where subsequent queries run.
 
 <a name="finding-a-model-from-a-route"></a>
 ## Finding a model from a route
 
-For routes that reference a model by key (like `/posts/{post}`), `model.FromRoute` parses the route parameter and loads the matching record:
+`model.FromRoute` uses the snake-case name of the model type as the route parameter. For example, `BlogPost` reads `{blog_post}`. Here's how to load a `Post` from `/posts/{post}`:
 
 ```go
 // routes/web.go
@@ -690,7 +722,7 @@ route.Get("/posts/{post}", posts.Show).Name("posts.show")
 
 ```go
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -698,6 +730,8 @@ func Show(r *web.Request) *web.Response {
 	return inertia.Render("Posts/Show", inertia.Props{"post": post})
 }
 ```
+
+If the parameter has another name, pass it explicitly, as in `model.FromRoute[models.Post](r, "article")` for `/articles/{article}`.
 
 `FromRoute` parses the parameter into the type of the model's `ID` field and returns `*db.NotFoundError` (a `404` response) when parsing fails or no row matches. When you already have a typed key (like `post.UserID`), call `model.Find` directly:
 
@@ -718,7 +752,7 @@ func (Post) RouteKeyName() string { return "slug" }
 URL generation respects `RouteKeyName` automatically when you pass the model:
 
 ```go
-return web.RedirectRoute("posts.show", "post", &post) // /posts/hello-world
+return web.RedirectRoute("posts.show", &post) // /posts/hello-world
 ```
 
 To bind by another column on a single route while keeping `id` elsewhere, name the column after a colon in the route path:
@@ -733,7 +767,7 @@ You can also specify the column explicitly with `model.FromRouteBy`, or scope th
 ```go
 post, err := model.FromRouteBy[models.Post](r, "post", "slug")
 
-post, err = model.Query[models.Post]().Scope(models.Published).FromRoute(r, "post")
+post, err = model.Query[models.Post]().Scope(models.Published).FromRoute(r)
 ```
 
 <a name="nested-models"></a>
@@ -743,12 +777,12 @@ For nested routes such as `/users/{user}/posts/{post}`, resolve the child throug
 
 ```go
 func Show(r *web.Request) *web.Response {
-	user, err := model.FromRoute[models.User](r, "user")
+	user, err := model.FromRoute[models.User](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	post, err := model.Related[models.Post](&user, "posts").FromRoute(r, "post")
+	post, err := model.Related[models.Post](&user).FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -756,6 +790,8 @@ func Show(r *web.Request) *web.Response {
 	return inertia.Render("Posts/Show", inertia.Props{"user": user, "post": post})
 }
 ```
+
+If `User` has more than one relationship to `Post`, pass the relationship name to `Related`. You may also name the route parameter explicitly. For example, `model.Related[models.Post](&user, "published_posts").FromRoute(r, "article")` looks up `{article}` among the user's published posts.
 
 This works across `belongs_to_many` relationships too (for example, `/teams/{team}/members/{user}`), matching only members of that team.
 
@@ -770,7 +806,7 @@ if err := model.Create(r, &post); err != nil {
 	return web.Fail(err)
 }
 
-return web.RedirectRoute("posts.show", "post", &post)
+return web.RedirectRoute("posts.show", &post)
 ```
 
 When an insert violates a unique constraint (like a duplicate email address), `db.IsUniqueViolation(err)` returns `true` so you can return a friendly validation error instead of failing the request.
@@ -815,7 +851,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", &post)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
@@ -850,6 +886,8 @@ To retrieve a record matching a set of attributes or create it if no matching ro
 ```go
 // models/tag.go
 type Tag struct {
+	model.Model
+
 	ID        int64     `json:"id"`
 	Slug      string    `json:"slug"`
 	Name      string    `json:"name"`
@@ -946,7 +984,7 @@ import (
 )
 
 func Update(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -960,7 +998,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", &post)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
@@ -1109,7 +1147,7 @@ To delete a model instance, pass it to `model.Delete`. If the row has already be
 
 ```go
 func Destroy(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -1141,7 +1179,7 @@ Every function in the `model` package executes against the database connection c
 
 ```go
 func Vote(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -1174,6 +1212,8 @@ To hide sensitive columns such as password hashes, remember tokens, or internal 
 ```go
 // models/user.go
 type User struct {
+	model.Model
+
 	ID            int64     `json:"id"`
 	Name          string    `json:"name"`
 	Email         string    `json:"email"`
@@ -1195,7 +1235,7 @@ type PublicProfile struct {
 }
 
 func Show(r *web.Request) *web.Response {
-	user, err := model.FromRoute[models.User](r, "user")
+	user, err := model.FromRoute[models.User](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -1220,11 +1260,14 @@ import (
 	"time"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 )
 
 var ErrLocked = errors.New("the article is locked")
 
 type Article struct {
+	model.Model
+
 	ID        int64     `json:"id"`
 	Title     string    `json:"title"`
 	Slug      string    `json:"slug"`
@@ -1375,7 +1418,7 @@ In your tests, seed records with [factories](factories.md), exercise your routes
 func TestUsersCanDeleteTheirPosts(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	post := client.Create(factories.Post.For("user", user))
+	post := client.Create(factories.Post.For(user))
 
 	client.ActingAs(&user).Delete(fmt.Sprintf("/posts/%d", post.ID)).AssertRedirect("/posts")
 

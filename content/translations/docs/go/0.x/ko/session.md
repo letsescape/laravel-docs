@@ -108,8 +108,8 @@ func createSessionsTable(ctx context.Context) error {
 }
 ```
 
-<!-- If your users use UUIDs as primary keys, create the table with `schema.Create` and define `user_id` with `table.UUID("user_id")` instead. Each row records the signed-in user's ID, IP address, and user agent from the session's most recent request, which makes it possible to display a list of active devices to your users. -->
-사용자의 기본 키가 UUID라면 `schema.Create`로 테이블을 생성하고 `user_id`를 `table.UUID("user_id")`로 정의하세요. 각 행에는 세션의 가장 최근 요청에서 가져온 로그인 사용자의 ID, IP 주소, 사용자 에이전트가 기록됩니다. 이를 사용해 사용자에게 활성 기기 목록을 보여줄 수 있습니다.
+<!-- The helper defines `user_id` with `table.ForeignID("user_id").Nullable().Index()`, matching the default `users.id` type without adding a foreign key constraint. If your users use UUIDs as primary keys, create the table with `schema.Create` and define `user_id` with `table.UUID("user_id")` instead. Each row records the signed-in user's ID, IP address, and user agent from the session's most recent request, which makes it possible to display a list of active devices to your users. -->
+이 헬퍼는 외래 키 제약 조건을 추가하지 않고 기본 `users.id` 타입에 맞춰 `user_id`을 `table.ForeignID("user_id").Nullable().Index()`로 정의합니다. 사용자가 기본 키로 UUID를 사용하는 경우에는 대신 `schema.Create`로 테이블을 생성하고 `user_id`를 `table.UUID("user_id")`로 정의합니다. 각 행에는 세션의 가장 최근 요청에서 로그인한 사용자의 ID, IP 주소, 사용자 에이전트가 기록되므로 사용자에게 활성 기기 목록을 표시할 수 있습니다.
 
 <!-- By default, the `database` driver uses your default [database connection](database.md#configuration) and a table named `sessions`. To use a [different connection](database.md#using-more-than-one-database) or table name, set `SESSION_CONNECTION` or `SESSION_TABLE`. -->
 기본적으로 `database` 드라이버는 기본 [database connection](database.md#configuration)과 `sessions`라는 테이블을 사용합니다. [different connection](database.md#using-more-than-one-database)이나 다른 테이블 이름을 사용하려면 `SESSION_CONNECTION` 또는 `SESSION_TABLE`을 설정하세요.
@@ -146,8 +146,8 @@ SESSION_DRIVER=redis
 <!-- ## Interacting with the session -->
 ## Interacting with the session
 
-<!-- To read or write session data in a handler, call `r.Session()` on the request: -->
-핸들러에서 세션 데이터를 읽거나 쓰려면 요청에서 `r.Session()`을 호출하세요.
+<!-- To read or write session data in a handler, call `r.Session()` on the request. The `Value` method reads an item as the type you name in brackets and tells you whether it succeeded. For example, this handler reads the user's preferred theme as a string and uses the light theme if `ok` is `false`: -->
+핸들러에서 세션 데이터를 읽거나 쓰려면 요청에서 `r.Session()`을 호출합니다. `Value` 메서드는 대괄호 안에 지정한 타입으로 항목을 읽고 성공 여부를 알려줍니다. 예를 들어, 이 핸들러는 사용자가 선호하는 테마를 문자열로 읽고 `ok`가 `false`이면 라이트 테마를 사용합니다:
 
 ```go
 package settings
@@ -182,20 +182,29 @@ func Show(r *web.Request) *web.Response {
 <!-- ### Retrieving data -->
 ### Retrieving data
 
-<!-- The `Value` method retrieves an item from the session and converts it into the type you name in brackets. Its second result is `false` if the key is missing or if the stored value can't become the requested type. You may use "dot" notation to read nested values: -->
-`Value` 메서드는 세션에서 항목을 가져와 대괄호로 지정한 타입으로 변환합니다. 키가 없거나 저장된 값을 요청한 타입으로 변환할 수 없으면 두 번째 반환값은 `false`입니다. 중첩 값은 "점" 표기법으로 읽을 수 있습니다.
+<!-- The second result of `Value` is `false` if the key is missing, holds `nil`, or can't be converted to the requested type. You may use "dot" notation to read a nested value: -->
+키가 없거나, 키에 `nil`이 들어 있거나, 요청한 타입으로 변환할 수 없으면 `Value`의 두 번째 결과는 `false`입니다. 중첩된 값을 읽을 때는 "dot" 표기법을 사용할 수 있습니다:
 
 ```go
-theme, ok := r.Session().Value[string]("settings.theme")
-
 locale, ok := r.Session().Value[string]("settings.locale")
-if !ok {
-	locale = "en"
-}
 ```
 
-<!-- The session stores its data as JSON, so `Value` is the method to reach for when you need a specific type. The `Get` method returns the item as JSON decoded it, or `nil` when it's missing, so a number you stored as an `int` comes back from `Get` as a `float64`, and a struct comes back as a `map[string]any`: -->
-세션은 데이터를 JSON으로 저장하므로 특정 타입이 필요할 때는 `Value`를 사용하세요. `Get` 메서드는 JSON에서 디코딩한 그대로 항목을 반환하고 항목이 없으면 `nil`을 반환합니다. 따라서 `int`로 저장한 숫자는 `Get`에서 `float64`로 반환되고, 구조체는 `map[string]any`로 반환됩니다.
+<!-- If you only check `ok` to supply a default, use `ValueOr` instead. Go infers the type from the default, so you can shorten the theme example above to one line: -->
+기본값을 제공하기 위해 `ok`만 확인한다면 대신 `ValueOr`을 사용하세요. Go는 기본값에서 타입을 추론하므로 위의 테마 예제를 한 줄로 줄일 수 있습니다:
+
+```go
+theme := r.Session().ValueOr("theme", "light")
+```
+
+<!-- `ValueOr` returns the default only when `Value` would report `false` for `ok`. For example, if the user turned off compact mode, this call returns the stored `false` even though the default is `true`: -->
+`ValueOr`은 `Value`이 `ok`에 대해 `false`를 반환하는 경우에만 기본값을 반환합니다. 예를 들어 사용자가 컴팩트 모드를 껐다면 이 호출은 기본값이 `true`이더라도 저장된 `false`를 반환합니다:
+
+```go
+compact := r.Session().ValueOr("settings.compact", true)
+```
+
+<!-- The session stores its data as JSON. The `Get` method returns the item as JSON decoded it, or `nil` when it's missing. A number you stored as an `int` comes back from `Get` as a `float64`, and a struct comes back as a `map[string]any`: -->
+세션은 데이터를 JSON으로 저장합니다. `Get` 메서드는 JSON이 디코딩한 형태로 항목을 반환하며, 항목이 없으면 `nil`을 반환합니다. `int`으로 저장한 숫자는 `Get`에서 `float64`으로 반환되고, 구조체는 `map[string]any`으로 반환됩니다:
 
 ```go
 status := r.Session().Get("status")

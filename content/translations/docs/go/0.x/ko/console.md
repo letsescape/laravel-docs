@@ -5,6 +5,7 @@
 - [Writing commands](#writing-commands)
     - [Arguments and options](#arguments-and-options)
     - [Exit status](#exit-status)
+    - [Isolatable commands](#isolatable-commands)
 - [Registering commands](#registering-commands)
 - [Writing output](#writing-output)
     - [Styled text](#styled-text)
@@ -12,6 +13,7 @@
 - [Prompting for input](#prompting-for-input)
     - [Validating answers](#validating-answers)
     - [Menus](#menus)
+    - [Searching](#searching)
     - [Suggestions and multiline answers](#suggestions-and-multiline-answers)
     - [Running unattended](#running-unattended)
 - [Showing progress](#showing-progress)
@@ -191,6 +193,98 @@ if len(problems) > 0 {
 	c.Errorf("%d posts have broken links.", len(problems))
 
 	return console.Exit(3)
+}
+```
+
+<a name="isolatable-commands"></a>
+<!-- ### Isolatable commands -->
+### Isolatable commands
+
+<!-- Sometimes you may want to ensure that only one instance of a command can run at a time. For example, if your nightly cleanup is still running, you may want to skip a second cleanup. To let callers run `posts:prune` in isolation, add an `Isolation` method to `PrunePosts`: -->
+때로는 명령어의 인스턴스가 한 번에 하나만 실행되도록 해야 할 수 있습니다. 예를 들어 매일 밤 실행되는 정리 작업이 아직 진행 중이라면 두 번째 정리 작업을 건너뛰고 싶을 수 있습니다. 호출자가 `posts:prune`을 격리하여 실행할 수 있도록 하려면 `PrunePosts`에 `Isolation` 메서드를 추가합니다:
+
+```go
+func (*PrunePosts) Isolation([]string) console.Isolation {
+	return console.Isolation{}
+}
+```
+
+<!-- Laravel automatically adds an `--isolated` option to the command. You don't need to declare it in `Flags`. When you run the command with `--isolated`, Laravel tries to acquire an [atomic lock](cache.md#atomic-locks) using your application's default cache store: -->
+Laravel은 명령어에 `--isolated` 옵션을 자동으로 추가합니다. `Flags`에 이를 선언할 필요가 없습니다. `--isolated` 옵션으로 명령어를 실행하면 Laravel은 애플리케이션의 기본 캐시 스토어를 사용해 [atomic lock](cache.md#atomic-locks)을 획득하려고 시도합니다:
+
+```shell
+laravel posts:prune --isolated
+```
+
+<!-- If another instance holds the lock, Laravel prints `The [posts:prune] command is already running.` and skips `Run`. Without `--isolated`, the command runs normally without checking or acquiring the lock. -->
+다른 인스턴스가 락을 보유하고 있으면 Laravel은 `The [posts:prune] command is already running.`을 출력하고 `Run`을 건너뜁니다. `--isolated`가 없으면 락을 확인하거나 획득하지 않고 명령어를 정상적으로 실행합니다.
+
+<!--
+> [!WARNING]
+> To coordinate locks across processes or servers, configure each instance to use the same [cache store](cache.md#configuration) and prefix. New applications use the `database` store. You may also use `redis`. The `memory` store only coordinates runs within a single process.
+-->
+> [!WARNING]
+> 프로세스나 서버 간에 락을 조정하려면 각 인스턴스가 동일한 [cache store](cache.md#configuration)와 접두사를 사용하도록 설정합니다. 새 애플리케이션은 `database` 스토어를 사용합니다. `redis`를 사용할 수도 있습니다. `memory` 스토어는 단일 프로세스 내의 실행만 조정합니다.
+
+<!-- If you'd like the command to acquire the lock on every run without callers needing to pass `--isolated`, set `Always` to `true`: -->
+호출자가 `--isolated`를 전달하지 않아도 명령어가 실행될 때마다 락을 획득하도록 하려면 `Always`를 `true`로 설정합니다:
+
+```go
+func (*PrunePosts) Isolation([]string) console.Isolation {
+	return console.Isolation{Always: true}
+}
+```
+
+<a name="customizing-the-exit-code"></a>
+<!-- #### Customizing the exit code -->
+#### Customizing the exit code
+
+<!-- By default, a command that Laravel skips because another instance holds the lock exits with status `0` (success). If a script or monitoring job needs to know that Laravel skipped the command, pass a custom exit code between `0` and `255`: -->
+기본적으로 다른 인스턴스가 락을 보유하고 있어 Laravel이 건너뛴 명령어는 상태 `0`(성공)으로 종료됩니다. 스크립트나 모니터링 잡에서 Laravel이 명령어를 건너뛰었는지 알아야 한다면 `0`부터 `255` 사이의 사용자 지정 종료 코드를 전달합니다:
+
+```shell
+laravel posts:prune --isolated=12
+```
+
+<a name="lock-id"></a>
+<!-- #### Lock ID -->
+#### Lock ID
+
+<!-- By default, Laravel uses the command's name for the lock, regardless of its arguments. Sometimes you may want to allow concurrent runs for different inputs. For example, you might let two teams import users at the same time while preventing duplicate imports for the same team. -->
+기본적으로 Laravel은 인수와 관계없이 명령어의 이름을 락에 사용합니다. 입력이 다르면 동시 실행을 허용하고 싶을 수 있습니다. 예를 들어 두 팀이 동시에 사용자를 가져오도록 허용하면서 같은 팀에 대한 중복 가져오기는 방지할 수 있습니다.
+
+<!-- Laravel calls `Isolation` after parsing your flags and checking the required arguments. You may use the command's fields or the positional arguments passed to `Isolation` to choose the lock ID. For example, on a `users:import` command, use the required team ID as the lock ID: -->
+Laravel은 플래그를 파싱하고 필수 인수를 확인한 후 `Isolation`을 호출합니다. 명령어의 필드나 `Isolation`에 전달된 위치 인수를 사용해 락 ID를 선택할 수 있습니다. 예를 들어 `users:import` 명령어에서는 필수 팀 ID를 락 ID로 사용합니다:
+
+```go
+func (*ImportUsers) Arguments() []laravel.Argument {
+	return []laravel.Argument{
+		{Name: "TEAM", Description: "The team to import", Required: true},
+	}
+}
+
+func (*ImportUsers) Isolation(args []string) console.Isolation {
+	return console.Isolation{Always: true, ID: args[0]}
+}
+```
+
+<a name="lock-expiration"></a>
+<!-- #### Lock expiration -->
+#### Lock expiration
+
+<!-- Laravel releases the lock as soon as your command finishes, even if it returns an error. If the process stops before it can release the lock, the lock expires automatically after one hour. -->
+Laravel은 명령어가 오류를 반환하더라도 완료되는 즉시 잠금을 해제합니다. 잠금을 해제하기 전에 프로세스가 중지되면 잠금은 1시간 후 자동으로 만료됩니다.
+
+<!-- To change the expiration, set `ExpiresAfter` to a `time.Duration`. Choose a duration longer than the command's expected runtime, since another instance can start once the lock expires: -->
+만료 시간을 변경하려면 `ExpiresAfter`를 `time.Duration`로 설정합니다. 잠금이 만료되면 다른 인스턴스가 시작될 수 있으므로 명령어의 예상 실행 시간보다 긴 시간을 선택합니다:
+
+```go
+func (*ImportUsers) Isolation(args []string) console.Isolation {
+	return console.Isolation{
+		Always:       true,
+		ID:           args[0],
+		ExpiresAfter: 15 * time.Minute,
+	}
 }
 ```
 
@@ -432,6 +526,19 @@ queue, err := c.Ask(ctx, "Which queue?", console.Default("default"))
 <!-- Each prompt takes the command's context, so if the person presses Ctrl+C during a prompt, the prompt returns the context's error. Returning that error exits the command with status 130 without reporting an error. -->
 각 프롬프트는 명령어의 컨텍스트를 받습니다. 따라서 프롬프트 도중 Ctrl+C를 누르면 프롬프트는 컨텍스트의 오류를 반환합니다. 해당 오류를 반환하면 오류를 보고하지 않고 상태 130으로 명령어가 종료됩니다.
 
+<!-- For destructive commands that should pause before running in production, call `ConfirmToProceed` with your command's `--force` flag. When `APP_ENV` is `production` and `force` is `false`, Laravel warns that the application is in production and asks for confirmation with a default of no, returning `false` after printing `"Command cancelled."` if the user declines: -->
+프로덕션에서 실행하기 전에 확인해야 하는 파괴적인 명령어의 경우, 명령어의 `--force` 플래그를 전달하여 `ConfirmToProceed`를 호출합니다. `APP_ENV`가 `production`이고 `force`가 `false`이면 Laravel은 애플리케이션이 프로덕션 환경에 있다고 경고하고 기본값을 아니요로 하여 확인을 요청합니다. 사용자가 거부하면 `"Command cancelled."`을 출력한 후 `false`을 반환합니다:
+
+```go
+ok, err := c.ConfirmToProceed(ctx, p.force)
+if err != nil {
+	return err
+}
+if !ok {
+	return console.Exit(1)
+}
+```
+
 <a name="validating-answers"></a>
 <!-- ### Validating answers -->
 ### Validating answers
@@ -504,6 +611,51 @@ env, err := c.Select(ctx, "Which environment?", []console.Item[Environment]{
 
 <!-- `c.MultiSelect` does the same for several choices and returns their values. Defaults and validation functions take the items' values (like `Staging`) rather than their labels. -->
 `c.MultiSelect`는 여러 항목을 선택할 때 같은 방식으로 동작하며 선택한 항목의 값을 반환합니다. 기본값과 유효성 검사 함수에는 항목의 레이블 대신 값(예: `Staging`)을 사용합니다.
+
+<a name="searching"></a>
+<!-- ### Searching -->
+### Searching
+
+<!-- A searchable menu filters choices that are already in memory, so picking one user from thousands would mean loading every user first. Use `c.Search` to query the options as the person types instead. Laravel calls your function with the current query, starting with an empty string when the prompt opens, and lists the `console.Item` results it returns. Like `c.Select`, `c.Search` returns the chosen item's `Value`: -->
+검색 가능한 메뉴는 이미 메모리에 있는 선택 항목을 필터링하므로, 수천 명 중 한 명을 선택하려면 먼저 모든 사용자를 로드해야 합니다. 대신 `c.Search`를 사용하면 사용자가 입력하는 동안 선택 항목을 쿼리할 수 있습니다. Laravel은 프롬프트가 열릴 때 빈 문자열로 시작하여 현재 검색어를 전달하며 함수를 호출하고, 함수가 반환하는 `console.Item` 결과를 목록에 표시합니다. `c.Select`와 마찬가지로 `c.Search`는 선택한 항목의 `Value`를 반환합니다:
+
+```go
+userID, err := c.Search(ctx, "Which user?", func(ctx context.Context, query string) ([]console.Item[int64], error) {
+	users, err := model.Query[models.User]().
+		WhereContains("name", query).
+		Limit(10).
+		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	items := make([]console.Item[int64], len(users))
+	for i, user := range users {
+		items[i] = console.Item[int64]{Value: user.ID, Label: user.Name, Hint: user.Email}
+	}
+
+	return items, nil
+}, console.Placeholder("Search by name..."))
+```
+
+<!-- Laravel waits for each search to finish before redrawing the prompt, so limit the result count and keep the query fast. If your search function returns an error, `c.Search` closes the prompt and returns that error. You may also pass `console.Hint` and `console.Validate` to guide the user or check the selected value before accepting it: -->
+Laravel은 각 검색이 끝날 때까지 기다린 후 프롬프트를 다시 그리므로 결과 수를 제한하고 쿼리가 빠르게 실행되도록 하세요. 검색 함수가 오류를 반환하면 `c.Search`는 프롬프트를 닫고 해당 오류를 반환합니다. 사용자에게 안내를 제공하거나 선택한 값을 수락하기 전에 확인하도록 `console.Hint`과 `console.Validate`를 전달할 수도 있습니다:
+
+```go
+userID, err := c.Search(ctx, "Which user?", findUsers,
+	console.Hint("Search by name or email."),
+	console.Validate(func(id int64) error {
+		if id == 1 {
+			return errors.New("That user is protected.")
+		}
+
+		return nil
+	}),
+)
+```
+
+<!-- Search prompts don't accept `console.Default`, so they fail when the command [runs unattended](#running-unattended). Accept the value as a flag or positional argument as well, and prompt only when it's omitted. -->
+검색 프롬프트는 `console.Default`를 허용하지 않으므로 명령어가 [runs unattended](#running-unattended)일 때 실패합니다. 값을 플래그나 위치 인수로도 받을 수 있게 하고, 값이 생략된 경우에만 프롬프트를 표시하세요.
 
 <a name="suggestions-and-multiline-answers"></a>
 <!-- ### Suggestions and multiline answers -->
@@ -917,8 +1069,18 @@ client.Command("user:create",
 ).AssertSuccessful()
 ```
 
-<!-- Answer a `MultiChoice` with the choices separated by commas (like `"admin, editor"`), a `Select` or `MultiSelect` with the items' labels (like `"Staging"`), and a multiline prompt with the lines joined by `\n`. The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`. -->
-`MultiChoice`에는 선택 항목을 쉼표로 구분하여(예: `"admin, editor"`), `Select` 또는 `MultiSelect`에는 항목의 레이블로(예: `"Staging"`), 여러 줄 프롬프트에는 각 줄을 `\n`로 연결하여 답하세요. 명령이 다음 답변에 해당하지 않는 질문을 하거나, 답변을 제공한 질문을 끝내 하지 않으면 테스트가 실패합니다. 답변이 하나도 없으면 `-n`을 사용할 때처럼 각 프롬프트가 기본값을 사용합니다.
+<!-- Answer a `MultiChoice` with the choices separated by commas (like `"admin, editor"`), a `Select` or `MultiSelect` with the items' labels (like `"Staging"`), and a multiline prompt with the lines joined by `\n`. For `c.Search` prompts, pass `laraveltest.AnswerSearch` with the query to run and the label or 1-based position of the result to pick: -->
+`MultiChoice`에는 선택 항목을 쉼표로 구분하여 답하고(예: `"admin, editor"`), `Select` 또는 `MultiSelect`에는 항목의 레이블로 답하며(예: `"Staging"`), 여러 줄 프롬프트에는 각 줄을 `\n`로 연결하여 답합니다. `c.Search` 프롬프트에는 실행할 검색어와 선택할 결과의 레이블 또는 1부터 시작하는 위치를 `laraveltest.AnswerSearch`에 전달합니다:
+
+```go
+client.Command("users:ban",
+	laraveltest.AnswerSearch("Which user?", "tay", "Taylor Otwell"),
+	laraveltest.Answer("Ban this user?", "yes"),
+).AssertSuccessful()
+```
+
+<!-- The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`. -->
+명령어가 다음 답변에 해당하지 않는 질문을 하거나 답변을 지정한 질문을 하지 않으면 테스트가 실패합니다. 답변이 없으면 `-n`에서와 같이 각 프롬프트는 기본값을 사용합니다.
 
 <!-- To test signal traps, send a simulated signal with `laraveltest.Signal`: -->
 시그널 트랩을 테스트하려면 `laraveltest.Signal`으로 모의 시그널을 보내세요:

@@ -7,6 +7,7 @@
     - [Registering listeners](#registering-listeners)
     - [Listening for several events](#listening-for-several-events)
     - [Listeners from packages](#listeners-from-packages)
+    - [Listing listeners](#listing-listeners)
 - [Dispatching events](#dispatching-events)
     - [Failures](#failures)
     - [Dispatching in the background](#dispatching-in-the-background)
@@ -151,6 +152,27 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 <!-- A package's listeners run before the application's own listeners of the same event. -->
 패키지 리스너는 같은 이벤트의 애플리케이션 리스너보다 먼저 실행됩니다.
 
+<a name="listing-listeners"></a>
+<!-- ### Listing listeners -->
+### Listing listeners
+
+<!-- The `event:list` [console command](console.md) lists every registered listener under its event, in the order the listeners run. It marks listeners that run [at dispatch](#running-listeners-in-the-transaction) and [queued listeners](#queued-listeners): -->
+`event:list` [console command](console.md)은 등록된 모든 리스너를 해당 이벤트 아래에 실행 순서대로 나열합니다. [at dispatch](#running-listeners-in-the-transaction) 및 [queued listeners](#queued-listeners)로 실행되는 리스너에는 표시가 붙습니다:
+
+```shell
+laravel event:list
+```
+
+<!-- Names are shortened to their package and symbol names. Pass `-vv` to show full paths, `--event` to show only events whose name contains some text, or `--json` to print the listeners as JSON: -->
+이름은 패키지 이름과 심볼 이름으로 축약됩니다. 전체 경로를 표시하려면 `-vv`를, 이름에 특정 텍스트가 포함된 이벤트만 표시하려면 `--event`을, 리스너를 JSON으로 출력하려면 `--json`를 전달합니다:
+
+```shell
+laravel event:list --event=OrderPlaced
+```
+
+<!-- A listener that appears twice runs twice, which `event:list` makes easy to spot. -->
+두 번 표시되는 리스너는 두 번 실행되며, `event:list`을 사용하면 이를 쉽게 발견할 수 있습니다.
+
 <a name="dispatching-events"></a>
 <!-- ## Dispatching events -->
 ## Dispatching events
@@ -190,6 +212,15 @@ func PlaceOrder(ctx context.Context, customer models.User, total int64) (models.
 
 <!-- `Dispatch` runs the event's listeners one after another and returns once they've all finished. A handler calls `PlaceOrder` with `r`, which is a `context.Context`, and a [command](console.md) or a job passes the `ctx` it received. -->
 `Dispatch`는 리스너를 차례로 실행하고 모두 끝나면 반환합니다. 핸들러는 `context.Context`인 `r`로 `PlaceOrder`를 호출하고, [command](console.md)나 잡은 전달받은 `ctx`를 사용합니다.
+
+<!-- If you need to load an order's line items only for its listeners, you may use `event.HasListeners` to skip the query when no listeners are registered: -->
+리스너를 위해서만 주문의 항목을 로드해야 하는 경우, `event.HasListeners`을 사용하여 등록된 리스너가 없을 때 쿼리를 건너뛸 수 있습니다:
+
+```go
+if event.HasListeners[events.OrderPlaced](ctx) {
+	// Load the line items...
+}
+```
 
 <a name="failures"></a>
 <!-- ### Failures -->

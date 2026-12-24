@@ -9,6 +9,7 @@
     - [Choosing a limit for each request](#choosing-a-limit-for-each-request)
     - [Responses](#responses)
 - [Limiting your own code](#limiting-your-own-code)
+    - [Clearing attempts](#clearing-attempts)
     - [Counting only some attempts](#counting-only-some-attempts)
     - [Outside a request](#outside-a-request)
 - [Testing](#testing)
@@ -75,9 +76,9 @@ route.Get("/status", status.Show).Without(middleware.Throttle{})
 <a name="how-requests-are-counted"></a>
 ### How requests are counted
 
-A throttle keeps a separate count for each client. For a logged-in user, Laravel counts by the user's ID, so all of the user's requests share one limit across devices and IP addresses. For a guest, Laravel counts by IP address, as your [trusted proxies](middleware.md#trusting-proxies) report it.
+For logged-in users, Laravel counts requests by user ID across devices and IP addresses. For guests, Laravel uses the client address reported by your [trusted proxies](middleware.md#trusting-proxies). Each IPv4 address gets its own limit. IPv6 addresses on the same `/64` network share a limit, so changing addresses within that network doesn't reset the count.
 
-Laravel finds the logged-in user from the session, or from a [request guard](authentication.md#stateless-authentication) like an `apitokens.User` guard that reads API tokens. Because a request guard logs the user in inside `auth.Via`, put the throttle after `auth.Via`, so the throttle can identify the user rather than falling back to their IP address:
+Laravel finds the logged-in user from the session, or from a [request guard](authentication.md#stateless-authentication) like an `apitokens.User` guard that reads API tokens. Because a request guard logs the user in inside `auth.Via`, put the throttle after `auth.Via` so the throttle can identify the user rather than counting them as a guest:
 
 ```go
 import "go.laravel.com/auth"
@@ -114,7 +115,7 @@ route.Post("/signups", signups.Store).
 
 When the right limit depends on the caller (for example, higher API quotas on paid plans), write a [middleware](middleware.md#defining-middleware) that builds a `Throttle` for each request and calls its `Handle` method.
 
-For example, suppose each `models.User` belongs to a `models.Team` whose plan sets `APIRequestsPerMinute`. This middleware chains `WithKey` to share one count across every member of a logged-in user's team, and gives guests a lower limit, counted by IP address:
+For example, suppose each `models.User` belongs to a `models.Team` whose plan sets `APIRequestsPerMinute`. This middleware chains `WithKey` to share one count across every member of a logged-in user's team and sets a lower limit for guests:
 
 ```go
 package teams
@@ -151,7 +152,7 @@ func (ThrottleAPI) Handle(r *web.Request, next web.Next) *web.Response {
 }
 ```
 
-Whereas `WithBucket` names the feature or group of routes being counted, `WithKey` chooses whose requests the count tracks, in place of the logged-in user or IP address, and `Globally` shares one count across all clients. You may combine `WithBucket` and `WithKey` to keep separate counts for each feature with the same key. A bucket also carries a team's usage over when their plan's limit changes, because a throttle with a bucket names its count without its limits.
+Whereas `WithBucket` names the feature or group of routes being counted, `WithKey` chooses whose requests the count tracks, in place of the logged-in user or client network, and `Globally` shares one count across all clients. You may combine `WithBucket` and `WithKey` to keep separate counts for each feature with the same key. A bucket also carries a team's usage over when their plan's limit changes, because a throttle with a bucket names its count without its limits.
 
 Then attach `teams.ThrottleAPI` to your routes or route groups in `routes/web.go`:
 
@@ -253,12 +254,12 @@ To enforce several windows against the same action (like `WithLimits` on route m
 _, err := rate.Attempt(r, fmt.Sprintf("messages:%d", user.ID), rate.PerMinute(5), rate.PerDay(100))
 ```
 
-<a name="counting-only-some-attempts"></a>
-### Counting only some attempts
+<a name="clearing-attempts"></a>
+### Clearing attempts
 
-Sometimes only failed attempts should count against a limit. On a login form, for example, you want to throttle repeated wrong passwords without counting successful logins. Call `rate.Check` to verify the remaining capacity without counting an attempt, call `rate.Hit` only when an attempt fails, and call `rate.Clear` to reset the count on success.
+Sometimes a successful action should reset a client's rate limit. For example, [`auth.AttemptThrottled`](authentication.md#throttling-login-attempts) clears the count for the login and client network as soon as the user signs in.
 
-This login handler allows 5 failed attempts per minute for each email address and IP address, and clears the count once the user logs in:
+If you'd like to write your own message for users who reach the limit, call `rate.Attempt` before `auth.Attempt` so concurrent requests count while Laravel checks the passwords. Then call `rate.Clear` after login succeeds:
 
 ```go
 package sessions
@@ -269,6 +270,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/rate"
+	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -294,13 +296,13 @@ func Store(r *web.Request) *web.Response {
 
 	limit := rate.PerMinute(5)
 
-	key := "login:" + strings.ToLower(form.Email) + "|" + r.IP()
+	key := "login:" + strings.ToLower(str.ASCII(strings.TrimSpace(form.Email))) + "|" + r.IPNetwork()
 
-	if _, err := rate.Check(r, key, limit); err != nil {
+	if _, err := rate.Attempt(r, key, limit); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
 			return web.Fail(tooMany.On(
 				"email",
-				"Too many login attempts. Please try again in :seconds seconds.",
+				"Please wait :seconds seconds before signing in again.",
 			))
 		}
 
@@ -308,12 +310,6 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	if err := auth.Attempt(r, form.Email, form.Password, false); err != nil {
-		if _, failed := errors.AsType[*web.InputError](err); failed {
-			if hitErr := rate.Hit(r, key, limit); hitErr != nil {
-				return web.Fail(hitErr)
-			}
-		}
-
 		return web.Fail(err)
 	}
 
@@ -326,6 +322,75 @@ func Store(r *web.Request) *web.Response {
 ```
 
 On a form, a `429` page would replace the login page, and the user would lose what they typed. So the handler calls the error's `On` method, which turns it into a validation error on the `email` field. Laravel sends the user back to the form with their input and shows the message, with `:seconds` replaced by the wait, rounded up to whole seconds.
+
+<a name="counting-only-some-attempts"></a>
+### Counting only some attempts
+
+Other times you only want to count failed attempts without letting a valid request clear previous failures. When redeeming a coupon code, for example, valid codes shouldn't count against the user's limit, and a valid code shouldn't reset their failed guesses. Call `rate.Check` to verify the remaining capacity without counting an attempt, then call `rate.Hit` only when the attempt fails.
+
+This handler allows 5 invalid coupon codes per hour for each user:
+
+```go
+package coupons
+
+import (
+	"errors"
+	"fmt"
+
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+	"go.laravel.com/rate"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/models"
+)
+
+type RedeemCoupon struct {
+	Code string `json:"code"`
+}
+
+func (f *RedeemCoupon) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Code, rule.Required, rule.Max(64)),
+	)
+}
+
+func Store(r *web.Request) *web.Response {
+	user := r.User[models.User]()
+
+	form, err := r.Validate[RedeemCoupon]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	limit := rate.PerHour(5)
+	key := fmt.Sprintf("coupon-failures:%d", user.ID)
+
+	if _, err := rate.Check(r, key, limit); err != nil {
+		return web.Fail(err)
+	}
+
+	coupon, err := model.Query[models.Coupon]().
+		WhereEq("code", form.Code).
+		First(r)
+	if _, missing := errors.AsType[*db.NotFoundError](err); missing {
+		if hitErr := rate.Hit(r, key, limit); hitErr != nil {
+			return web.Fail(hitErr)
+		}
+
+		return web.Invalid("code", "That coupon code is invalid.")
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	// Apply coupon...
+
+	return web.Back()
+}
+```
 
 <a name="outside-a-request"></a>
 ### Outside a request

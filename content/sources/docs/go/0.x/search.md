@@ -43,6 +43,7 @@ type Post struct {
 	UserID    int64     `json:"user_id" search:"filterable"`
 	Title     string    `json:"title" search:"text,weight=3"`
 	Body      string    `json:"body" search:"fulltext"`
+	Category  string    `json:"category" search:"filterable"`
 	Published bool      `json:"published" search:"filterable"`
 	CreatedAt time.Time `json:"created_at" search:"filterable,sortable"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -339,12 +340,12 @@ posts, err := search.Query[models.Post](terms).
 	Get(r)
 ```
 
-By default, results are ranked by relevance. If your search page lets users override relevance ranking (for example, sorting matching posts newest first or sorting products by price), call `OrderBy`, `OrderByDesc`, `Latest`, or `Oldest`:
+By default, results are ranked by relevance. To sort by a different field, call `OrderBy` or `OrderByDesc`. `Latest()` and `Oldest()` sort by `created_at` unless you pass another column, as in `Latest("published_at")`. Tag the column you use with `search:"sortable"`:
 
 ```go
 posts, err := search.Query[models.Post](terms).
 	WhereEq("published", true).
-	Latest("created_at").
+	Latest().
 	Get(r)
 ```
 
@@ -362,7 +363,7 @@ documents, err := search.Query[models.Document](terms).
 	Paginate(r, r.Page(15))
 ```
 
-Some filters apply only when the reader asks for them, like a category picked from a menu beside the search box. Pass the condition and a function that adds the filter to `When`, which calls the function only when the condition is true, so the search keeps one chain instead of reassigning a variable:
+If a reader can pick a category beside the search box, use `WhereEqIf` to filter by category only when they choose one. The first argument decides whether Laravel adds the filter, so you can also filter by values like `0` or `false`:
 
 ```go
 type PostSearch struct {
@@ -377,12 +378,19 @@ if err != nil {
 
 posts, err := search.Query[models.Post](params.Q).
 	WhereEq("published", true).
-	When(params.Category != "", func(
-		q *search.Builder[models.Post],
-	) *search.Builder[models.Post] {
-		return q.WhereEq("category", params.Category)
-	}).
+	WhereEqIf(params.Category != "", "category", params.Category).
 	Paginate(r, r.Page(15))
+```
+
+When several clauses depend on the same condition, pass a callback to `When`. For example, if a signed-in author checks "Only my posts", you may limit the search to their posts and show the newest ones first:
+
+```go
+posts, err := search.Query[models.Post](terms).
+	WhereEq("published", true).
+	When(onlyMine, func(q *search.Builder[models.Post]) *search.Builder[models.Post] {
+		return q.WhereEq("user_id", user.ID).Latest()
+	}).
+	Get(r)
 ```
 
 Pass each filter a value of the field's type, such as an integer for `team_id`, a `bool` for `published`, or a `time.Time` for `created_at`. Laravel sends the value to the engine as you pass it, converting a `time.Time` to the Unix seconds the index holds, so parse a date or a number read from the query string before you filter by it.

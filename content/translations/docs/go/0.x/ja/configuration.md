@@ -178,7 +178,7 @@ func Options() laravel.Options {
 
 func configure(cfg *config.Config, env *config.Env) {
 	cfg.Database.Connections = map[string]config.Connection{
-		"reporting": {URL: env.String("REPORTING_DATABASE_URL", "")},
+		"reporting": {URL: env.String("REPORTING_DATABASE_URL")},
 	}
 }
 ```
@@ -193,18 +193,31 @@ Laravelはテストでも [test configuration](#configuration-in-tests) に対�
 <!-- ### Reading environment variables -->
 ### Reading environment variables
 
-<!-- The `configure` function reads variables through its `env` argument. The `String`, `Int`, and `Bool` methods return the fallback you give them when the variable isn't set, or when it's empty (`REPORTING_DATABASE_URL=`). `List` splits a comma-separated value into a slice of strings: -->
-`configure` 関数は、`env` 引数を通じて変数を読み取ります。`String`、`Int`、`Bool` メソッドは、変数が設定されていない場合や空の場合（`REPORTING_DATABASE_URL=`）、指定されたフォールバック値を返します。`List` は、カンマ区切りの値を文字列のスライスに分割します:
+<!-- The `configure` function reads variables through its `env` argument. If a variable is missing or empty (`SESSION_DOMAIN=`), `String` returns `""`, `Int` returns `0`, and `Bool` returns `false`: -->
+`configure`関数は、引数`env`を通じて変数を読み取ります。変数が存在しないか空（`SESSION_DOMAIN=`）の場合、`String`は`""`を返し、`Int`は`0`を返し、`Bool`は`false`を返します：
 
 ```go
+domain := env.String("SESSION_DOMAIN")
+retries := env.Int("IMPORT_RETRIES")
+debug := env.Bool("APP_DEBUG")
+```
+
+<!-- You may pass a different default as the second argument: -->
+第2引数に別のデフォルト値を渡すこともできます：
+
+```go
+name := env.String("APP_NAME", "Laravel")
 lifetime := env.Int("SESSION_LIFETIME", 120)
-domain := env.String("SESSION_DOMAIN", "")
+secure := env.Bool("SESSION_SECURE_COOKIE", true)
+```
+
+<!-- Use `Require` for a variable your application can't start without. If it's missing, Laravel reports it alongside any other invalid variables at startup. To read a comma-separated value as a slice of strings, use `List`: -->
+アプリケーションの起動に不可欠な変数には`Require`を使用します。変数が存在しない場合、Laravelは起動時に他の無効な変数とともに報告します。カンマ区切りの値を文字列のスライスとして読み取るには、`List`を使用します：
+
+```go
 key := env.Require("STRIPE_KEY")
 roles := env.List("ADMIN_ROLES") // ADMIN_ROLES=admin,editor gives ["admin", "editor"]
 ```
-
-<!-- Use `Require` for a variable your application can't start without; if it isn't set, Laravel reports it alongside any other invalid variables at startup. -->
-その変数なしではアプリケーションを起動できない場合は `Require` を使い、未設定ならLaravelが起動時にほかの無効な変数とともに報告します。
 
 <!-- For a setting with a type of its own, such as a length of time, `env.Value` takes a function that parses the variable's text: -->
 時間の長さなど、独自の型を持つ設定には、変数のテキストを解析する関数を `env.Value` に渡します。
@@ -297,7 +310,7 @@ type Stripe struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		Stripe: Stripe{
-			Key:     env.String("STRIPE_KEY", ""),
+			Key:     env.String("STRIPE_KEY"),
 			Timeout: time.Duration(env.Int("STRIPE_TIMEOUT", 10)) * time.Second,
 		},
 	}
@@ -353,10 +366,10 @@ key := services.From(ctx).Stripe.Key
 
 <!--
 > [!NOTE]
-> Give a secret such as `STRIPE_KEY` an empty fallback, and have the code that uses it return an error naming the variable when it's empty. Don't make `services.New` fail when a secret is missing: Laravel builds your services for every command, so on a fresh clone with no `.env` file yet, `key:generate` would fail before it could create one.
+> Read a secret such as `STRIPE_KEY` with `env.String("STRIPE_KEY")` and return an error naming the variable when the code that needs it finds it empty. Laravel builds your services for every command, so failing in `services.New` would prevent `key:generate` from running on a fresh clone with no `.env` file yet.
 -->
 > [!NOTE]
-> `STRIPE_KEY` のようなシークレットには空のフォールバック値を指定し、値が空の場合は、それを使用するコードが変数名を含むエラーを返すようにします。シークレットがないときに `services.New` が失敗するようにはしないでください。Laravel はすべてのコマンドでサービスを構築するため、クローンしたばかりで `.env` ファイルがまだない場合、`key:generate` はそのファイルを作成する前に失敗してしまいます。
+> `STRIPE_KEY`のようなシークレットを`env.String("STRIPE_KEY")`で読み取り、それを必要とするコードが空であることを検出したときに、変数名を含むエラーを返してください。Laravelはすべてのコマンドでサービスを構築するため、`services.New`でエラーが発生すると、まだ`.env`ファイルがないクローン直後の状態では`key:generate`を実行できなくなります。
 
 <a name="debug-mode"></a>
 <!-- ## Debug mode -->

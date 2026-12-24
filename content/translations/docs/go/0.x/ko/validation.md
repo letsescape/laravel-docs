@@ -15,6 +15,7 @@
 - [Authorization and rules from the request](#request-hooks)
     - [Authorizing the request](#authorizing-the-request)
     - [Adding rules from the request](#adding-rules-from-the-request)
+- [Live validation with Precognition](#precognition)
 - [Validating in a handler](#validating-in-a-handler)
     - [Adding rules in the handler](#adding-rules-in-the-handler)
     - [Adding errors after validation](#adding-errors-after-validation)
@@ -136,7 +137,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", post.ID)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
@@ -574,7 +575,7 @@ func Update(r *web.Request) *web.Response {
 
 ```go
 func (RenameTeam) Authorize(r *web.Request) error {
-	team, err := model.FromRoute[models.Team](r, "team")
+	team, err := model.FromRoute[models.Team](r)
 	if err != nil {
 		return err
 	}
@@ -606,7 +607,7 @@ func (StoreComment) Authorize(r *web.Request) error {
 
 ```go
 func (UpdatePost) Authorize(r *web.Request) error {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return err
 	}
@@ -642,7 +643,7 @@ type StoreOrder struct {
 }
 
 func (f *StoreOrder) Rules(r *web.Request) (validation.Rules, error) {
-	product, err := model.FromRoute[models.Product](r, "product")
+	product, err := model.FromRoute[models.Product](r)
 	if err != nil {
 		return validation.Rules{}, err
 	}
@@ -675,6 +676,189 @@ func (f *StoreMonitor) Rules() validation.Rules {
 		),
 	)
 }
+```
+
+<a name="precognition"></a>
+<!-- ## Live validation with Precognition -->
+## Live validation with Precognition
+
+<!-- If your application uses [Inertia](inertia.md), Laravel Precognition lets you validate fields on the fly as a user fills out a form. For example, when someone writes a post, you can let them know the title is already taken before they finish writing the body, checking it against the rules on `StorePost` without saving the post. -->
+애플리케이션에서 [Inertia](inertia.md)을 사용한다면 Laravel Precognition을 통해 사용자가 폼을 작성하는 동안 필드의 유효성을 실시간으로 검증할 수 있습니다. 예를 들어 사용자가 게시글을 작성할 때 게시글을 저장하지 않고 `StorePost`의 규칙을 기준으로 검사하여, 본문을 다 작성하기 전에 제목이 이미 사용 중인지 알려줄 수 있습니다.
+
+<a name="enabling-precognition-on-a-route"></a>
+<!-- #### Enabling Precognition on a route -->
+#### Enabling Precognition on a route
+
+<!-- In `routes/web.go`, call `Precognitive` on the route that handles the form: -->
+`routes/web.go`에서 폼을 처리하는 라우트에 `Precognitive`을 호출합니다:
+
+```go
+route.Post("/posts", posts.Store).Precognitive()
+```
+
+<!-- You may also call `Precognitive` on a [route group](routing.md#route-groups) to enable live validation for every route in the group: -->
+[route group](routing.md#route-groups)에 `Precognitive`을 호출하여 그룹의 모든 라우트에서 실시간 유효성 검증을 활성화할 수도 있습니다:
+
+```go
+route.Precognitive().Group(func(route *routing.Router) {
+	route.Post("/posts", posts.Store)
+	route.Patch("/posts/{post}", posts.Update)
+})
+```
+
+<!-- When your frontend sends a live validation request (identified by the `Precognition: true` header), Laravel matches the route, runs its middleware, and enters your handler just like a normal submission. Inside the handler, `r.Validate` runs any authorization checks and evaluates the validation rules for the fields being checked. -->
+프론트엔드에서 실시간 유효성 검증 요청을 보내면(`Precognition: true` 헤더로 식별) Laravel은 일반적인 제출과 마찬가지로 라우트를 매칭하고 미들웨어를 실행한 다음 핸들러에 진입합니다. 핸들러 내부에서 `r.Validate`은 인가 검사를 실행하고 검사 대상 필드의 유효성 검증 규칙을 평가합니다.
+
+<!-- Even when those fields pass, `r.Validate` returns a non-nil sentinel error during a live check so your handler stops before saving anything to the database. Passing that error to `web.Fail(err)` turns a passing check into an empty `204 No Content` response and a failing check into a `422` JSON response containing the error messages so Inertia can display them next to the form inputs: -->
+해당 필드가 검증을 통과하더라도 실시간 검사 중에는 `r.Validate`이 nil이 아닌 센티널 에러를 반환하므로 핸들러는 데이터베이스에 아무것도 저장하기 전에 중단됩니다. 이 에러를 `web.Fail(err)`에 전달하면 검사를 통과한 경우 빈 `204 No Content` 응답으로, 실패한 경우 오류 메시지가 포함된 `422` JSON 응답으로 변환되어 Inertia가 폼 입력 옆에 오류 메시지를 표시할 수 있습니다:
+
+```go
+form, err := r.Validate[StorePost]()
+if err != nil {
+	return web.Fail(err)
+}
+
+// Store the post using form.Title and form.Body...
+```
+
+<!--
+> [!WARNING]
+> Code before `r.Validate` or `r.ValidateInto` runs on every live check. Keep database writes and other side effects after the error check, and only call `Precognitive` on a [route group](routing.md#route-groups) when every handler in the group follows this pattern.
+-->
+> [!WARNING]
+> `r.Validate` 또는 `r.ValidateInto` 앞의 코드는 실시간 검사를 할 때마다 실행됩니다. 데이터베이스 쓰기와 기타 부수 효과는 에러 검사 뒤에 두고, 그룹의 모든 핸들러가 이 패턴을 따르는 경우에만 [route group](routing.md#route-groups)에 `Precognitive`을 호출하세요.
+
+<a name="validating-form-fields"></a>
+<!-- #### Validating form fields -->
+#### Validating form fields
+
+<!-- Inertia's [`useForm`](https://laravel.com/inertia/docs/forms) helper has built-in support for Precognition, so you don't need an extra JavaScript package to validate fields live. Pass the HTTP method and endpoint URL to `useForm`, then call `form.validate` with a field name whenever you want to check that field against your backend rules. For example, you can validate a post's title as soon as the user tabs out of the input: -->
+Inertia의 [`useForm`](https://laravel.com/inertia/docs/forms) 헬퍼는 Precognition을 기본 지원하므로 필드의 유효성을 실시간으로 검증하는 데 별도의 JavaScript 패키지가 필요하지 않습니다. `useForm`에 HTTP 메서드와 엔드포인트 URL을 전달한 다음, 백엔드 규칙을 기준으로 필드를 검사할 때마다 필드 이름과 함께 `form.validate`를 호출합니다. 예를 들어 사용자가 입력란에서 탭 키로 벗어나는 즉시 게시글 제목의 유효성을 검증할 수 있습니다:
+
+```tsx
+import { useForm } from "@inertiajs/react";
+
+export default function PostTitle() {
+	const form = useForm("post", "/posts", { title: "", body: "" });
+
+	return (
+		<label>
+			Title
+			<input
+				value={form.data.title}
+				onChange={event => form.setData("title", event.target.value)}
+				onBlur={() => form.validate("title")}
+			/>
+			{form.errors.title && <span>{form.errors.title}</span>}
+		</label>
+	);
+}
+```
+
+<!-- When `form.validate("title")` runs, Inertia sends the form's current values to `/posts` along with a `Precognition-Validate-Only: title` header. Sending the rest of the form data means rules that depend on other fields (like password confirmation or conditional rules) still work, while the header tells Laravel to only report errors for the field you asked about. You can pass nested paths like `items.*.sku` too, and when the user eventually submits the form, Laravel validates every field as usual. Make sure the route uses `POST`, `PUT`, or `PATCH`, since `GET` and `DELETE` requests put their data in the query string rather than the request body. -->
+`form.validate("title")`이 실행되면 Inertia는 폼의 현재 값과 `Precognition-Validate-Only: title` 헤더를 함께 `/posts`에 보냅니다. 나머지 폼 데이터를 함께 보내므로 다른 필드에 의존하는 규칙(예: 비밀번호 확인 또는 조건부 규칙)도 정상적으로 동작하며, 헤더는 요청한 필드의 오류만 보고하도록 Laravel에 지시합니다. `items.*.sku`과 같은 중첩 경로도 전달할 수 있으며, 사용자가 최종적으로 폼을 제출하면 Laravel은 평소처럼 모든 필드의 유효성을 검증합니다. `GET` 및 `DELETE` 요청은 데이터를 요청 본문이 아닌 쿼리 문자열에 넣으므로 라우트에서 `POST`, `PUT` 또는 `PATCH`을 사용해야 합니다.
+
+<!-- Keep in mind that Laravel still runs your [`Rules` method](#adding-rules-from-the-request) during a live check, even when the user has only filled in one field so far. If another field on your form struct is still blank or hasn't finished being typed, that field may hold its zero value while your `Rules` method runs, such as `0` for an empty integer input. -->
+사용자가 지금까지 하나의 필드만 입력했더라도 Laravel은 실시간 검사 중에 여전히 [`Rules` method](#adding-rules-from-the-request)을 실행한다는 점에 유의하세요. 폼 구조체의 다른 필드가 아직 비어 있거나 입력이 완료되지 않았다면, `Rules` 메서드가 실행되는 동안 해당 필드에 제로 값이 들어 있을 수 있습니다. 예를 들어 정수 입력이 비어 있으면 `0`이 들어갑니다.
+
+<a name="handling-file-uploads"></a>
+<!-- #### Handling file uploads -->
+#### Handling file uploads
+
+<!-- Inertia omits file inputs from live validation requests by default so large uploads aren't sent every time a user tabs between fields. If your form requires an uploaded file (like a post's cover image), use `r.IsPrecognitive()` in your [`Rules` method](#adding-rules-from-the-request) so the file is only required when the form is actually submitted: -->
+Inertia는 사용자가 필드 사이를 이동할 때마다 큰 파일을 업로드하지 않도록 기본적으로 실시간 유효성 검증 요청에서 파일 입력을 제외합니다. 폼에 업로드된 파일이 필수인 경우(예: 게시물의 커버 이미지) [`Rules` method](#adding-rules-from-the-request)에서 `r.IsPrecognitive()`을 사용하여 폼이 실제로 제출될 때만 파일을 필수로 지정합니다:
+
+```go
+package posts
+
+import (
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+)
+
+type StorePost struct {
+	Title string      `json:"title"`
+	Cover *web.Upload `json:"cover"`
+}
+
+func (f *StorePost) Rules(r *web.Request) (validation.Rules, error) {
+	return validation.For(f,
+		rule.Field(&f.Title, rule.Required, rule.Max(255)),
+		rule.Field(&f.Cover,
+			rule.When(!r.IsPrecognitive(), rule.Required),
+			rule.Image,
+			rule.Max(2048),
+		),
+	), nil
+}
+```
+
+<!-- If you do want to validate uploaded files live (for example, to check an image's file type or size before the user submits the form), call `validateFiles` on your Inertia form: -->
+업로드된 파일을 실시간으로 유효성 검증하려면(예: 사용자가 폼을 제출하기 전에 이미지의 파일 타입이나 크기를 확인하려는 경우) Inertia 폼에서 `validateFiles`을 호출합니다:
+
+```tsx
+const form = useForm("post", "/posts", {
+	title: "",
+	cover: null as File | null,
+});
+
+form.validateFiles();
+```
+
+<a name="managing-middleware-side-effects"></a>
+<!-- #### Managing middleware side effects -->
+#### Managing middleware side effects
+
+<!-- Because Precognition runs your route's middleware before stopping, you should check whether any middleware performs side effects that shouldn't happen during live validation, such as recording user activity or incrementing an analytics counter. In route middleware, call `r.IsPrecognitive()` to skip that work: -->
+Precognition은 중단하기 전에 라우트의 미들웨어를 실행하므로, 사용자 활동을 기록하거나 분석 카운터를 증가시키는 등 실시간 유효성 검증 중에 발생해서는 안 되는 부수 효과를 수행하는 미들웨어가 있는지 확인해야 합니다. 라우트 미들웨어에서는 `r.IsPrecognitive()`을 호출하여 해당 작업을 건너뜁니다:
+
+```go
+package activity
+
+import "go.laravel.com/web"
+
+type RecordActivity struct{}
+
+func (RecordActivity) Handle(r *web.Request, next web.Next) *web.Response {
+	if !r.IsPrecognitive() {
+		// Record the user's activity...
+	}
+
+	return next(r)
+}
+```
+
+<!-- Global middleware runs before Laravel matches a route, so `r.IsPrecognitive()` isn't known yet. In global middleware, call `r.IsAttemptingPrecognition()` instead to check whether the client sent the `Precognition: true` header (though the header alone doesn't guarantee the matched route enables Precognition). -->
+전역 미들웨어는 Laravel이 라우트를 매칭하기 전에 실행되므로 `r.IsPrecognitive()`을 아직 알 수 없습니다. 전역 미들웨어에서는 대신 `r.IsAttemptingPrecognition()`을 호출하여 클라이언트가 `Precognition: true` 헤더를 보냈는지 확인합니다. 단, 헤더만으로는 매칭된 라우트에서 Precognition이 활성화되어 있음을 보장할 수 없습니다.
+
+<a name="testing-precognition"></a>
+<!-- #### Testing Precognition -->
+#### Testing Precognition
+
+<!-- You can test live validation in your [HTTP tests](testing.md) by calling `WithPrecognition` on your test client. Calling `WithPrecognition` attaches the `Precognition: true` and `Accept: application/json` headers, matching what Inertia sends from the browser. -->
+테스트 클라이언트에서 `WithPrecognition`을 호출하여 [HTTP tests](testing.md)에서 실시간 유효성 검증을 테스트할 수 있습니다. `WithPrecognition`을 호출하면 Inertia가 브라우저에서 보내는 것과 동일하게 `Precognition: true` 및 `Accept: application/json` 헤더가 추가됩니다.
+
+<!-- To verify that a single field passes validation while the rest of the form is still empty, include the `Precognition-Validate-Only` header and call `AssertSuccessfulPrecognition()`. That assertion confirms Laravel responded with `204 No Content` and the `Precognition: true` and `Precognition-Success: true` headers, meaning the field passed validation and the rest of the handler didn't run: -->
+폼의 나머지 필드가 아직 비어 있는 동안 단일 필드가 유효성 검증을 통과하는지 확인하려면 `Precognition-Validate-Only` 헤더를 포함하고 `AssertSuccessfulPrecognition()`을 호출합니다. 이 assertion은 Laravel이 `204 No Content` 및 `Precognition: true`과 `Precognition-Success: true` 헤더로 응답했는지 확인합니다. 이는 해당 필드가 유효성 검증을 통과했고 핸들러의 나머지 부분은 실행되지 않았음을 의미합니다:
+
+```go
+client.WithPrecognition().
+	WithHeader("Precognition-Validate-Only", "title").
+	PostJSON("/posts", map[string]string{"title": "A day in Kyoto", "body": ""}).
+	AssertSuccessfulPrecognition()
+```
+
+<!-- When a checked field fails validation, Laravel returns a `422` response containing only the errors for the requested fields, leaving errors on untouched fields out of the response: -->
+검사한 필드가 유효성 검증에 실패하면 Laravel은 요청한 필드의 오류만 포함된 `422` 응답을 반환하며, 변경하지 않은 필드의 오류는 응답에서 제외합니다:
+
+```go
+client.WithPrecognition().
+	WithHeader("Precognition-Validate-Only", "title").
+	PostJSON("/posts", map[string]string{"title": "", "body": ""}).
+	AssertStatus(422).
+	AssertInvalid("title").
+	AssertValid("body")
 ```
 
 <a name="validating-in-a-handler"></a>
@@ -731,7 +915,7 @@ import (
 )
 
 func Rename(r *web.Request) *web.Response {
-	team, err := model.FromRoute[models.Team](r, "team")
+	team, err := model.FromRoute[models.Team](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -756,8 +940,8 @@ func Rename(r *web.Request) *web.Response {
 }
 ```
 
-<!-- When you prefer a named form struct with its own `Rules` and `Authorize` methods, add an unexported field for the loaded value, set it on the struct, and call `r.ValidateInto(&form)` with no extra arguments. Binding leaves unexported fields alone, so `Authorize` and `Rules` read what you set. (`ValidateInInto` takes a bag name before the pointer for [named error bags](#pages-with-several-forms), and `r.QueryInto` accepts inline `rule.Field` arguments the same way.) -->
-자체 `Rules` 및 `Authorize` 메서드가 있는 명명된 폼 구조체를 선호한다면, 불러온 값을 저장할 비공개 필드를 추가하고 구조체에 해당 값을 설정한 뒤 추가 인자 없이 `r.ValidateInto(&form)`를 호출하세요. 바인딩은 비공개 필드를 그대로 두므로 `Authorize`과 `Rules`는 설정한 값을 읽습니다. (`ValidateInInto`는 [named error bags](#pages-with-several-forms)을 위해 포인터 앞에 백 이름을 받으며, `r.QueryInto`도 같은 방식으로 인라인 `rule.Field` 인자를 받습니다.)
+<!-- When you prefer a named form struct with its own `Rules` and `Authorize` methods, add an unexported field for the loaded value, set it on the struct, and call `r.ValidateInto(&form)` with no extra arguments. Binding leaves unexported fields alone, so `Authorize` and `Rules` read what you set. (`ValidateIntoBag` takes a bag name before the pointer for [named error bags](#pages-with-several-forms), and `r.QueryInto` accepts inline `rule.Field` arguments the same way.) -->
+자체 `Rules` 및 `Authorize` 메서드가 있는 이름 있는 폼 구조체를 선호한다면, 로드한 값을 위한 비공개 필드를 추가하고 구조체에 값을 설정한 다음, 추가 인수 없이 `r.ValidateInto(&form)`를 호출합니다. 바인딩은 비공개 필드를 건드리지 않으므로 `Authorize` 및 `Rules`는 설정한 값을 읽습니다. (`ValidateIntoBag`는 [named error bags](#pages-with-several-forms)의 포인터 앞에 백 이름을 받으며, `r.QueryInto`은 같은 방식으로 인라인 `rule.Field` 인수를 받습니다.)
 
 <!-- If validation fails, Laravel redirects a browser back to the form with the errors and the user's input, and gives an API client a `422` JSON response that lists the errors. -->
 유효성 검사에 실패하면 Laravel은 오류 및 사용자의 입력과 함께 브라우저를 폼으로 다시 리디렉션하고, API 클라이언트에는 오류 목록이 담긴 `422` JSON 응답을 제공합니다.

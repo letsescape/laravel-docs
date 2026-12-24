@@ -222,16 +222,23 @@ func TestPostsAreListed(t *testing.T) {
 <!-- ### Named routes -->
 ### Named routes
 
-<!-- To avoid hardcoding paths that your router already names, build URLs with `client.Route`, `client.SignedRoute`, and `client.TemporarySignedRoute`. Each fails the test if the route name or parameters are invalid: -->
-라우터가 이름을 지정한 경로를 하드코딩하지 않으려면 `client.Route`, `client.SignedRoute`, `client.TemporarySignedRoute`로 URL을 만듭니다. 라우트 이름이나 파라미터가 잘못되면 테스트가 실패합니다.
+<!-- Use `client.GetRoute` to visit a named route. For a route with one parameter, pass the model or its key. If you need the URL itself, use `client.Route`, `client.SignedRoute`, or `client.TemporarySignedRoute`. Each fails the test if the route name or parameters are invalid: -->
+이름이 지정된 라우트에 접근하려면 `client.GetRoute`을 사용합니다. 파라미터가 하나인 라우트에는 모델 또는 해당 모델의 키를 전달합니다. URL 자체가 필요한 경우 `client.Route`, `client.SignedRoute` 또는 `client.TemporarySignedRoute`을 사용합니다. 각각 라우트 이름이나 파라미터가 유효하지 않으면 테스트를 실패시킵니다:
 
 ```go
 post := client.Create(factories.Post)
 
-client.Get(client.Route("posts.show", "post", &post)).AssertOK()
+client.GetRoute("posts.show", &post).AssertOK()
 
-link := client.TemporarySignedRoute("invitations.accept", time.Hour, "invitation", invitation.ID)
+link := client.TemporarySignedRoute("invitations.accept", time.Hour, &invitation)
 client.Get(link).AssertOK()
+```
+
+<!-- You may also pass the parameter name explicitly, as in `client.GetRoute("posts.show", "post", &post)` or `client.Route("posts.show", "post", &post)`. The client accepts the same [route parameters](urls.md#route-parameters) as `urls.Route`, including multiple models. For example, to visit `/posts/{post}/comments/{comment}` with a `Post` and a `Comment`: -->
+`client.GetRoute("posts.show", "post", &post)` 또는 `client.Route("posts.show", "post", &post)`처럼 파라미터 이름을 명시적으로 전달할 수도 있습니다. 클라이언트는 여러 모델을 포함하여 `urls.Route`과 동일한 [route parameters](urls.md#route-parameters)을 허용합니다. 예를 들어 `Post`와 `Comment`을 사용하여 `/posts/{post}/comments/{comment}`에 접근하려면 다음과 같이 합니다:
+
+```go
+client.GetRoute("comments.show", &post, &comment).AssertOK()
 ```
 
 <a name="customizing-request-headers"></a>
@@ -633,13 +640,17 @@ client.Get("/posts").
 | --- | --- |
 | `AssertSee(text)`, `AssertDontSee(text)` | That the body contains the text, or doesn't, as written or as a template escapes it |
 | `AssertSeeInOrder(texts...)` | That the body contains the texts in order |
+| `AssertSeeText(text)`, `AssertDontSeeText(text)` | That the body's text contains the text (or doesn't), ignoring tags, decoding character references, and collapsing whitespace. Because tags are removed first, use `AssertDontSeeHTML` to assert that markup is absent |
+| `AssertSeeTextInOrder(texts...)` | That the body's text contains each string in order |
 | `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | That the body contains the markup exactly as written, or doesn't |
 -->
-| 검증 메서드 | 검증 내용 |
+| 어서션 | 검증 내용 |
 | --- | --- |
-| `AssertSee(text)`, `AssertDontSee(text)` | 본문에 원문 그대로 또는 템플릿이 이스케이프 처리한 형태의 텍스트가 포함되어 있거나 포함되어 있지 않은지 확인 |
-| `AssertSeeInOrder(texts...)` | 본문에 해당 텍스트들이 순서대로 포함되어 있는지 |
-| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | 본문에 작성된 그대로의 마크업이 포함되어 있거나 포함되어 있지 않음 |
+| `AssertSee(text)`, `AssertDontSee(text)` | 본문에 텍스트가 작성된 그대로 또는 템플릿에서 이스케이프된 형태로 포함되어 있는지, 또는 포함되어 있지 않은지 검증합니다 |
+| `AssertSeeInOrder(texts...)` | 본문에 텍스트가 순서대로 포함되어 있는지 검증합니다 |
+| `AssertSeeText(text)`, `AssertDontSeeText(text)` | 태그를 무시하고 문자 참조를 디코딩하며 연속된 공백을 하나로 줄인 후, 본문의 텍스트에 해당 텍스트가 포함되어 있는지 또는 포함되어 있지 않은지 검증합니다. 태그가 먼저 제거되므로 마크업이 없는지 검증하려면 `AssertDontSeeHTML`를 사용합니다 |
+| `AssertSeeTextInOrder(texts...)` | 본문의 텍스트에 각 문자열이 순서대로 포함되어 있는지 검증합니다 |
+| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | 본문에 마크업이 작성된 그대로 포함되어 있는지 또는 포함되어 있지 않은지 검증합니다 |
 
 <a name="validation-assertions"></a>
 <!-- ### Validation assertions -->
@@ -868,6 +879,15 @@ client.Get("/users/1").
 	AssertPropMissing("user.password")
 ```
 
+<!-- Use `AssertPropCount` to count items in a prop. For example, if the page receives a list of users, you may check its size before inspecting the first user: -->
+prop의 항목 수를 확인하려면 `AssertPropCount`를 사용합니다. 예를 들어 페이지가 사용자 목록을 받는 경우, 첫 번째 사용자를 확인하기 전에 목록의 크기를 확인할 수 있습니다:
+
+```go
+client.Get("/users").
+	AssertPropCount("users", 3).
+	AssertProp("users.0.name", "Taylor")
+```
+
 <!-- For deferred props, flash data, partial reloads, and checking every prop with `AssertInertiaMatches`, check out the Inertia guide's section on [testing pages](inertia.md#testing-pages). -->
 지연 props, 플래시 데이터, 부분 새로고침, `AssertInertiaMatches`를 통한 모든 prop 검사는 Inertia 가이드의 [testing pages](inertia.md#testing-pages) 절을 참고하세요.
 
@@ -1001,7 +1021,7 @@ func TestPublishingAPostSavesIt(t *testing.T) {
 ```go
 user := client.Create(factories.User)
 
-posts := client.CreateMany(3, factories.Post.For("user", user))
+posts := client.CreateMany(3, factories.Post.For(user))
 ```
 
 <!-- When a test needs a larger set of rows, call the client's `Seed` with the name of one of your [seeders](seeding.md). It runs in the client's transaction, so its rows disappear when the test ends. With no names, it runs every seeder, as `db:seed` does: -->
@@ -1086,19 +1106,21 @@ func TestCancellingAnImportFailsIt(t *testing.T) {
 client.OnConnection("reporting").AssertDatabaseCount("audits", 1)
 ```
 
-<!-- You may also load a model with `client.Context()` and check its fields yourself, which is often clearer for dates and computed values: -->
-`client.Context()`로 모델을 로드하고 필드를 직접 확인할 수도 있습니다. 날짜나 계산한 값에는 이 방식이 더 명확할 때가 많습니다.
+<!-- To check a date or a computed value, use `client.Find` to load the model by its primary key. If you already have the model, `client.Refresh` reloads it in place after a request. Both fail the test if the lookup fails: -->
+날짜나 계산된 값을 확인하려면 `client.Find`를 사용하여 기본 키로 모델을 불러옵니다. 모델이 이미 있다면 `client.Refresh`이 요청 후 해당 모델을 제자리에서 다시 불러옵니다. 두 경우 모두 조회에 실패하면 테스트가 실패합니다:
 
 ```go
-imported, err := model.Find[models.Import](client.Context(), importID)
-if err != nil {
-	t.Fatal(err)
-}
+imported := client.Find[models.Import](importID)
+client.Post(client.Route("imports.cancel", &imported), nil).AssertRedirect("/imports")
+client.Refresh(&imported)
 
 if imported.FailedAt == nil {
 	t.Error("the import has no failed_at time")
 }
 ```
+
+<!-- When a request deletes a model, check that the row is gone with `client.AssertModelMissing(&post)` instead of reloading it. -->
+요청으로 모델이 삭제되는 경우, 모델을 다시 불러오는 대신 `client.AssertModelMissing(&post)`로 행이 삭제되었는지 확인합니다.
 
 <a name="fakes"></a>
 <!-- ## Fakes -->
@@ -1337,8 +1359,8 @@ import (
 func TestPopularPostsStartWithTheMostVoted(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	client.Create(factories.Post.For("user", user), func(p *models.Post) { p.Votes = 10 })
-	popular := client.Create(factories.Post.For("user", user), func(p *models.Post) { p.Votes = 150 })
+	client.Create(factories.Post.For(user), func(p *models.Post) { p.Votes = 10 })
+	popular := client.Create(factories.Post.For(user), func(p *models.Post) { p.Votes = 150 })
 
 	posts, err := digest.PopularPosts(client.Context(), user)
 	if err != nil {

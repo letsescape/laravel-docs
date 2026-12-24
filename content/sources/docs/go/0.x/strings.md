@@ -184,7 +184,7 @@ token := str.Random(40)      // 40 letters and digits
 password := str.Password(16) // letters, digits, and symbols
 id := str.UUID()             // a version 4 UUID
 ordered := str.UUID7()       // a version 7 UUID, which sorts by time
-ulid := str.ULID()           // a ULID, such as 01ARZ3NDEKTSV4RRFFQ69G5FAV
+ulid := str.ULID()           // a ULID, such as 01arz3ndektsv4rrffq69g5fav
 ```
 
 Because `str.UUID7` and `str.ULID` embed a creation timestamp at the start, they sort chronologically and append cleanly to database indexes, making them a better choice for primary keys than random `str.UUID` values. Choose `str.UUID7` for a `uuid` column, and `str.ULID` for a shorter key of 26 characters.

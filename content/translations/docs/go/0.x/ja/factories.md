@@ -36,8 +36,11 @@
 
 ```go
 user := client.Create(factories.User)
-posts := client.CreateMany(3, factories.Post.For("user", user))
+posts := client.CreateMany(3, factories.Post.For(user))
 ```
+
+<!-- `For(user)` gives all three posts to the same user. If a post belongs to a user as both an author and an editor, choose the relationship by name, as in `factories.Post.For(user, "author")`. -->
+`For(user)`は、3件の投稿すべてを同じユーザーに関連付けます。投稿が作成者と編集者の両方としてユーザーに属する場合は、`factories.Post.For(user, "author")`のようにリレーション名を指定します。
 
 <!-- New applications include a factory for the `User` model in `database/factories/user.go`: -->
 新しいアプリケーションには、`database/factories/user.go` に `User` モデルのファクトリが含まれています。
@@ -92,8 +95,8 @@ func Unverified(_ *factory.Faker, user *models.User) {
 <!-- ### Parents in a factory -->
 ### Parents in a factory
 
-<!-- A post belongs to a user, so a post's factory needs a user for each post it creates. For example, here's a factory for a `Post` model like the one in the [model relationships guide](model-relationships.md#belongs-to), which has a `UserID` column, a `PublishedAt` column that may be NULL, and a `User` field tagged `model:"belongs_to"`. Ending the factory with `For("user", User)` gives each post a user of its own: -->
-投稿はユーザーに属するため、投稿ファクトリには作成する投稿ごとにユーザーが必要です。次は [model relationships guide](model-relationships.md#belongs-to) のような `Post` モデルのファクトリです。`UserID` カラム、NULLになり得る `PublishedAt` カラム、`model:"belongs_to"` タグのある `User` フィールドを持ちます。末尾に `For("user", User)` を付けると、各投稿に専用のユーザーが作成されます。
+<!-- A post belongs to a user, so a post's factory needs a user for each post it creates. For example, here's a factory for a `Post` model like the one in the [model relationships guide](model-relationships.md#belongs-to), which has a `UserID` column, a `PublishedAt` column that may be NULL, and a `User` field tagged `model:"belongs_to"`. Ending the factory with `For(User)` gives each post a user of its own: -->
+投稿はユーザーに属するため、投稿のファクトリには、作成する投稿ごとにユーザーが必要です。たとえば、次は[model relationships guide](model-relationships.md#belongs-to)にあるような`Post`モデルのファクトリです。このモデルには、`UserID`カラム、NULLを許容する`PublishedAt`カラム、`model:"belongs_to"`タグが付いた`User`フィールドがあります。ファクトリの末尾に`For(User)`を指定すると、各投稿にそれぞれ別のユーザーが割り当てられます。
 
 ```go
 // database/factories/post.go
@@ -108,14 +111,14 @@ import (
 // Post makes a draft post, with a user of its own.
 var Post = factory.New(func(fake *factory.Faker) models.Post {
 	return models.Post{Title: fake.Sentence()}
-}).For("user", User)
+}).For(User)
 ```
 
 <!-- Before the factory inserts each post, it creates a user with the `User` factory in the same transaction, sets the post's `user_id`, and puts the user in the post's `User` field. Whenever a caller supplies a user itself, through a later [`For`](#belongs-to), [`Has`](#has-one-and-has-many), or a state that sets `UserID`, Laravel skips the `User` factory completely. -->
 ファクトリは各投稿を挿入する前に、同じトランザクションで `User` ファクトリからユーザーを作り、投稿の `user_id` を設定し、`User` フィールドに格納します。呼び出し側が後続の [`For`](#belongs-to)、[`Has`](#has-one-and-has-many)、または `UserID` を設定するステートでユーザーを指定すると、Laravelは `User` ファクトリを完全にスキップします。
 
-<!-- [`morph_to`](model-relationships.md#polymorphic-relationships) relationships also accept a factory, so a comment's factory may end with `For("commentable", Post)`, while a test that calls `For("commentable", video)` attaches the comment to a video instead. -->
-[`morph_to`](model-relationships.md#polymorphic-relationships) リレーションもファクトリを受け取ります。コメントファクトリの末尾を `For("commentable", Post)` とし、テストで `For("commentable", video)` を呼び出して動画にコメントを関連付けられます。
+<!-- [`morph_to`](model-relationships.md#polymorphic-relationships) relationships also accept a factory, so a comment's factory may end with `For(Post)`, while a test that calls `For(video)` attaches the comment to a video instead. -->
+[`morph_to`](model-relationships.md#polymorphic-relationships)リレーションもファクトリを受け取るため、コメントのファクトリの末尾に`For(Post)`を指定できます。一方、`For(video)`を呼び出すテストでは、コメントは代わりに動画に関連付けられます。
 
 <a name="factory-states"></a>
 <!-- ### Factory states -->
@@ -206,7 +209,7 @@ import (
 )
 
 func users(ctx context.Context) error {
-	_, err := factories.User.Has("posts", 3, factories.Post).CreateMany(ctx, 10)
+	_, err := factories.User.Has(3, factories.Post).CreateMany(ctx, 10)
 
 	return err
 }
@@ -240,7 +243,7 @@ taylor := client.Create(factories.User, func(u *models.User) {
 上書きと [`Has`](#has-one-and-has-many) を組み合わせ、関連モデルを同時に作成できます。
 
 ```go
-user := client.Create(factories.User.Has("posts", 3, factories.Post), func(u *models.User) {
+user := client.Create(factories.User.Has(3, factories.Post), func(u *models.User) {
 	u.Name = "Taylor"
 })
 ```
@@ -281,39 +284,39 @@ users := client.CreateMany(10, factories.User.Sequence(func(_ *factory.Faker, us
 <!-- ## Factory relationships -->
 ## Factory relationships
 
-<!-- Most tests need related rows, like a user with a few posts or a post with tags. A factory's relationship methods create those rows along with the model. Each method takes the name of a relationship field in snake case, as `model.Load` does (`"user"` for `User`, `"posts"` for `Posts`). If the model has no relationship by that name, or the relationship is of the wrong kind, the method panics with a message that names the fix, so the first test that uses the factory finds the mistake. -->
-ほとんどのテストでは、いくつかの投稿を持つユーザーやタグ付きの投稿など、関連する行が必要です。ファクトリーのリレーションシップメソッドは、モデルとともにそれらの行を作成します。各メソッドは、`model.Load` と同様に、リレーションシップフィールドの名前をスネークケースで受け取ります（`User` には `"user"`、`Posts` には `"posts"`）。モデルにその名前のリレーションシップがない場合、またはリレーションシップの種類が正しくない場合、メソッドは修正方法を示すメッセージとともにパニックを起こすため、そのファクトリーを使用する最初のテストで間違いが見つかります。
+<!-- Most tests need related rows, like a user with a few posts or a post with tags. `For`, `Has`, `HasOne`, and `HasWith` infer the relationship from the model or factory you pass. If several relationships match, Laravel panics and lists their names. Pass the relationship's name in snake case as the last argument to choose one. -->
+ほとんどのテストでは、複数の投稿を持つユーザーやタグが付いた投稿のように、関連する行が必要です。`For`、`Has`、`HasOne`、`HasWith`は、渡されたモデルまたはファクトリからリレーションを推測します。複数のリレーションが一致する場合、Laravelはパニックを発生させ、それらの名前を一覧表示します。リレーションを選択するには、最後の引数にスネークケースでリレーション名を渡します。
 
 <a name="has-one-and-has-many"></a>
 <!-- ### Has one and has many -->
 ### Has one and has many
 
-<!-- Use `Has` to create related child models for each model through a `has_one` or `has_many` relationship. Pass `Has` the relationship, how many children to create, and their factory: -->
-`has_one` または `has_many` リレーションで各モデルの子を作るには、`Has` を使います。`Has` にリレーション、子の数、子のファクトリを渡します。
+<!-- Use `Has` to create related child models for each model. Pass the number of children and their factory. For example, `factories.User.Has(3, factories.Post, "posts")` creates three posts per user. If only one writable relationship holds posts, you may omit the name: -->
+`Has`を使用すると、各モデルに関連する子モデルを作成できます。子の数とそのファクトリを渡します。たとえば、`factories.User.Has(3, factories.Post, "posts")`はユーザーごとに3件の投稿を作成します。投稿を保持する書き込み可能なリレーションが1つだけの場合は、名前を省略できます。
 
 ```go
-user := client.Create(factories.User.Has("posts", 3, factories.Post.State(factories.Published)))
+user := client.Create(factories.User.Has(3, factories.Post.State(factories.Published)))
 
 fmt.Println(len(user.Posts)) // 3
 ```
 
-<!-- Laravel sets each child's foreign key to the new parent's ID, so the post factory's own `For("user", User)` doesn't create another user. The returned models hold the relationships that the factory wrote, so `user.Posts` holds the three posts and each post's `User` holds the new user without extra queries. Children created through a `morph_one` or `morph_many` relationship get their type column and their `morph_to` field set too. You may nest `Has` calls to build multi-level trees: -->
-Laravelは各子の外部キーに新しい親のIDを設定するため、投稿ファクトリ自身の `For("user", User)` は別のユーザーを作りません。戻り値には書き込んだリレーションが保持され、追加クエリなしで `user.Posts` に3件の投稿、各投稿の `User` に新しいユーザーが入ります。`morph_one` や `morph_many` で作られた子は、型カラムと `morph_to` フィールドも設定されます。`Has` をネストして多段のツリーも作れます。
+<!-- Laravel sets each child's foreign key to the new parent's ID, so the post factory's own `For(User)` doesn't create another user. The returned models hold the relationships that the factory wrote, so `user.Posts` holds the three posts and each post's `User` holds the new user without extra queries. Children created through a `morph_one` or `morph_many` relationship get their type column and their `morph_to` field set too. You may nest `Has` calls to build multi-level trees: -->
+Laravelは各子の外部キーに新しい親のIDを設定するため、投稿ファクトリ自体の`For(User)`は別のユーザーを作成しません。返されたモデルはファクトリが書き込んだリレーションを保持するため、`user.Posts`は3件の投稿を保持し、各投稿の`User`は追加のクエリなしで新しいユーザーを保持します。`morph_one`または`morph_many`リレーションを通じて作成された子には、型カラムと`morph_to`フィールドも設定されます。`Has`の呼び出しをネストして、複数階層のツリーを構築できます。
 
 ```go
 users := client.CreateMany(5, factories.User.Has(
-	"posts", 3, factories.Post.Has("comments", 2, factories.Comment),
+	3, factories.Post.Has(2, factories.Comment),
 ))
 ```
 
 <!-- This creates 5 users, 15 posts, and 30 comments in one transaction. -->
 これにより、1つのトランザクションで 5 件のユーザー、15 件の投稿、30 件のコメントが作成されます。
 
-<!-- Because a [`has_one`](model-relationships.md#has-one-and-has-many) relationship holds a single model (like a user's `Profile *Profile` field), use `HasOne`: -->
-[`has_one`](model-relationships.md#has-one-and-has-many) リレーションシップは単一のモデルを保持するため（ユーザーの `Profile *Profile` フィールドなど）、`HasOne` を使用します。
+<!-- To create a single profile through a `has_one` relationship, use `HasOne`. You may name the relationship explicitly, as in `factories.User.HasOne(factories.Profile, "profile")`, or let Laravel infer it: -->
+`has_one`リレーションを通じてプロフィールを1件作成するには、`HasOne`を使用します。`factories.User.HasOne(factories.Profile, "profile")`のようにリレーション名を明示的に指定することも、Laravelに推測させることもできます。
 
 ```go
-user := client.Create(factories.User.HasOne("profile", factories.Profile))
+user := client.Create(factories.User.HasOne(factories.Profile))
 ```
 
 <a name="belongs-to"></a>
@@ -326,13 +329,13 @@ user := client.Create(factories.User.HasOne("profile", factories.Profile))
 ```go
 user := client.Create(factories.User)
 
-posts := client.CreateMany(3, factories.Post.For("user", user))
+posts := client.CreateMany(3, factories.Post.For(user))
 
-posts = client.CreateMany(3, factories.Post.For("user", factories.User.State(factories.Unverified)))
+posts = client.CreateMany(3, factories.Post.For(factories.User.State(factories.Unverified)))
 ```
 
-<!-- The first call gives all three posts to `user`. The second call creates an unverified user for each post. In both calls, the `For("user", User)` in the `Post` factory doesn't run, because a later `For` on the same relationship replaces it. To give several models one new parent, create the parent first and pass the model, as the first call does. -->
-最初の呼び出しは3件の投稿をすべて `user` に関連付けます。2番目は投稿ごとに未確認ユーザーを作ります。どちらも同じリレーションへの後の `For` が置き換えるため、`Post` ファクトリの `For("user", User)` は実行されません。複数モデルで新しい親を共有するには、最初の例のように親を先に作ってモデルを渡します。
+<!-- The first call gives all three posts to `user`. The second call creates an unverified user for each post. In both calls, the `For(User)` in the `Post` factory doesn't run, because a later `For` on the same relationship replaces it. To give several models one new parent, create the parent first and pass the model, as the first call does. -->
+最初の呼び出しは、3件の投稿すべてを`user`に関連付けます。2つ目の呼び出しは、投稿ごとに未認証のユーザーを作成します。どちらの呼び出しでも、同じリレーションに対する後の`For`が置き換えるため、`Post`ファクトリの`For(User)`は実行されません。複数のモデルに1つの新しい親を割り当てるには、最初の呼び出しのように、先に親を作成してそのモデルを渡します。
 
 <!-- `For` also accepts a [`morph_to`](model-relationships.md#polymorphic-relationships) relationship, with a model or a factory of any model that implements the relationship's interface. `For` sets the type column along with the key: -->
 `For` は [`morph_to`](model-relationships.md#polymorphic-relationships) も受け取り、そのインターフェイスを実装するモデルまたはそのファクトリを渡せます。`For` はキーとともに型カラムも設定します。
@@ -340,9 +343,9 @@ posts = client.CreateMany(3, factories.Post.For("user", factories.User.State(fac
 ```go
 video := client.Create(factories.Video)
 
-comments := client.CreateMany(3, factories.Comment.For("commentable", video))
+comments := client.CreateMany(3, factories.Comment.For(video))
 
-comments = client.CreateMany(3, factories.Comment.For("commentable", factories.Post))
+comments = client.CreateMany(3, factories.Comment.For(factories.Post))
 ```
 
 <!-- The first call puts all three comments on `video`, and the second creates a post for each comment. `For` panics when you pass it a model whose ID is zero, since a model that doesn't exist yet can't be a parent. Create the model first, or pass its factory. -->
@@ -352,33 +355,41 @@ comments = client.CreateMany(3, factories.Comment.For("commentable", factories.P
 <!-- ### Belongs to many -->
 ### Belongs to many
 
-<!-- Through a `belongs_to_many` relationship, `Has` creates new related models and links each one with a join row. To link models that already exist, pass the models (or their keys) to `Attach`: -->
-`belongs_to_many` では、`Has` が新しい関連モデルを作り、結合行で関連付けます。既存モデルを関連付けるには、モデルまたはキーを `Attach` に渡します。
+<!-- Through a `belongs_to_many` relationship, `Has` creates new related models and links each one with a join row. To link models that already exist, pass them to `Attach`: -->
+`belongs_to_many` リレーションでは、`Has` が新しい関連モデルを作成し、それぞれを結合行で紐付けます。既存のモデルを紐付けるには、`Attach` に渡します。
 
 ```go
-post := client.Create(factories.Post.Has("tags", 3, factories.Tag))
+post := client.Create(factories.Post.Has(3, factories.Tag))
 
 tags := client.CreateMany(3, factories.Tag)
 
-posts := client.CreateMany(5, factories.Post.Attach("tags", tags[0], tags[1], tags[2]))
+posts := client.CreateMany(5, factories.Post.Attach(tags...))
 ```
 
-<!-- The second call links the same three tags to every one of the five posts, and each returned post holds its tags. To set extra columns on the join table, like whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't: -->
-2回目の呼び出しでは、同じ3つのタグを5件の投稿すべてに関連付け、返された各投稿はそのタグを保持します。タグが投稿にピン留めされているかどうかなど、中間テーブルに追加のカラムを設定するには、`HasWith` を使用します。これは、関連モデルの0始まりのインデックスに基づいて、中間テーブルの各行の値を返す関数を受け取ります。この例では、最初のタグはピン留めされ、2番目のタグはピン留めされません。
+<!-- The second call links the same three tags to every one of the five posts, and each returned post holds its tags. If you have IDs or several relationships hold tags, name the relationship with `factories.Post.AttachTo("tags", ids...)` or `factories.Post.AttachTo("tags", tags...)`. -->
+2回目の呼び出しでは、同じ3つのタグが5つの投稿すべてに紐付けられ、返される各投稿はそのタグを保持します。IDを使用する場合や、複数のリレーションがタグを保持する場合は、`factories.Post.AttachTo("tags", ids...)` または `factories.Post.AttachTo("tags", tags...)` でリレーションを指定します。
+
+<!-- To set extra columns on the join table, like whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't: -->
+タグが投稿に固定されているかどうかなど、結合テーブルに追加のカラムを設定するには、`HasWith` を使用します。これは、関連モデルのゼロ始まりのインデックスに基づいて各結合行の値を返す関数を受け取ります。この例では、最初のタグは固定され、2番目のタグは固定されていません。
 
 ```go
-post := client.Create(factories.Post.HasWith("tags", 2, factories.Tag, func(i int) db.Values {
+pinned := func(i int) db.Values {
 	return db.Values{"pinned": i == 0}
-}))
+}
+
+post := client.Create(factories.Post.HasWith(2, factories.Tag, pinned))
 ```
 
-<!-- To set join row columns while linking tags that exist, pass `AttachWith` a map of each tag's key to its values, as [`model.AttachWith`](model-relationships.md#writing-join-row-columns) takes: -->
-既存タグを関連付ける際に結合行のカラムを設定するには、[`model.AttachWith`](model-relationships.md#writing-join-row-columns) と同様、各タグのキーから値へのマップを `AttachWith` に渡します。
+<!-- If the post has several join tables for tags, pass the relationship name after the callback, as in `factories.Post.HasWith(2, factories.Tag, pinned, "tags")`. -->
+投稿にタグ用の結合テーブルが複数ある場合は、`factories.Post.HasWith(2, factories.Tag, pinned, "tags")` のようにコールバックの後にリレーション名を渡します。
+
+<!-- To set join row columns for existing tags, pass `AttachWith` a map from each tag to its values. As with [`model.AttachWith`](model-relationships.md#writing-join-row-columns), pass the name last if you use IDs as keys: -->
+既存のタグの結合行のカラムを設定するには、各タグをその値に対応付けるマップを `AttachWith` に渡します。[`model.AttachWith`](model-relationships.md#writing-join-row-columns) と同様に、IDをキーとして使用する場合は、名前を最後に渡します。
 
 ```go
-posts := client.CreateMany(5, factories.Post.AttachWith("tags", map[int64]db.Values{
-	tags[0].ID: {"pinned": true},
-	tags[1].ID: {"pinned": false},
+posts := client.CreateMany(5, factories.Post.AttachWith(map[*models.Tag]db.Values{
+	&tags[0]: {"pinned": true},
+	&tags[1]: {"pinned": false},
 }))
 ```
 
@@ -398,8 +409,8 @@ user := client.Create(factories.User)
 comments := client.CreateMany(3, factories.Comment.Recycle(user))
 ```
 
-<!-- Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice (like `users`) to pick one of its models at random for each parent. -->
-これで、すべてのコメントとすべての投稿が `user` に属します。`Recycle` は `For` に渡すファクトリーにも適用されるため、`factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` はコメントごとに `user` による公開済みの投稿を作成します。また、`Recycle` にスライス（`users` など）を渡すと、親ごとにそのスライス内のモデルを1つランダムに選択できます。
+<!-- Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For(factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice (like `users`) to pick one of its models at random for each parent. -->
+これで、すべてのコメントと投稿が `user` に属します。`Recycle` は `For` に渡すファクトリにも適用されるため、`factories.Comment.For(factories.PublishedPost).Recycle(user)` はコメントごとに `user` による公開済みの投稿を作成します。また、`Recycle` にスライス（`users` など）を渡して、親ごとにその中のモデルをランダムに選ぶこともできます。
 
 <a name="after-creating-callbacks"></a>
 <!-- ## After creating callbacks -->
@@ -416,7 +427,7 @@ var Admin = User.AfterCreating(func(ctx context.Context, user *models.User) erro
 		return err
 	}
 
-	return model.Attach(ctx, user, "roles", role)
+	return model.Attach(ctx, user, role)
 })
 ```
 
@@ -544,7 +555,7 @@ import (
 func TestUsersCanDeleteTheirPosts(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	post := client.Create(factories.Post.For("user", user))
+	post := client.Create(factories.Post.For(user))
 
 	client.ActingAs(&user).Delete(fmt.Sprintf("/posts/%d", post.ID)).AssertRedirect("/posts")
 

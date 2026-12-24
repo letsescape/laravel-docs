@@ -38,7 +38,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -232,7 +232,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -435,7 +435,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	product, err := model.FromRoute[models.Product](r, "product")
+	product, err := model.FromRoute[models.Product](r)
 	if err != nil {
 		return web.Fail(err)
 	}

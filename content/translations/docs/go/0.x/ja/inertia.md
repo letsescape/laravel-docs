@@ -74,8 +74,8 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Building a single-page application usually means maintaining two separate applications: a JSON API on the server and a frontend client that manages routing and data fetching. [Inertia](https://inertiajs.com) lets you skip the API. You define routes and handlers as you would for server-rendered [views](views.md), and each handler renders a React, Vue, or Svelte page component with the props it needs. -->
-シングルページアプリケーションの構築では通常、サーバー上のJSON APIと、ルーティングやデータ取得を管理するフロントエンドクライアントの2つのアプリケーションを維持する必要があります。[Inertia](https://inertiajs.com)を使えばAPIを省略できます。サーバーレンダリングの[views](views.md)と同じようにルートとハンドラーを定義すると、各ハンドラーが必要なpropsとともにReact、Vue、Svelteのページコンポーネントをレンダリングします。
+<!-- Building a single-page application usually means maintaining two separate applications: a JSON API on the server and a frontend client that manages routing and data fetching. [Inertia](https://laravel.com/inertia) lets you skip the API. You define routes and handlers as you would for server-rendered [views](views.md), and each handler renders a React, Vue, or Svelte page component with the props it needs. -->
+シングルページアプリケーションの構築では通常、サーバ上の JSON API と、ルーティングとデータ取得を管理するフロントエンドクライアントという、別々のアプリケーションを2つ管理する必要があります。[Inertia](https://laravel.com/inertia)を使うと、API を省略できます。サーバでレンダリングされる[views](views.md)と同じようにルートとハンドラを定義し、各ハンドラは必要な props を渡して React、Vue、または Svelte のページコンポーネントをレンダリングします。
 
 <!-- For example, a handler in `handlers/posts/posts.go` loads a post and passes it to the `Posts/Show` component: -->
 たとえば `handlers/posts/posts.go` のハンドラーが投稿を読み込み、`Posts/Show` へ渡します。
@@ -92,7 +92,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -126,10 +126,10 @@ Laravelには`inertia`パッケージによるInertiaのサポートが組み込
 
 <!--
 > [!NOTE]
-> This guide covers how Inertia integrates with Laravel and its most common features. For complete details on client-side features such as persistent layouts, manual visits, scroll management, and Vue or Svelte adapters, check out the [Inertia documentation](https://inertiajs.com/docs/v3).
+> This guide covers how Inertia integrates with Laravel and its most common features. For complete details on client-side features such as persistent layouts, manual visits, scroll management, and Vue or Svelte adapters, check out the [Inertia documentation](https://laravel.com/inertia/docs).
 -->
 > [!NOTE]
-> このガイドでは、InertiaとLaravelの統合方法および最も一般的な機能について説明します。永続レイアウト、手動でのページ遷移、スクロール管理、VueやSvelteのアダプターなど、クライアント側の機能の詳細については、[Inertia documentation](https://inertiajs.com/docs/v3)を参照してください。
+> このガイドでは、Inertia と Laravel の統合方法と、よく使われる機能について説明します。永続レイアウト、手動訪問、スクロール管理、Vue または Svelte のアダプタなど、クライアント側の機能の詳細については、[Inertia documentation](https://laravel.com/inertia/docs)を参照してください。
 
 <a name="the-inertia-middleware"></a>
 <!-- ## The Inertia middleware -->
@@ -273,7 +273,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	user, err := model.FromRoute[models.User](r, "user")
+	user, err := model.FromRoute[models.User](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -306,18 +306,18 @@ type ShowUserPage struct {
 func (ShowUserPage) Component() string { return "Users/Show" }
 
 func Show(r *web.Request) *web.Response {
-	user, err := model.FromRoute[models.User](r, "user")
+	user, err := model.FromRoute[models.User](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	posts := model.Query[models.Post]().
 		WhereEq("user_id", user.ID).
-		Latest("created_at")
+		Latest()
 
 	activity := model.Query[models.Activity]().
 		WhereEq("user_id", user.ID).
-		Latest("created_at")
+		Latest()
 
 	return inertia.RenderPage(ShowUserPage{
 		User:     user,
@@ -393,12 +393,12 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	user, err := model.FromRoute[models.User](r, "user")
+	user, err := model.FromRoute[models.User](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	posts := model.Query[models.Post]().WhereEq("user_id", user.ID).Latest("created_at")
+	posts := model.Query[models.Post]().WhereEq("user_id", user.ID).Latest()
 
 	return inertia.Render("Users/Show", inertia.Props{
 		"user":  user,
@@ -452,7 +452,7 @@ export default function Show({ user, posts }: { user: User; posts?: Post[] }) {
 
 ```go
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -578,7 +578,7 @@ func share(r *web.Request) (inertia.Props, error) {
 
 ```go
 func ShareTeam(r *web.Request, next web.Next) *web.Response {
-	team, err := model.FromRoute[models.Team](r, "team")
+	team, err := model.FromRoute[models.Team](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -776,7 +776,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", post.ID)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
@@ -785,10 +785,10 @@ func Store(r *web.Request) *web.Response {
 
 <!--
 > [!NOTE]
-> To learn more about file uploads, resetting fields, dirty state, and other client-side form options, check out the [Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms).
+> To learn more about file uploads, resetting fields, dirty state, and other client-side form options, check out the [Inertia forms documentation](https://laravel.com/inertia/docs/forms).
 -->
 > [!NOTE]
-> ファイルのアップロード、フィールドのリセット、変更状態、その他のクライアント側のフォームオプションについて詳しくは、[Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms) を参照してください。
+> ファイルのアップロード、フィールドのリセット、変更状態、その他のクライアント側のフォームオプションについては、[Inertia forms documentation](https://laravel.com/inertia/docs/forms)を参照してください。
 
 <a name="validation-errors"></a>
 <!-- ### Validation errors -->
@@ -1257,8 +1257,8 @@ SSRサーバーに接続できない場合やページのレンダリングに�
 <!-- ## Inspecting requests with DevTools -->
 ## Inspecting requests with DevTools
 
-<!-- Use the [Inertia DevTools extension](https://inertiajs.com/docs/devtools) to inspect the props, status, and matched route for a visit. To start recording, set `INERTIA_DEVTOOLS_ENABLED=true` in `.env` and restart the application. Open the app on `localhost` or `127.0.0.1`, then select the **Inertia** tab in your browser's developer tools. -->
-[Inertia DevTools extension](https://inertiajs.com/docs/devtools)を使用して、ビジットの props、ステータス、一致したルートを確認できます。記録を開始するには、`.env`に`INERTIA_DEVTOOLS_ENABLED=true`を設定し、アプリケーションを再起動します。`localhost`または`127.0.0.1`でアプリケーションを開き、ブラウザの開発者ツールで **Inertia** タブを選択します。
+<!-- Use the [Inertia DevTools extension](https://laravel.com/inertia/docs/devtools) to inspect the props, status, and matched route for a visit. To start recording, set `INERTIA_DEVTOOLS_ENABLED=true` in `.env` and restart the application. Open the app on `localhost` or `127.0.0.1`, then select the **Inertia** tab in your browser's developer tools. -->
+[Inertia DevTools extension](https://laravel.com/inertia/docs/devtools)を使って、訪問時の props、ステータス、一致したルートを確認できます。記録を開始するには、`.env`で`INERTIA_DEVTOOLS_ENABLED=true`を設定し、アプリケーションを再起動します。`localhost`または`127.0.0.1`でアプリケーションを開き、ブラウザの開発者ツールで **Inertia** タブを選択します。
 
 <!-- Laravel records only when `APP_ENV=local` and the browser connects over loopback. It keeps recent entries in memory and does not record request bodies or credential headers. For client-side details such as visit grouping, run the Vite development server. -->
 Laravel は、`APP_ENV=local`であり、ブラウザがループバック経由で接続している場合にのみ記録します。最近のエントリをメモリに保持し、リクエストボディや認証情報のヘッダは記録しません。ビジットのグループ化など、クライアント側の詳細を確認するには、Vite 開発サーバを実行します。
@@ -1274,14 +1274,13 @@ INERTIA_DEVTOOLS_HOSTS=*.ngrok.app
 <!-- ## Testing pages -->
 ## Testing pages
 
-<!-- In your [HTTP tests](testing.md), call `AssertInertia` on a test response to assert against the rendered page component, and `AssertProp` to assert against its props: -->
-[HTTP tests](testing.md)では、テストレスポンスで`AssertInertia`を呼んでレンダリングされたページコンポーネントを検証し、`AssertProp`でpropsを検証してください。
+<!-- In your [HTTP tests](testing.md), call `AssertInertia` to check the rendered page component and `AssertProp` to check its props. For example, this test visits the `users.show` [named route](testing.md#named-routes) and checks that the page includes the user's name but omits their password: -->
+[HTTP tests](testing.md)で`AssertInertia`を呼び出してレンダリングされたページコンポーネントを確認し、`AssertProp`を呼び出してその props を確認します。たとえば、次のテストでは`users.show`の[named route](testing.md#named-routes)にアクセスし、ページにユーザー名が含まれ、パスワードが含まれていないことを確認します。
 
 ```go
 package feature_test
 
 import (
-	"fmt"
 	"testing"
 
 	"app/database/factories"
@@ -1294,7 +1293,7 @@ func TestTheUserPageShowsTheUser(t *testing.T) {
 
 	user := client.Create(factories.User, func(u *models.User) { u.Name = "Taylor" })
 
-	client.Get(fmt.Sprintf("/users/%d", user.ID)).
+	client.GetRoute("users.show", &user).
 		AssertOK().
 		AssertInertia("Users/Show").
 		AssertProp("user.name", "Taylor").
@@ -1305,11 +1304,21 @@ func TestTheUserPageShowsTheUser(t *testing.T) {
 <!-- Prop paths support "dot" notation (`user.name` or `users.0.name`). `AssertProp` compares the prop with the JSON your expected value encodes to, so you may pass a struct, a map, or a slice. `AssertInertia` also verifies that a matching page file exists in `resources/js/pages`, so a misspelled component name fails the test. -->
 プロパティのパスは「ドット」記法（`user.name` または `users.0.name`）をサポートしています。`AssertProp` は、プロパティを期待値のエンコード結果である JSON と比較するため、構造体、マップ、スライスを渡せます。`AssertInertia` は、一致するページファイルが `resources/js/pages` に存在することも検証するため、コンポーネント名のスペルを間違えるとテストが失敗します。
 
+<!-- To check how many items a list or object contains without comparing every value, use `AssertPropCount`. For example, after creating three posts, you may check that all three appear on the index page: -->
+すべての値を比較せずにリストやオブジェクトに含まれる項目数を確認するには、`AssertPropCount`を使います。たとえば、3件の投稿を作成した後、3件すべてが一覧ページに表示されることを確認できます。
+
+```go
+client.Get("/posts").
+	AssertInertia("Posts/Index").
+	AssertPropCount("posts", 3)
+```
+
 <!--
 | Assertion | Asserts |
 | --- | --- |
 | `AssertInertia(component)` | The page's component. |
 | `AssertProp(path, want)`, `AssertPropMissing(path)` | A prop's value, or that the page doesn't have the prop. |
+| `AssertPropCount(path, n)` | The number of items in a list or object. |
 | `AssertDeferred(props...)` | That the page loads each prop after it renders. |
 | `AssertFlash(path, want)` | The page's [flash data](#flash-data). |
 | `AssertInertiaMatches(check)` | The props, with the [fluent JSON assertions](testing.md#fluent-json-assertions), as [Scoping assertions](#scoping-assertions) shows below. |
@@ -1318,10 +1327,11 @@ func TestTheUserPageShowsTheUser(t *testing.T) {
 | アサーション | 検証内容 |
 | --- | --- |
 | `AssertInertia(component)` | ページのコンポーネント。 |
-| `AssertProp(path, want)`, `AssertPropMissing(path)` | prop の値、またはページにその prop が存在しないこと。 |
-| `AssertDeferred(props...)` | ページがレンダリングされた後に各 prop を読み込むこと。 |
+| `AssertProp(path, want)`, `AssertPropMissing(path)` | プロパティの値、またはページにそのプロパティがないこと。 |
+| `AssertPropCount(path, n)` | リストまたはオブジェクト内の項目数。 |
+| `AssertDeferred(props...)` | ページがレンダリング後に各プロパティを読み込むこと。 |
 | `AssertFlash(path, want)` | ページの[flash data](#flash-data)。 |
-| `AssertInertiaMatches(check)` | 以下の[Scoping assertions](#scoping-assertions)に示すように、[fluent JSON assertions](testing.md#fluent-json-assertions)を含む props。 |
+| `AssertInertiaMatches(check)` | 以下の[Scoping assertions](#scoping-assertions)に示すように、[fluent JSON assertions](testing.md#fluent-json-assertions)を使用したプロパティ。 |
 | `AssertTitle(text)`, `AssertMeta(name, content)` | ページの[head metadata](head.md#testing-the-head)。 |
 
 <!-- Sometimes a test needs a prop's value for its next step, like an invite link to follow. Decode the prop directly with `Prop[T]`, or decode the page's [flash data](#flash-data) with `Flash[T]` (for example, a new API token that the page shows only once): -->

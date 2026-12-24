@@ -125,8 +125,26 @@ func (Timing) Handle(r *web.Request, next web.Next) *web.Response {
 <!-- `next` always returns a response, even when the handler fails. By then, Laravel has already turned the handler's error into an error page, so your middleware sees a status like `404` or `500` in `res.Status`, and the headers it adds reach error pages too. -->
 `next` は、ハンドラーが失敗した場合でも常にレスポンスを返します。その時点で、Laravel はハンドラーのエラーをすでにエラーページに変換しているため、ミドルウェアは `res.Status` で `404` や `500` などのステータスを確認でき、追加したヘッダーはエラーページにも適用されます。
 
-<!-- To do something after the response has been sent (for example, removing a temporary file), register a function with `r.OnFinish`. To learn more, check out the context guide's section on [running work after the response](context.md#running-work-after-the-response). -->
-レスポンスの送信後に何らかの処理（たとえば一時ファイルの削除）を行うには、`r.OnFinish` に関数を登録します。詳しくは、コンテキストガイドの [running work after the response](context.md#running-work-after-the-response) のセクションを参照してください。
+<!-- When a middleware needs to replace a response's body without dropping its status code or headers such as `Retry-After` and `Set-Cookie`, call `WithBody`. It strips stale headers about the old body (such as `Content-Length`, `Content-Type`, and `ETag`) and applies the new body's headers instead: -->
+ミドルウェアで、ステータスコードや`Retry-After`、`Set-Cookie`などのヘッダを失わずにレスポンスのボディを置き換える必要がある場合は、`WithBody`を呼び出します。これにより、古いボディに関する不要なヘッダ（`Content-Length`、`Content-Type`、`ETag`など）が削除され、代わりに新しいボディのヘッダが適用されます:
+
+```go
+func wrapNotFound(r *web.Request, next web.Next) *web.Response {
+	res := next(r)
+	if res.Status != http.StatusNotFound {
+		return res
+	}
+
+	return res.WithBody(web.JSON(map[string]any{"error": "Not found"})).
+		WithHeader("Content-Type", "application/problem+json")
+}
+```
+
+<!-- To inspect or reformat responses produced by Laravel's error handler inside middleware, call `res.Cause()`. To learn more about customizing error responses, check out the [error handling guide](errors.md#formatting-json-error-responses). -->
+ミドルウェア内でLaravelのエラーハンドラが生成したレスポンスを検査または再フォーマットするには、`res.Cause()`を呼び出します。エラーレスポンスのカスタマイズについて詳しくは、[error handling guide](errors.md#formatting-json-error-responses)を参照してください。
+
+<!-- To do something after the response has been sent (for example, removing a temporary file), register a function with `r.AfterResponse`. To learn more, check out the context guide's section on [running work after the response](context.md#running-work-after-the-response). -->
+レスポンスの送信後に処理を実行するには（一時ファイルの削除など）、`r.AfterResponse`に関数を登録します。詳しくは、コンテキストガイドの[running work after the response](context.md#running-work-after-the-response)のセクションを参照してください。
 
 <a name="registering-middleware"></a>
 <!-- ## Registering middleware -->

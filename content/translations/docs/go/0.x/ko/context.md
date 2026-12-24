@@ -8,6 +8,8 @@
     - [Adding values of your own](#adding-values-of-your-own)
 - [Memoizing with Once](#memoizing-with-once)
     - [Keyed values](#keyed-values)
+- [Finish callbacks](#finish-callbacks)
+    - [Deduplicating callbacks](#deduplicating-callbacks)
 - [When a request ends](#when-a-request-ends)
 - [Running work after the response](#running-work-after-the-response)
 - [Background work](#background-work)
@@ -35,7 +37,7 @@ import (
 )
 
 func (u *User) ProfileURL(ctx context.Context) (string, error) {
-	return urls.Route(ctx, "users.show", "user", u.ID)
+	return urls.Route(ctx, "users.show", u)
 }
 ```
 
@@ -210,6 +212,58 @@ var FindUser = laravel.OnceFor(func(ctx context.Context, id int64) (User, error)
 <!-- The argument must be a value Go can compare with `==`, like an `int64` ID or a `string`. For example, pass `user.ID` rather than a whole `User`. -->
 인자는 `int64` ID나 `string`처럼 Go에서 `==`로 비교할 수 있는 값이어야 합니다. 예를 들어 전체 `User` 대신 `user.ID`을 전달하세요.
 
+<a name="finish-callbacks"></a>
+<!-- ## Finish callbacks -->
+## Finish callbacks
+
+<!-- Sometimes you need to run cleanup or flush buffered work when a request, command, or queued job wraps up. For example, a file import might create a temporary directory that should be removed even if an error interrupts the import. Register a callback with `laravel.OnFinish`: -->
+요청, 명령어 또는 큐에 등록된 잡이 끝날 때 정리 작업을 실행하거나 버퍼링된 작업을 플러시해야 할 때가 있습니다. 예를 들어 파일 가져오기에서 임시 디렉터리를 생성한다면 오류로 가져오기가 중단되더라도 해당 디렉터리를 삭제해야 합니다. `laravel.OnFinish`으로 콜백을 등록합니다:
+
+```go
+package contacts
+
+import (
+	"context"
+	"os"
+
+	laravel "go.laravel.com"
+)
+
+func Import(ctx context.Context, workingDir string) error {
+	laravel.OnFinish(ctx, func(ctx context.Context) error {
+		return os.RemoveAll(workingDir)
+	})
+
+	// Read and import the contacts...
+
+	return nil
+}
+```
+
+<!-- Laravel runs each callback in registration order with the same context values, even if the handler returns an error. If a callback returns an error or panics, Laravel reports it and continues running the remaining callbacks without affecting the response or exit code. -->
+Laravel은 핸들러가 오류를 반환하더라도 동일한 컨텍스트 값으로 각 콜백을 등록 순서대로 실행합니다. 콜백이 오류를 반환하거나 패닉이 발생하면 Laravel은 이를 보고하고 응답이나 종료 코드에 영향을 주지 않은 채 나머지 콜백을 계속 실행합니다.
+
+<!-- For HTTP requests, finish callbacks run before the response is sent. If you don't want a callback to delay the response, run it as [background work](#background-work) instead. -->
+HTTP 요청에서는 응답을 보내기 전에 완료 콜백이 실행됩니다. 콜백이 응답을 지연시키지 않도록 하려면 대신 [background work](#background-work)으로 실행합니다.
+
+<a name="deduplicating-callbacks"></a>
+<!-- ### Deduplicating callbacks -->
+### Deduplicating callbacks
+
+<!-- When code runs repeatedly within a single request or job (such as a listener buffering writes during a bulk import), pass a key to `laravel.OnFinishFor` so Laravel keeps at most one pending callback for that key: -->
+단일 요청이나 잡 내에서 코드가 반복 실행되는 경우(예: 대량 가져오기 중 리스너가 쓰기 작업을 버퍼링하는 경우), `laravel.OnFinishFor`에 키를 전달하면 Laravel은 해당 키에 대해 대기 중인 콜백을 최대 하나만 유지합니다:
+
+```go
+laravel.OnFinishFor(ctx, "bulk-ops", func(ctx context.Context) error {
+	// Flush buffered changes...
+
+	return nil
+})
+```
+
+<!-- Calling `laravel.OnFinishFor` again with the same key replaces the earlier pending callback in place. Any comparable Go value works as a key, so packages may use an unexported struct type to avoid colliding with other callers. -->
+동일한 키로 `laravel.OnFinishFor`을 다시 호출하면 기존에 대기 중이던 콜백이 그 자리에서 교체됩니다. 비교할 수 있는 모든 Go 값을 키로 사용할 수 있으므로, 패키지는 다른 호출자와의 충돌을 피하기 위해 내보내지 않은 struct 타입을 사용할 수 있습니다.
+
 <a name="when-a-request-ends"></a>
 <!-- ## When a request ends -->
 ## When a request ends
@@ -237,8 +291,8 @@ for _, row := range rows {
 <!-- ## Running work after the response -->
 ## Running work after the response
 
-<!-- Some cleanup shouldn't make the visitor wait, such as removing a temporary file that a download sent. Register the cleanup with `r.OnFinish`, and Laravel runs it once the response has been sent, whether the request succeeded or failed: -->
-다운로드로 전송한 임시 파일을 삭제하는 등의 정리 작업 때문에 방문자를 기다리게 해서는 안 됩니다. `r.OnFinish`에 정리 작업을 등록하면 요청의 성공 여부와 관계없이 응답 전송 후 Laravel이 실행합니다.
+<!-- Some cleanup must wait until the response has finished sending, such as removing a temporary file that a download sent. Register the cleanup with `r.AfterResponse`, and Laravel runs it once the response has been flushed, whether the request succeeded or failed: -->
+다운로드로 전송한 임시 파일을 삭제하는 것처럼, 일부 정리 작업은 응답 전송이 완료될 때까지 기다려야 합니다. `r.AfterResponse`으로 정리 작업을 등록하면 요청의 성공 또는 실패 여부와 관계없이 응답이 플러시된 후 Laravel이 해당 작업을 실행합니다:
 
 ```go
 package reports
@@ -255,14 +309,14 @@ func Download(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	r.OnFinish(func() { os.Remove(path) })
+	r.AfterResponse(func() { os.Remove(path) })
 
 	return web.Download(path, "report.pdf")
 }
 ```
 
-<!-- Here `build` stands for a function of your own that writes the report and returns its path. The request's context has ended by the time your `OnFinish` functions run, and the connection stays busy until they return, so keep `OnFinish` for quick cleanup like this, and run anything slower as [background work](#background-work). -->
-여기서 `build`는 보고서를 작성하고 경로를 반환하는 직접 작성한 함수를 나타냅니다. `OnFinish` 함수가 실행될 때는 요청의 컨텍스트가 이미 종료됐으며 함수가 반환할 때까지 연결은 사용 중인 상태로 유지됩니다. 따라서 `OnFinish`는 이런 빠른 정리 작업에 사용하고 느린 작업은 [background work](#background-work)로 실행하세요.
+<!-- Here `build` stands for a function of your own that writes the report and returns its path. The request's context has ended by the time your `AfterResponse` functions run, and the connection stays busy until they return, so keep `AfterResponse` for quick cleanup like this, and run anything slower as [background work](#background-work). -->
+여기서 `build`은 보고서를 작성하고 그 경로를 반환하는 직접 작성한 함수를 나타냅니다. `AfterResponse` 함수가 실행될 때는 요청의 컨텍스트가 이미 종료되었고, 함수가 반환될 때까지 연결이 계속 사용 중인 상태로 유지됩니다. 따라서 `AfterResponse`은 이와 같이 빠르게 끝나는 정리 작업에 사용하고, 시간이 더 걸리는 작업은 [background work](#background-work)으로 실행합니다.
 
 <a name="background-work"></a>
 <!-- ## Background work -->

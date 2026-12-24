@@ -243,6 +243,18 @@ func refresh(ctx context.Context) error {
 <!-- When one service calls another, Laravel propagates traces automatically using W3C Trace Context headers. An incoming request carrying a `traceparent` header continues that upstream trace, and every [outgoing HTTP request](http-client.md) sends a `traceparent` header so downstream services can join your trace. -->
 한 서비스가 다른 서비스를 호출할 때 Laravel은 W3C Trace Context 헤더로 트레이스를 자동 전파합니다. `traceparent` 헤더가 있는 수신 요청은 상위 트레이스를 이어받고, 모든 [outgoing HTTP request](http-client.md)는 `traceparent` 헤더를 보내 하위 서비스가 같은 트레이스에 참여할 수 있게 합니다.
 
+<!-- If your application serves public traffic directly, clients can choose trace IDs and influence which requests Laravel samples. To ignore incoming `traceparent` and `tracestate` headers, set `IgnoreIncomingTraces` in the `Configure` callback in `bootstrap/app.go`: -->
+애플리케이션이 공개 트래픽을 직접 처리하는 경우, 클라이언트가 추적 ID를 선택하고 Laravel이 샘플링할 요청에 영향을 줄 수 있습니다. 들어오는 `traceparent` 및 `tracestate` 헤더를 무시하려면 `bootstrap/app.go`의 `Configure` 콜백에서 `IgnoreIncomingTraces`를 설정합니다:
+
+```go
+Configure: func(cfg *config.Config, _ *config.Env) {
+	cfg.Tracing.IgnoreIncomingTraces = true
+},
+```
+
+<!-- Laravel still uses any span already in the request context. Otherwise, it starts a new trace. Outgoing requests continue that trace. -->
+Laravel은 요청 컨텍스트에 이미 있는 span은 그대로 사용합니다. span이 없으면 새 추적을 시작합니다. 나가는 요청은 해당 추적을 이어갑니다.
+
 <!-- A [queued job](queues.md) also continues the trace of the request or command that dispatched it, even when a worker on another server processes the job. Each job in a [chain](queues.md#job-chains) continues the trace of the job before it. Likewise, when the [scheduler](scheduling.md) runs a scheduled console command, Laravel links the command's span beneath the scheduled task so the entire `schedule:run` appears in a single trace. Because `schedule:work` is a long-running command with no span of its own, each task it executes starts its own trace with the task's command linked beneath it. Laravel passes the trace context through the `TRACEPARENT` and `TRACESTATE` environment variables, so external programs or shell commands that read those variables join the same trace automatically. -->
 [queued job](queues.md)도 다른 서버의 워커에서 처리하더라도 이를 디스패치한 요청이나 명령어의 트레이스를 이어 갑니다. [chain](queues.md#job-chains)의 각 잡은 앞선 잡의 트레이스를 이어 갑니다. 마찬가지로 [scheduler](scheduling.md)가 예약된 콘솔 명령어를 실행하면 Laravel은 명령어 스팬을 예약 작업 아래에 연결하여 전체 `schedule:run`이 하나의 트레이스에 나타나게 합니다. `schedule:work`는 자체 스팬이 없는 장시간 실행 명령어이므로 각 작업이 자체 트레이스를 시작하고 작업의 명령어를 그 아래에 연결합니다. Laravel은 `TRACEPARENT`와 `TRACESTATE` 환경 변수로 트레이스 컨텍스트를 전달하므로, 이 변수를 읽는 외부 프로그램이나 셸 명령어도 자동으로 같은 트레이스에 참여합니다.
 

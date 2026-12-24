@@ -189,8 +189,8 @@ revenue, err := db.Table("orders").WhereEq("status", "paid").Sum[numeric.Decimal
 <!-- ### Chunking and streaming -->
 ### Chunking and streaming
 
-<!-- When you need to work through thousands of rows, you don't want them all in memory at once. `ChunkByID` returns an iterator over pages of rows, ordered by an integer key column. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads. Give the row type in brackets: -->
-数千行を処理する場合、すべてを一度にメモリへ読み込むのは避けたいものです。`ChunkByID` は整数キーカラムで並べた行のページを反復するイテレータを返します。各ページは前のページの最後のキーの後から始まるため、ループ内で読み取った行を更新・削除できます。角括弧内に行の型を指定します。
+<!-- When you need to work through thousands of rows, you don't want them all in memory at once. `ChunkByID` returns an iterator over pages of rows ordered by a unique, non-null key, such as an integer, UUID, ULID, or string. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads. Give the row type in brackets: -->
+数千行を処理する場合、すべての行を一度にメモリに読み込むのは避けたいものです。`ChunkByID`は、整数、UUID、ULID、文字列などの一意でnullではないキーで並べられた行を、ページ単位で取得するイテレータを返します。各ページは前のページの最後のキーの次から始まるため、ループ内で読み取った行を更新または削除できます。行の型を角括弧内に指定します。
 
 ```go
 type User struct {
@@ -332,6 +332,13 @@ db.Table("coupons").WhereLike("code", "SUMMER%", true)
 
 <!-- `WhereNotLike` takes the same arguments and keeps the rows that don't match. `OrWhereLike` and `OrWhereNotLike` join their conditions with `or`. -->
 `WhereNotLike` は同じ引数を取り、一致しない行を残します。`OrWhereLike` と `OrWhereNotLike` は、条件を `or` で結合します。
+
+<!-- For a search box, use `WhereContains` to find the text anywhere in a column, ignoring case. It treats `%` and `_` literally, so a search for `50%` won't match `500`: -->
+検索ボックスでは、`WhereContains`を使用して、カラム内の任意の位置にあるテキストを大文字と小文字を区別せずに検索できます。`%`と`_`は文字どおりに扱われるため、`50%`を検索しても`500`には一致しません。
+
+```go
+db.Table("offers").WhereContains("title", "50%")
+```
 
 <!-- `WhereNull` checks for `NULL`, and `WhereNotNull` checks for `IS NOT NULL`. Comparing with `nil`, like `Where("deleted_at", "=", nil)`, also writes `is null`: -->
 `WhereNull` は `NULL` をチェックし、`WhereNotNull` は `IS NOT NULL` をチェックします。`Where("deleted_at", "=", nil)` のように `nil` と比較した場合も、`is null` が出力されます:
@@ -664,11 +671,12 @@ documents, err := db.Table("documents").
 db.Table("users").OrderByDesc("created_at").OrderBy("name")
 ```
 
-<!-- `Latest` and `Oldest` sort by a date column, newest or oldest first, which covers most feeds and activity logs: -->
-`Latest` と `Oldest` は日付カラムで新しい順または古い順に並べ、多くのフィードやアクティビティログに適しています。
+<!-- `Latest()` and `Oldest()` sort by `created_at`, newest or oldest first. You may pass another column, such as the date a post was published: -->
+`Latest()`と`Oldest()`は`created_at`で、それぞれ新しい順または古い順にソートします。投稿の公開日など、別のカラムを渡すこともできます。
 
 ```go
-db.Table("logins").Latest("created_at").Limit(10)
+db.Table("logins").Latest().Limit(10)
+db.Table("posts").Oldest("published_at")
 ```
 
 <!-- Sort by columns that can't be `NULL`, like `created_at`, because databases don't agree on where `NULL` goes. -->
@@ -687,7 +695,7 @@ db.Table("tickets").InOrderOf("status", "escalated", "open", "pending").OrderBy(
 ```go
 quote, err := db.Table("quotes").InRandomOrder().Value[string](ctx, "body")
 
-newest := db.Table("posts").Latest("created_at")
+newest := db.Table("posts").Latest()
 byTitle := newest.Reorder().OrderBy("title")
 ```
 
@@ -739,7 +747,7 @@ db.Table("users").OrderBy("id").ForPage(3, 15) // limit 15 offset 30
 ```go
 newest := db.Table("comments").
 	WhereIn("post_id", postIDs).
-	Latest("created_at").
+	Latest().
 	Limit(3).
 	LimitPer("post_id")
 ```
@@ -747,31 +755,38 @@ newest := db.Table("comments").
 <!-- To read the current page from the request and generate pagination links automatically, use `Paginate` instead. To learn more, check out the [pagination](pagination.md) guide. -->
 リクエストから現在のページを読み、ページネーションリンクを自動生成するには `Paginate` を使います。詳しくは [pagination](pagination.md) ガイドを参照してください。
 
+<!-- If you reuse a paged query for an export, call `WithoutLimit` to remove the row limit and `Offset(0)` to start at the first row. The original query still returns the requested page: -->
+ページ分割されたクエリをエクスポートに再利用する場合は、`WithoutLimit`を呼び出して行数の制限を解除し、`Offset(0)`を呼び出して最初の行から開始します。元のクエリは引き続き要求されたページを返します。
+
+```go
+page := db.Table("users").OrderBy("id").ForPage(3, 15)
+allUsers := page.WithoutLimit().Offset(0)
+```
+
 <a name="conditional-clauses"></a>
 <!-- ## Conditional clauses -->
 ## Conditional clauses
 
-<!-- Sometimes you may want query clauses to apply only when a condition is met, like filtering by an optional parameter from an incoming request. `When` applies a function's clauses only when its condition is true. For example, this handler searches posts by any of the filters in the query string, and lists every post when the request has none: -->
-受信したリクエストの任意のパラメータで絞り込む場合など、条件が満たされたときにだけクエリの句を適用したいことがあります。`When` は、条件が真の場合にのみ関数内の句を適用します。たとえば、このハンドラーはクエリ文字列内のいずれかのフィルターで投稿を検索し、リクエストにフィルターがない場合はすべての投稿を一覧表示します:
+<!-- On a search page, visitors may fill in any combination of filters. `WhereContainsIf` and `WhereEqIf` apply their clauses only when the first argument is true. -->
+検索ページでは、訪問者が任意の組み合わせでフィルタを入力できます。`WhereContainsIf`と`WhereEqIf`は、最初の引数がtrueの場合にのみ、それぞれの句を適用します。
+
+<!-- For example, pass the `Present` field of a [`validation.Sometimes`](validation.md#fields-a-request-may-leave-out) value to distinguish `?votes=0` from a missing filter. The first finds posts without votes, while omitting `votes` lists posts with any number of votes: -->
+たとえば、[`validation.Sometimes`](validation.md#fields-a-request-may-leave-out)値の`Present`フィールドを渡すと、`?votes=0`とフィルタが指定されていない場合を区別できます。前者は投票のない投稿を検索し、`votes`を省略すると、投票数に関係なく投稿を一覧表示します。
 
 ```go
 func Search(r *web.Request) *web.Response {
 	var filters struct {
-		Title  string `json:"title"`
-		Author int    `json:"author"`
+		Title string                    `json:"title"`
+		Votes validation.Sometimes[int] `json:"votes"`
 	}
 	if err := r.QueryInto(&filters); err != nil {
 		return web.Fail(err)
 	}
 
 	posts, err := db.Table("posts").
-		When(filters.Title != "", func(q *db.Query) *db.Query {
-			return q.WhereLike("title", "%"+filters.Title+"%", false)
-		}).
-		When(filters.Author != 0, func(q *db.Query) *db.Query {
-			return q.WhereEq("user_id", filters.Author)
-		}).
-		Latest("created_at").
+		WhereContainsIf(filters.Title != "", "title", filters.Title).
+		WhereEqIf(filters.Votes.Present, "votes", filters.Votes.Value).
+		Latest().
 		Get[Post](r)
 	if err != nil {
 		return web.Fail(err)
@@ -780,6 +795,9 @@ func Search(r *web.Request) *web.Response {
 	return web.JSON(posts)
 }
 ```
+
+<!-- If the author dropdown uses `0` for all authors, use `WhereEqIf(authorID != 0, "user_id", authorID)`. To apply several clauses together, use [`When`](models.md#scopes). -->
+投稿者のドロップダウンで、すべての投稿者を表す値に`0`を使用している場合は、`WhereEqIf(authorID != 0, "user_id", authorID)`を使用します。複数の句をまとめて適用するには、[`When`](models.md#scopes)を使用します。
 
 <!-- When several queries share the same constraints, extract them into a function that accepts and returns a `*db.Query`, and apply it with `Scope`: -->
 複数のクエリが同じ制約を共有する場合、`*db.Query` を受け取って返す関数に抽出し、`Scope` で適用します。
@@ -987,7 +1005,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", id)
+	return web.RedirectRoute("posts.show", id)
 }
 ```
 

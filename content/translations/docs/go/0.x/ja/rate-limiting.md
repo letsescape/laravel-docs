@@ -10,6 +10,7 @@
     - [Choosing a limit for each request](#choosing-a-limit-for-each-request)
     - [Responses](#responses)
 - [Limiting your own code](#limiting-your-own-code)
+    - [Clearing attempts](#clearing-attempts)
     - [Counting only some attempts](#counting-only-some-attempts)
     - [Outside a request](#outside-a-request)
 - [Testing](#testing)
@@ -89,11 +90,11 @@ route.Get("/status", status.Show).Without(middleware.Throttle{})
 <!-- ### How requests are counted -->
 ### How requests are counted
 
-<!-- A throttle keeps a separate count for each client. For a logged-in user, Laravel counts by the user's ID, so all of the user's requests share one limit across devices and IP addresses. For a guest, Laravel counts by IP address, as your [trusted proxies](middleware.md#trusting-proxies) report it. -->
-スロットルはクライアントごとに個別のカウントを保持します。ログイン済みユーザーの場合、LaravelはユーザーIDでカウントするため、そのユーザーのすべてのリクエストに、デバイスやIPアドレスをまたいで共通の制限が適用されます。ゲストの場合、Laravelは[trusted proxies](middleware.md#trusting-proxies)から報告されるIPアドレスでカウントします。
+<!-- For logged-in users, Laravel counts requests by user ID across devices and IP addresses. For guests, Laravel uses the client address reported by your [trusted proxies](middleware.md#trusting-proxies). Each IPv4 address gets its own limit. IPv6 addresses on the same `/64` network share a limit, so changing addresses within that network doesn't reset the count. -->
+ログイン済みユーザーの場合、Laravel はデバイスや IP アドレスにかかわらず、ユーザー ID ごとにリクエストをカウントします。ゲストの場合、Laravel は[trusted proxies](middleware.md#trusting-proxies)から報告されたクライアントアドレスを使用します。IPv4 アドレスにはそれぞれ個別の上限が適用されます。同じ `/64` ネットワーク上の IPv6 アドレスは上限を共有するため、そのネットワーク内でアドレスを変更してもカウントはリセットされません。
 
-<!-- Laravel finds the logged-in user from the session, or from a [request guard](authentication.md#stateless-authentication) like an `apitokens.User` guard that reads API tokens. Because a request guard logs the user in inside `auth.Via`, put the throttle after `auth.Via`, so the throttle can identify the user rather than falling back to their IP address: -->
-Laravelは、セッション、またはAPIトークンを読み取る`apitokens.User`ガードのような[request guard](authentication.md#stateless-authentication)から、ログイン済みユーザーを特定します。リクエストガードは`auth.Via`内でユーザーをログインさせるため、スロットルを`auth.Via`の後に配置してください。これにより、スロットルはIPアドレスにフォールバックせずにユーザーを識別できます。
+<!-- Laravel finds the logged-in user from the session, or from a [request guard](authentication.md#stateless-authentication) like an `apitokens.User` guard that reads API tokens. Because a request guard logs the user in inside `auth.Via`, put the throttle after `auth.Via` so the throttle can identify the user rather than counting them as a guest: -->
+Laravel はセッション、または API トークンを読み取る `apitokens.User` ガードのような[request guard](authentication.md#stateless-authentication)からログイン済みユーザーを特定します。リクエストガードは `auth.Via` 内でユーザーをログインさせるため、スロットルを `auth.Via` の後に配置してください。これにより、スロットルはユーザーをゲストとしてカウントせずに識別できます。
 
 ```go
 import "go.laravel.com/auth"
@@ -136,8 +137,8 @@ route.Post("/signups", signups.Store).
 <!-- When the right limit depends on the caller (for example, higher API quotas on paid plans), write a [middleware](middleware.md#defining-middleware) that builds a `Throttle` for each request and calls its `Handle` method. -->
 適切な制限が呼び出し元によって異なる場合（有料プランではAPIの割り当て量が多い場合など）は、リクエストごとに`Throttle`を構築し、その`Handle`メソッドを呼び出す[middleware](middleware.md#defining-middleware)を作成します。
 
-<!-- For example, suppose each `models.User` belongs to a `models.Team` whose plan sets `APIRequestsPerMinute`. This middleware chains `WithKey` to share one count across every member of a logged-in user's team, and gives guests a lower limit, counted by IP address: -->
-たとえば、各`models.User`が、プランによって`APIRequestsPerMinute`が設定される`models.Team`に属しているとします。このミドルウェアは`WithKey`をチェーンして、ログイン済みユーザーが所属するチームの全メンバーで1つのカウントを共有し、ゲストにはIPアドレスでカウントする、より低い制限を適用します。
+<!-- For example, suppose each `models.User` belongs to a `models.Team` whose plan sets `APIRequestsPerMinute`. This middleware chains `WithKey` to share one count across every member of a logged-in user's team and sets a lower limit for guests: -->
+例えば、各 `models.User` が、そのプランで `APIRequestsPerMinute` を設定する `models.Team` に属しているとします。このミドルウェアは `WithKey` をチェーンして、ログイン済みユーザーのチームの全メンバーでカウントを共有し、ゲストにはより低い上限を設定します。
 
 ```go
 package teams
@@ -174,8 +175,8 @@ func (ThrottleAPI) Handle(r *web.Request, next web.Next) *web.Response {
 }
 ```
 
-<!-- Whereas `WithBucket` names the feature or group of routes being counted, `WithKey` chooses whose requests the count tracks, in place of the logged-in user or IP address, and `Globally` shares one count across all clients. You may combine `WithBucket` and `WithKey` to keep separate counts for each feature with the same key. A bucket also carries a team's usage over when their plan's limit changes, because a throttle with a bucket names its count without its limits. -->
-`WithBucket` は数える機能やルート群の名前を、`WithKey` はログインユーザーや IP の代わりに誰のリクエストを数えるかを指定し、`Globally` は全クライアントで回数を共有します。`WithBucket` と `WithKey` を組み合わせれば、同じキーでも機能別に数えられます。バケット付きでは回数の名前に制限値を含めないため、チームのプラン制限が変わっても使用量を引き継ぎます。
+<!-- Whereas `WithBucket` names the feature or group of routes being counted, `WithKey` chooses whose requests the count tracks, in place of the logged-in user or client network, and `Globally` shares one count across all clients. You may combine `WithBucket` and `WithKey` to keep separate counts for each feature with the same key. A bucket also carries a team's usage over when their plan's limit changes, because a throttle with a bucket names its count without its limits. -->
+`WithBucket` はカウント対象の機能またはルートグループに名前を付けるのに対し、`WithKey` はログイン済みユーザーまたはクライアントネットワークの代わりに、誰のリクエストをカウントするかを選択し、`Globally` はすべてのクライアント間でカウントを共有します。`WithBucket` と `WithKey` を組み合わせることで、同じキーを使いながら機能ごとに別々のカウントを保持できます。バケットを使用するスロットルは上限を含めずにカウントに名前を付けるため、チームのプランの上限が変更された場合も、バケットによって使用量が引き継がれます。
 
 <!-- Then attach `teams.ThrottleAPI` to your routes or route groups in `routes/web.go`: -->
 続いて、`routes/web.go` のルートまたはグループに `teams.ThrottleAPI` を付けます。
@@ -286,15 +287,15 @@ func Store(r *web.Request) *web.Response {
 _, err := rate.Attempt(r, fmt.Sprintf("messages:%d", user.ID), rate.PerMinute(5), rate.PerDay(100))
 ```
 
-<a name="counting-only-some-attempts"></a>
-<!-- ### Counting only some attempts -->
-### Counting only some attempts
+<a name="clearing-attempts"></a>
+<!-- ### Clearing attempts -->
+### Clearing attempts
 
-<!-- Sometimes only failed attempts should count against a limit. On a login form, for example, you want to throttle repeated wrong passwords without counting successful logins. Call `rate.Check` to verify the remaining capacity without counting an attempt, call `rate.Hit` only when an attempt fails, and call `rate.Clear` to reset the count on success. -->
-失敗した試行だけを数えたい場合があります。ログインフォームでは、成功を数えず誤ったパスワードの繰り返しを制限したいことがあります。`rate.Check` で回数を増やさず残量を確認し、失敗時だけ `rate.Hit`、成功時には `rate.Clear` でリセットします。
+<!-- Sometimes a successful action should reset a client's rate limit. For example, [`auth.AttemptThrottled`](authentication.md#throttling-login-attempts) clears the count for the login and client network as soon as the user signs in. -->
+アクションが成功したときに、クライアントのレート制限をリセットするべき場合があります。例えば、[`auth.AttemptThrottled`](authentication.md#throttling-login-attempts) はユーザーがサインインするとすぐに、ログインとクライアントネットワークのカウントをクリアします。
 
-<!-- This login handler allows 5 failed attempts per minute for each email address and IP address, and clears the count once the user logs in: -->
-次のハンドラーは、メールアドレスと IP アドレスごとに毎分 5 回の失敗を許可し、ログイン成功時に回数を消去します。
+<!-- If you'd like to write your own message for users who reach the limit, call `rate.Attempt` before `auth.Attempt` so concurrent requests count while Laravel checks the passwords. Then call `rate.Clear` after login succeeds: -->
+上限に達したユーザーに独自のメッセージを表示したい場合は、`auth.Attempt` の前に `rate.Attempt` を呼び出してください。これにより、Laravel がパスワードを確認している間の同時リクエストもカウントされます。その後、ログインが成功したら `rate.Clear` を呼び出します。
 
 ```go
 package sessions
@@ -305,6 +306,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/rate"
+	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -330,13 +332,13 @@ func Store(r *web.Request) *web.Response {
 
 	limit := rate.PerMinute(5)
 
-	key := "login:" + strings.ToLower(form.Email) + "|" + r.IP()
+	key := "login:" + strings.ToLower(str.ASCII(strings.TrimSpace(form.Email))) + "|" + r.IPNetwork()
 
-	if _, err := rate.Check(r, key, limit); err != nil {
+	if _, err := rate.Attempt(r, key, limit); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
 			return web.Fail(tooMany.On(
 				"email",
-				"Too many login attempts. Please try again in :seconds seconds.",
+				"Please wait :seconds seconds before signing in again.",
 			))
 		}
 
@@ -344,12 +346,6 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	if err := auth.Attempt(r, form.Email, form.Password, false); err != nil {
-		if _, failed := errors.AsType[*web.InputError](err); failed {
-			if hitErr := rate.Hit(r, key, limit); hitErr != nil {
-				return web.Fail(hitErr)
-			}
-		}
-
 		return web.Fail(err)
 	}
 
@@ -363,6 +359,78 @@ func Store(r *web.Request) *web.Response {
 
 <!-- On a form, a `429` page would replace the login page, and the user would lose what they typed. So the handler calls the error's `On` method, which turns it into a validation error on the `email` field. Laravel sends the user back to the form with their input and shows the message, with `:seconds` replaced by the wait, rounded up to whole seconds. -->
 フォームで `429` ページを表示するとログイン画面が置き換わり、入力が失われます。そのため、ハンドラーはエラーの `On` で `email` フィールドのバリデーションエラーに変換します。Laravel は入力を保持してフォームに戻し、`:seconds` を秒単位で切り上げた待機時間に置き換えて表示します。
+
+<a name="counting-only-some-attempts"></a>
+<!-- ### Counting only some attempts -->
+### Counting only some attempts
+
+<!-- Other times you only want to count failed attempts without letting a valid request clear previous failures. When redeeming a coupon code, for example, valid codes shouldn't count against the user's limit, and a valid code shouldn't reset their failed guesses. Call `rate.Check` to verify the remaining capacity without counting an attempt, then call `rate.Hit` only when the attempt fails. -->
+一方、有効なリクエストによって過去の失敗をクリアせずに、失敗した試行だけをカウントしたい場合もあります。例えば、クーポンコードを使用する際、有効なコードはユーザーの上限に対してカウントするべきではなく、有効なコードによって過去の入力失敗をリセットするべきでもありません。`rate.Check` を呼び出して試行をカウントせずに残りの余裕を確認し、試行が失敗した場合にのみ `rate.Hit` を呼び出します。
+
+<!-- This handler allows 5 invalid coupon codes per hour for each user: -->
+このハンドラは、ユーザーごとに1時間あたり5回まで無効なクーポンコードを許可します。
+
+```go
+package coupons
+
+import (
+	"errors"
+	"fmt"
+
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+	"go.laravel.com/rate"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/models"
+)
+
+type RedeemCoupon struct {
+	Code string `json:"code"`
+}
+
+func (f *RedeemCoupon) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Code, rule.Required, rule.Max(64)),
+	)
+}
+
+func Store(r *web.Request) *web.Response {
+	user := r.User[models.User]()
+
+	form, err := r.Validate[RedeemCoupon]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	limit := rate.PerHour(5)
+	key := fmt.Sprintf("coupon-failures:%d", user.ID)
+
+	if _, err := rate.Check(r, key, limit); err != nil {
+		return web.Fail(err)
+	}
+
+	coupon, err := model.Query[models.Coupon]().
+		WhereEq("code", form.Code).
+		First(r)
+	if _, missing := errors.AsType[*db.NotFoundError](err); missing {
+		if hitErr := rate.Hit(r, key, limit); hitErr != nil {
+			return web.Fail(hitErr)
+		}
+
+		return web.Invalid("code", "That coupon code is invalid.")
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	// Apply coupon...
+
+	return web.Back()
+}
+```
 
 <a name="outside-a-request"></a>
 <!-- ### Outside a request -->

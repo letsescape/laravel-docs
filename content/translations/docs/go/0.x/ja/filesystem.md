@@ -6,6 +6,7 @@
     - [The public disk](#the-public-disk)
     - [Laravel Cloud Object Storage](#laravel-cloud-object-storage)
     - [S3-compatible disks](#s3-compatible-disks)
+        - [Timeouts](#s3-timeouts)
         - [AWS credentials](#aws-credentials)
     - [Read-through disks](#read-through-disks)
 - [Obtaining disk instances](#obtaining-disk-instances)
@@ -14,6 +15,7 @@
     - [Downloading files](#downloading-files)
     - [File URLs](#file-urls)
     - [Temporary URLs](#temporary-urls)
+    - [File paths](#file-paths)
     - [File metadata](#file-metadata)
 - [Storing files](#storing-files)
     - [Streaming large files](#streaming-large-files)
@@ -122,11 +124,11 @@ Laravel Cloud の外部から（たとえばローカル開発中に）Laravel C
 ```go
 cfg.Filesystems.Disks["avatars"] = config.CloudDisk{
 	Bucket:   "avatars",
-	Endpoint: env.String("CLOUD_BUCKET_ENDPOINT", ""),
+	Endpoint: env.String("CLOUD_BUCKET_ENDPOINT"),
 	URL:      "https://avatars.laravel.cloud",
 	Credentials: config.AWSCredentials{
-		AccessKeyID:     env.String("CLOUD_BUCKET_KEY", ""),
-		SecretAccessKey: env.String("CLOUD_BUCKET_SECRET", ""),
+		AccessKeyID:     env.String("CLOUD_BUCKET_KEY"),
+		SecretAccessKey: env.String("CLOUD_BUCKET_SECRET"),
 	},
 }
 ```
@@ -170,11 +172,30 @@ cfg.Filesystems.Disks["documents"] = config.S3Disk{
 	PathStyle: true,
 	URL:       "https://documents.example.com",
 	Credentials: config.AWSCredentials{
-		AccessKeyID:     env.String("DOCS_AWS_ACCESS_KEY_ID", ""),
-		SecretAccessKey: env.String("DOCS_AWS_SECRET_ACCESS_KEY", ""),
+		AccessKeyID:     env.String("DOCS_AWS_ACCESS_KEY_ID"),
+		SecretAccessKey: env.String("DOCS_AWS_SECRET_ACCESS_KEY"),
 	},
 }
 ```
+
+<a name="s3-timeouts"></a>
+<!-- #### Timeouts -->
+#### Timeouts
+
+<!-- By default, an S3 disk waits up to 30 seconds to open a TCP connection and has no request timeout. To change these limits, set `ConnectTimeout` and `Timeout` on your `config.S3Disk`: -->
+デフォルトでは、S3 ディスクは TCP 接続の確立を最大30秒待機し、リクエストのタイムアウトは設定されていません。これらの制限を変更するには、`config.S3Disk`に`ConnectTimeout`と`Timeout`を設定します。
+
+```go
+cfg.Filesystems.Disks["documents"] = config.S3Disk{
+	Bucket:         "acme-documents",
+	Region:         "eu-west-1",
+	ConnectTimeout: 5 * time.Second,
+	Timeout:        30 * time.Second,
+}
+```
+
+<!-- `Timeout` applies to each request, including the time it takes to send the file. For multipart uploads, each part gets its own timeout. For downloads, the timeout ends when S3 returns the response headers, so you can take longer to read the file. -->
+`Timeout`はファイルの送信にかかる時間を含め、各リクエストに適用されます。マルチパートアップロードでは、各パートにそれぞれタイムアウトが設定されます。ダウンロードでは、S3 がレスポンスヘッダを返すとタイムアウトが終了するため、ファイルの読み取りにはさらに時間をかけることができます。
 
 <a name="aws-credentials"></a>
 <!-- #### AWS credentials -->
@@ -397,6 +418,19 @@ link, err := storage.TemporaryURL(r, "invoices/1.pdf", 5*time.Minute)
 <!-- On a local disk, Laravel signs the URL with your application key and serves the file from the disk's [mount](#the-public-disk). On S3 and Laravel Cloud, the signed URL sends the browser straight to your bucket. -->
 ローカルディスクでは、Laravel はアプリケーションキーで URL に署名し、ディスクの [mount](#the-public-disk) からファイルを配信します。S3 と Laravel Cloud では、署名付き URL によってブラウザがバケットに直接アクセスします。
 
+<!-- To prompt the browser to download a file instead of displaying it, pass `storage.DownloadAs` to `TemporaryURL`. You may also set the file's MIME type with `storage.ContentType`: -->
+ブラウザでファイルを表示する代わりにダウンロードを促すには、`TemporaryURL`に`storage.DownloadAs`を渡します。`storage.ContentType`でファイルの MIME タイプを設定することもできます。
+
+```go
+link, err := storage.TemporaryURL(r, "invoices/1.pdf", 5*time.Minute,
+	storage.DownloadAs("Invoice.pdf"),
+	storage.ContentType("application/pdf"),
+)
+```
+
+<!-- For an inline preview, use `storage.InlineAs("Invoice.pdf")` instead of `storage.DownloadAs("Invoice.pdf")`. -->
+インラインプレビューには、`storage.DownloadAs("Invoice.pdf")`の代わりに`storage.InlineAs("Invoice.pdf")`を使用します。
+
 <!-- You may also let browsers upload a file straight to a disk, which keeps large files like videos from passing through your application on S3 or Laravel Cloud. `TemporaryUploadURL` returns the signed URL, along with the HTTP method and headers the browser must send: -->
 ブラウザからディスクへ直接ファイルをアップロードすることもできます。これにより、S3 や Laravel Cloud では、動画などの大きなファイルがアプリケーションを経由せずに済みます。`TemporaryUploadURL` は、署名付き URL とともに、ブラウザが送信する必要のある HTTP メソッドとヘッダーを返します:
 
@@ -412,6 +446,35 @@ return web.JSON(map[string]any{
 	"headers": upload.Header,
 })
 ```
+
+<!-- To require the browser to send a particular `Content-Type` header, use `TemporaryUploadURLWithType`: -->
+ブラウザに特定の`Content-Type`ヘッダの送信を必須にするには、`TemporaryUploadURLWithType`を使用します。
+
+```go
+upload, err := storage.TemporaryUploadURLWithType(r, "incoming/video.mp4", 5*time.Minute, "video/mp4")
+```
+
+<!-- This URL requires the `Content-Type: video/mp4` header, but a client can send that header even when uploading a text file. If your application only accepts MP4 videos, validate the uploaded file before processing it. -->
+この URL では`Content-Type: video/mp4`ヘッダが必須ですが、クライアントはテキストファイルをアップロードする場合でもそのヘッダを送信できます。アプリケーションが MP4 動画のみを受け付ける場合は、処理する前にアップロードされたファイルをバリデーションしてください。
+
+<a name="file-paths"></a>
+<!-- ### File paths -->
+### File paths
+
+<!-- Some tools only work with a real file on disk, like an image library or a command-line program. On a local disk, `Path` returns where a file lives on the filesystem, and an empty path returns the disk's root. For non-local disks like S3 or Laravel Cloud buckets, `Path` returns an error matching `errors.ErrUnsupported`, so read the file's bytes there instead: -->
+画像ライブラリやコマンドラインプログラムなど、ディスク上の実際のファイルでしか動作しないツールもあります。ローカルディスクでは、`Path`はファイルシステム上のファイルの場所を返し、空のパスを指定するとディスクのルートを返します。S3 や Laravel Cloud のバケットなど、ローカルではないディスクの場合、`Path`は`errors.ErrUnsupported`に一致するエラーを返すため、代わりにそこからファイルのバイト列を読み取ります。
+
+```go
+path, err := storage.Use("local").Path(r, "imports/orders.csv")
+if errors.Is(err, errors.ErrUnsupported) {
+	// Read the file's bytes from the bucket instead...
+} else if err != nil {
+	return web.Fail(err)
+}
+```
+
+<!-- A [read-through disk](#read-through-disks) returns its primary disk's path, even for a file that so far exists only on its fallback, and a [faked](#testing) disk returns a path inside its temporary directory. Neither the file nor its parent directories have to exist yet, so make sure the directory exists (for example with `MakeDirectory`) before handing the path to a program that writes to it. Laravel's own reads and writes refuse a symbolic link that leads outside the disk's root, but a program you hand the path to follows it. -->
+[read-through disk](#read-through-disks)は、現在フォールバックにのみ存在するファイルであっても、プライマリディスクのパスを返します。また、[faked](#testing)ディスクは一時ディレクトリ内のパスを返します。ファイルもその親ディレクトリもまだ存在している必要はないため、パスをそこに書き込むプログラムに渡す前に、ディレクトリが存在することを確認してください（例えば`MakeDirectory`を使用します）。Laravel 自体の読み書きでは、ディスクのルート外を指すシンボリックリンクは拒否されますが、パスを渡されたプログラムはそのリンクをたどります。
 
 <a name="file-metadata"></a>
 <!-- ### File metadata -->

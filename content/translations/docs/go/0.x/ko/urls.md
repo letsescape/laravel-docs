@@ -54,7 +54,7 @@ import (
 )
 
 func Store(r *web.Request) *web.Response {
-	link, err := urls.Route(r, "users.show", "user", 1) // "http://example.com/users/1"
+	link, err := urls.Route(r, "users.show", 1) // "http://example.com/users/1"
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -73,11 +73,12 @@ func Store(r *web.Request) *web.Response {
 <!-- ### Route parameters -->
 ### Route parameters
 
-<!-- Pass a route's parameters after its name, as names and values in pairs. A route without parameters takes only its name. Any parameter whose name doesn't match one of the route's `{placeholders}` is appended to the URL's query string: -->
-이름 뒤에 파라미터 이름과 값을 쌍으로 전달하세요. 파라미터가 없는 라우트는 이름만 받습니다. `{placeholders}`에 없는 이름은 URL 쿼리 문자열에 추가됩니다.
+<!-- For a route with one parameter, you may pass the value alone or give both the name and value. To pass several IDs, give each parameter's name followed by its value. Any extra names become query string parameters: -->
+파라미터가 하나인 라우트에는 값만 전달하거나 이름과 값을 함께 전달할 수 있습니다. 여러 ID를 전달하려면 각 파라미터의 이름 다음에 값을 지정합니다. 추가로 지정한 이름은 쿼리 문자열 파라미터가 됩니다:
 
 ```go
 urls.Route(r, "home")                                   // "http://example.com"
+urls.Route(r, "users.show", 1)                          // "http://example.com/users/1"
 urls.Route(r, "users.show", "user", 1)                  // "http://example.com/users/1"
 urls.Route(r, "comments.show", "post", 1, "comment", 2) // "http://example.com/posts/1/comments/2"
 
@@ -88,8 +89,27 @@ urls.Route(r, "users.index", "page", 2)
 urls.Route(r, "users.show", "user", 1, "tab", "posts")
 ```
 
-<!-- Sometimes your code decides which parameters to pass as it runs, such as a link that keeps a user's search filter only when they entered one. In that case, build a `urls.Params` map from each parameter's name to its value, and pass the map in place of the pairs: -->
-사용자가 입력했을 때만 검색 필터를 유지하는 링크처럼 실행 중 파라미터를 결정할 수 있습니다. 이때 이름에서 값으로 연결되는 `urls.Params` 맵을 만들어 쌍 대신 전달하세요.
+<!-- If you already have the models, you may pass them directly. For example, to link to `/posts/{post}/comments/{comment}`, pass a `Post` and a `Comment`. Laravel matches the snake-case name of each model type to a parameter in the domain or path, so you may pass the models in either order: -->
+모델이 이미 있다면 직접 전달할 수 있습니다. 예를 들어 `/posts/{post}/comments/{comment}`에 연결하려면 `Post`와 `Comment`를 전달합니다. Laravel은 각 모델 타입의 스네이크 케이스 이름을 도메인 또는 경로의 파라미터와 매칭하므로 모델을 어떤 순서로든 전달할 수 있습니다:
+
+```go
+link, err := urls.Route(r, "comments.show", &post, &comment)
+```
+
+<!-- If two models match the same parameter or a model matches none, `urls.Route` returns an error. You may always name the parameters explicitly, either in pairs or in a single `urls.Params` map: -->
+두 모델이 같은 파라미터와 매칭되거나 모델이 어떤 파라미터와도 매칭되지 않으면 `urls.Route`이 오류를 반환합니다. 파라미터는 항상 이름과 값의 쌍으로 지정하거나 하나의 `urls.Params` 맵에서 명시적으로 지정할 수 있습니다:
+
+```go
+link, err := urls.Route(r, "comments.show", "post", &post, "comment", &comment)
+
+link, err = urls.Route(r, "comments.show", urls.Params{
+	"post":    &post,
+	"comment": &comment,
+})
+```
+
+<!-- A map is also useful when you decide which parameters to include as you build the link. For example, you may want to keep a search filter only when the user entered one: -->
+링크를 생성하면서 포함할 파라미터를 결정할 때도 맵이 유용합니다. 예를 들어 사용자가 검색 필터를 입력한 경우에만 이를 유지할 수 있습니다:
 
 ```go
 params := urls.Params{"page": 2}
@@ -115,8 +135,8 @@ urls.Route(r, "archive", "year", r.PathValue("year"), "month", r.PathValue("mont
 <!-- ### Domain parameters -->
 ### Domain parameters
 
-<!-- When a route is defined inside a [domain group](routing.md#domain-routing), `urls.Route` builds the URL's host from that domain. You must always pass the domain's parameters explicitly, because Laravel never takes them from the current request. Domain parameters are passed in the same pairs as the path's parameters. -->
-[domain group](routing.md#domain-routing)의 라우트에서는 `urls.Route`가 해당 도메인으로 호스트를 만듭니다. 도메인 파라미터는 현재 요청에서 가져오지 않으므로 항상 명시해야 하며 경로 파라미터와 같은 쌍으로 전달합니다.
+<!-- When a route is defined inside a [domain group](routing.md#domain-routing), `urls.Route` builds the URL's host from that domain. Pass the domain parameters along with the path parameters. Laravel never takes them from the current request. -->
+라우트가 [domain group](routing.md#domain-routing) 내부에 정의되어 있으면 `urls.Route`은 해당 도메인을 사용해 URL의 호스트를 생성합니다. 도메인 파라미터를 경로 파라미터와 함께 전달합니다. Laravel은 현재 요청에서 도메인 파라미터를 가져오지 않습니다.
 
 <!-- For example, given a route named `users.show` at `/users/{user}` inside an `{account}.example.com` group: -->
 예를 들어 `{account}.example.com` 그룹의 `/users/{user}`에 `users.show` 라우트가 있다면 다음과 같습니다.
@@ -148,13 +168,13 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	// "http://example.com/posts/42/comments"
-	comments, err := urls.Route(r, "posts.comments.index", "post", &post)
+	comments, err := urls.Route(r, "posts.comments.index", &post)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -183,7 +203,7 @@ func (c Category) String() string {
 }
 
 // "http://example.com/articles/engineering"
-link, err := urls.Route(r, "articles.category", "category", Engineering)
+link, err := urls.Route(r, "articles.category", Engineering)
 ```
 
 <a name="urls-for-paths"></a>
@@ -245,7 +265,7 @@ func Show(r *web.Request) *web.Response {
 import "go.laravel.com/urls"
 
 // "http://example.com/unsubscribe/1?signature=…"
-link, err := urls.SignedRoute(r, "unsubscribe", "user", 1)
+link, err := urls.SignedRoute(r, "unsubscribe", 1)
 ```
 
 <!-- If the link should expire after a period of time (like a temporary invoice download), use `urls.TemporarySignedRoute` with how long the link should work. If the link should instead stop working at a specific time (for example, a payment link that expires when the invoice falls due), use `urls.TemporarySignedRouteUntil` with that time: -->
@@ -254,9 +274,9 @@ link, err := urls.SignedRoute(r, "unsubscribe", "user", 1)
 ```go
 import "time"
 
-download, err := urls.TemporarySignedRoute(r, "invoices.download", 30*time.Minute, "invoice", 42)
+download, err := urls.TemporarySignedRoute(r, "invoices.download", 30*time.Minute, 42)
 
-payment, err := urls.TemporarySignedRouteUntil(r, "invoices.pay", invoice.DueAt, "invoice", invoice.ID)
+payment, err := urls.TemporarySignedRouteUntil(r, "invoices.pay", invoice.DueAt, &invoice)
 ```
 
 <!-- Laravel signs URLs using your application's `APP_KEY`, so signing fails if `APP_KEY` isn't set. Signed URLs also reserve the `signature` and `expires` query parameters, so avoid using those names for your own route or query parameters. -->

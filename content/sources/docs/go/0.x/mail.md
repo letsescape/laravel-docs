@@ -146,7 +146,7 @@ func Options() laravel.Options {
 	return laravel.Options{
 		Register: func(app *laravel.Registrar) error {
 			app.Mailer("marketing", &resend.Transport{
-				Key: app.Env().String("RESEND_MARKETING_KEY", ""),
+				Key: app.Env().String("RESEND_MARKETING_KEY"),
 			})
 
 			return nil
@@ -436,7 +436,7 @@ import (
 )
 
 func OrderShipped(r *web.Request) *web.Response {
-	order, err := model.FromRoute[models.Order](r, "order")
+	order, err := model.FromRoute[models.Order](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -468,7 +468,7 @@ import (
 )
 
 func Ship(r *web.Request) *web.Response {
-	order, err := model.FromRoute[models.Order](r, "order")
+	order, err := model.FromRoute[models.Order](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -484,7 +484,7 @@ func Ship(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("orders.show", "order", order.ID)
+	return web.RedirectRoute("orders.show", &order)
 }
 ```
 
@@ -603,7 +603,7 @@ r.Background(func(ctx context.Context) error {
 	return mail.To(customer).Send(ctx, mails.OrderShipped{Order: order})
 })
 
-return web.RedirectRoute("orders.show", "order", order.ID)
+return web.RedirectRoute("orders.show", &order)
 ```
 
 Inside a [transaction](database.md#transactions), the background send starts once the transaction commits, and a rollback discards it. Laravel reports a failed send, and the server waits for background sends to finish when it shuts down. However, background work isn't stored anywhere, so a failed send isn't retried and a crash loses the email. Use [`Queue`](#queueing-mail) for email that must arrive.
@@ -761,7 +761,7 @@ func Options() laravel.Options {
 	return laravel.Options{
 		Register: func(app *laravel.Registrar) error {
 			app.Mailer("postmark", mails.Postmark{
-				Token: app.Env().String("POSTMARK_TOKEN", ""),
+				Token: app.Env().String("POSTMARK_TOKEN"),
 			})
 
 			return nil

@@ -195,15 +195,21 @@ func TestPostsAreListed(t *testing.T) {
 <a name="named-routes"></a>
 ### Named routes
 
-To avoid hardcoding paths that your router already names, build URLs with `client.Route`, `client.SignedRoute`, and `client.TemporarySignedRoute`. Each fails the test if the route name or parameters are invalid:
+Use `client.GetRoute` to visit a named route. For a route with one parameter, pass the model or its key. If you need the URL itself, use `client.Route`, `client.SignedRoute`, or `client.TemporarySignedRoute`. Each fails the test if the route name or parameters are invalid:
 
 ```go
 post := client.Create(factories.Post)
 
-client.Get(client.Route("posts.show", "post", &post)).AssertOK()
+client.GetRoute("posts.show", &post).AssertOK()
 
-link := client.TemporarySignedRoute("invitations.accept", time.Hour, "invitation", invitation.ID)
+link := client.TemporarySignedRoute("invitations.accept", time.Hour, &invitation)
 client.Get(link).AssertOK()
+```
+
+You may also pass the parameter name explicitly, as in `client.GetRoute("posts.show", "post", &post)` or `client.Route("posts.show", "post", &post)`. The client accepts the same [route parameters](urls.md#route-parameters) as `urls.Route`, including multiple models. For example, to visit `/posts/{post}/comments/{comment}` with a `Post` and a `Comment`:
+
+```go
+client.GetRoute("comments.show", &post, &comment).AssertOK()
 ```
 
 <a name="customizing-request-headers"></a>
@@ -535,6 +541,8 @@ client.Get("/posts").
 | --- | --- |
 | `AssertSee(text)`, `AssertDontSee(text)` | That the body contains the text, or doesn't, as written or as a template escapes it |
 | `AssertSeeInOrder(texts...)` | That the body contains the texts in order |
+| `AssertSeeText(text)`, `AssertDontSeeText(text)` | That the body's text contains the text (or doesn't), ignoring tags, decoding character references, and collapsing whitespace. Because tags are removed first, use `AssertDontSeeHTML` to assert that markup is absent |
+| `AssertSeeTextInOrder(texts...)` | That the body's text contains each string in order |
 | `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | That the body contains the markup exactly as written, or doesn't |
 
 <a name="validation-assertions"></a>
@@ -723,6 +731,14 @@ client.Get("/users/1").
 	AssertPropMissing("user.password")
 ```
 
+Use `AssertPropCount` to count items in a prop. For example, if the page receives a list of users, you may check its size before inspecting the first user:
+
+```go
+client.Get("/users").
+	AssertPropCount("users", 3).
+	AssertProp("users.0.name", "Taylor")
+```
+
 For deferred props, flash data, partial reloads, and checking every prop with `AssertInertiaMatches`, check out the Inertia guide's section on [testing pages](inertia.md#testing-pages).
 
 <a name="testing-views"></a>
@@ -829,7 +845,7 @@ If a test only needs one or two records, prefer [model factories](factories.md) 
 ```go
 user := client.Create(factories.User)
 
-posts := client.CreateMany(3, factories.Post.For("user", user))
+posts := client.CreateMany(3, factories.Post.For(user))
 ```
 
 When a test needs a larger set of rows, call the client's `Seed` with the name of one of your [seeders](seeding.md). It runs in the client's transaction, so its rows disappear when the test ends. With no names, it runs every seeder, as `db:seed` does:
@@ -895,18 +911,19 @@ The assertions read your default database. If your application writes to a [name
 client.OnConnection("reporting").AssertDatabaseCount("audits", 1)
 ```
 
-You may also load a model with `client.Context()` and check its fields yourself, which is often clearer for dates and computed values:
+To check a date or a computed value, use `client.Find` to load the model by its primary key. If you already have the model, `client.Refresh` reloads it in place after a request. Both fail the test if the lookup fails:
 
 ```go
-imported, err := model.Find[models.Import](client.Context(), importID)
-if err != nil {
-	t.Fatal(err)
-}
+imported := client.Find[models.Import](importID)
+client.Post(client.Route("imports.cancel", &imported), nil).AssertRedirect("/imports")
+client.Refresh(&imported)
 
 if imported.FailedAt == nil {
 	t.Error("the import has no failed_at time")
 }
 ```
+
+When a request deletes a model, check that the row is gone with `client.AssertModelMissing(&post)` instead of reloading it.
 
 <a name="fakes"></a>
 ## Fakes
@@ -1102,8 +1119,8 @@ import (
 func TestPopularPostsStartWithTheMostVoted(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	client.Create(factories.Post.For("user", user), func(p *models.Post) { p.Votes = 10 })
-	popular := client.Create(factories.Post.For("user", user), func(p *models.Post) { p.Votes = 150 })
+	client.Create(factories.Post.For(user), func(p *models.Post) { p.Votes = 10 })
+	popular := client.Create(factories.Post.For(user), func(p *models.Post) { p.Votes = 150 })
 
 	posts, err := digest.PopularPosts(client.Context(), user)
 	if err != nil {

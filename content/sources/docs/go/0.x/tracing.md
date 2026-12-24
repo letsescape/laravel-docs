@@ -172,6 +172,16 @@ In this example, `refreshFeeds` stands for your application's own code that fetc
 
 When one service calls another, Laravel propagates traces automatically using W3C Trace Context headers. An incoming request carrying a `traceparent` header continues that upstream trace, and every [outgoing HTTP request](http-client.md) sends a `traceparent` header so downstream services can join your trace.
 
+If your application serves public traffic directly, clients can choose trace IDs and influence which requests Laravel samples. To ignore incoming `traceparent` and `tracestate` headers, set `IgnoreIncomingTraces` in the `Configure` callback in `bootstrap/app.go`:
+
+```go
+Configure: func(cfg *config.Config, _ *config.Env) {
+	cfg.Tracing.IgnoreIncomingTraces = true
+},
+```
+
+Laravel still uses any span already in the request context. Otherwise, it starts a new trace. Outgoing requests continue that trace.
+
 A [queued job](queues.md) also continues the trace of the request or command that dispatched it, even when a worker on another server processes the job. Each job in a [chain](queues.md#job-chains) continues the trace of the job before it. Likewise, when the [scheduler](scheduling.md) runs a scheduled console command, Laravel links the command's span beneath the scheduled task so the entire `schedule:run` appears in a single trace. Because `schedule:work` is a long-running command with no span of its own, each task it executes starts its own trace with the task's command linked beneath it. Laravel passes the trace context through the `TRACEPARENT` and `TRACESTATE` environment variables, so external programs or shell commands that read those variables join the same trace automatically.
 
 <a name="exporting-another-way"></a>

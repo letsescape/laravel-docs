@@ -182,7 +182,7 @@ import (
 
 var NewEditor = feature.Define("new_editor", func(ctx context.Context, user *models.User) (bool, error) {
 	published, err := model.Query[models.Post]().
-		Where("user_id", "=", user.ID).
+		WhereEq("user_id", user.ID).
 		WhereNotNull("published_at").
 		Count(ctx)
 	if err != nil {
@@ -429,7 +429,7 @@ route.Middleware(
 ```go
 route.Middleware(
 	middleware.RequireFeature(features.BillingV2).For(func(r *web.Request) (*models.Team, error) {
-		team, err := model.FromRoute[models.Team](r, "team")
+		team, err := model.FromRoute[models.Team](r)
 
 		return &team, err
 	}),
@@ -639,7 +639,7 @@ func UpdateFeature(r *web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	}
 
-	user, err := model.FromRoute[models.User](r, "user")
+	user, err := model.FromRoute[models.User](r)
 	if err != nil {
 		return web.Fail(err)
 	}

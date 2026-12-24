@@ -185,7 +185,7 @@ type Services struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		Billing: billing.NewClient(
-			env.String("STRIPE_KEY", ""),
+			env.String("STRIPE_KEY"),
 			env.String("BILLING_CURRENCY", "usd"),
 		),
 	}

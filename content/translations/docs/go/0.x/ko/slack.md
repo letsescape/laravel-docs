@@ -516,7 +516,7 @@ type Refund struct {
 }
 
 func (a Refund) Handle(ctx context.Context, interaction *slack.Interaction) error {
-	user, err := model.Query[models.User]().Where("slack_id", "=", interaction.UserID).First(ctx)
+	user, err := model.Query[models.User]().WhereEq("slack_id", interaction.UserID).First(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		return interaction.Reply(ctx, slack.Message{
 			Text: "Connect your Slack account to refund invoices.",
@@ -531,7 +531,7 @@ func (a Refund) Handle(ctx context.Context, interaction *slack.Interaction) erro
 	}
 
 	_, err = db.Table("invoices").
-		Where("id", "=", a.InvoiceID).
+		WhereEq("id", a.InvoiceID).
 		Update(ctx, db.Values{"refunded_at": date.Now(ctx)})
 	if err != nil {
 		return err

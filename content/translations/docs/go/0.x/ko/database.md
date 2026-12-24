@@ -8,6 +8,7 @@
     - [Defining more connections](#defining-more-connections)
     - [Time precision](#time-precision)
     - [Driver options](#driver-options)
+    - [Short-lived passwords](#short-lived-passwords)
 - [Running queries](#running-queries)
     - [Running a select query](#running-a-select-query)
     - [Running insert, update, and delete statements](#running-insert-update-and-delete-statements)
@@ -22,6 +23,7 @@
 - [Transactions](#transactions)
     - [Handling deadlocks](#handling-deadlocks)
     - [Work after the commit](#after-commit-work)
+    - [Observing a transaction](#observing-a-transaction)
     - [Managing a transaction yourself](#managing-a-transaction-yourself)
     - [Concurrent work in a transaction](#concurrent-work-in-a-transaction)
 - [Using more than one database](#using-more-than-one-database)
@@ -128,7 +130,7 @@ import "go.laravel.com/config"
 func configure(cfg *config.Config, env *config.Env) {
 	cfg.Database.Connections = map[string]config.Connection{
 		"reporting": {
-			URL:            env.String("REPORTING_DATABASE_URL", ""),
+			URL:            env.String("REPORTING_DATABASE_URL"),
 			MaxConnections: 20,
 		},
 	}
@@ -194,7 +196,7 @@ DB_TIME_PRECISION=0
 ```go
 cfg.Database.Connections = map[string]config.Connection{
 	"legacy": {
-		URL:           env.String("LEGACY_DATABASE_URL", ""),
+		URL:           env.String("LEGACY_DATABASE_URL"),
 		TimePrecision: time.Second,
 	},
 }
@@ -227,6 +229,51 @@ DATABASE_URL=mysql://app:secret@db.internal/app?tls=true
 
 <!-- PostgreSQL takes the same parameters as its `psql` tool, such as `sslmode` and `connect_timeout`. MySQL and MariaDB take the [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters), including `tls` and `timeout`. If your password contains characters like `@`, `/`, or `:`, percent-encode it in the URL, so `p@ss` becomes `p%40ss`. -->
 PostgreSQL은 `psql` 도구와 동일한 매개변수(예: `sslmode` 및 `connect_timeout`)를 받습니다. MySQL과 MariaDB는 `tls` 및 `timeout`을 포함한 [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters)을 받습니다. 비밀번호에 `@`, `/` 또는 `:` 같은 문자가 포함되어 있다면 URL에서 퍼센트 인코딩하세요. 그러면 `p@ss`은 `p%40ss`이 됩니다.
+
+<a name="short-lived-passwords"></a>
+<!-- ### Short-lived passwords -->
+### Short-lived passwords
+
+<!-- Some databases log in with a password that expires, such as an [IAM authentication token](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html) for Amazon RDS or Aurora, which is valid for 15 minutes, or a password that a secrets manager rotates. Instead of putting the password in `DATABASE_URL`, set `Password` on `cfg.Database` or a named `config.Connection` in your `configure` function. The pool calls it each time it opens a new physical connection, with the caller's context and the host, port, and user that connection logs in to: -->
+일부 데이터베이스는 Amazon RDS 또는 Aurora에서 사용하는 15분 동안 유효한 [IAM authentication token](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html)이나 시크릿 관리자가 주기적으로 교체하는 비밀번호처럼 만료되는 비밀번호로 로그인합니다. 비밀번호를 `DATABASE_URL`에 넣는 대신, `configure` 함수에서 `cfg.Database` 또는 이름이 지정된 `config.Connection`에 `Password`을 설정합니다. 풀은 새 물리적 연결을 열 때마다 호출자의 컨텍스트와 해당 연결이 로그인하는 호스트, 포트, 사용자를 전달하여 이를 호출합니다:
+
+```go
+// bootstrap/app.go
+package bootstrap
+
+import (
+	"context"
+
+	"go.laravel.com/config"
+)
+
+func configure(cfg *config.Config, env *config.Env) {
+	cfg.Database.Password = func(
+		ctx context.Context,
+		req config.PasswordRequest,
+	) (string, error) {
+		// Retrieve the password from AWS RDS IAM auth, a secrets manager, etc...
+		return fetchPassword(ctx, req.Host, req.Port, req.Username)
+	}
+}
+```
+
+<!-- The callback only runs when a connection opens, so a connection that has logged in keeps working after its password expires. It receives the caller's context, so cancellation and deadlines stop a stalled provider, and any error it returns fails the query with `db.ErrPassword` wrapping your error. Each writer and read replica host receives its own `config.PasswordRequest`, so a token signed for one host is never reused for another. Schema dumps and loads pass the callback's password to `pg_dump`, `psql`, `mysqldump`, and `mysql` as well. SQLite connections don't log in with a password and reject a `Password` callback. -->
+콜백은 연결이 열릴 때만 실행되므로, 로그인한 연결은 비밀번호가 만료된 후에도 계속 작동합니다. 콜백은 호출자의 컨텍스트를 전달받으므로 취소와 데드라인에 따라 응답이 지연되는 프로바이더가 중단됩니다. 콜백이 오류를 반환하면 해당 오류를 감싼 `db.ErrPassword`와 함께 쿼리가 실패합니다. 각 쓰기 호스트와 읽기 복제본 호스트는 각각 별도의 `config.PasswordRequest`를 전달받으므로, 한 호스트용으로 서명된 토큰이 다른 호스트에 재사용되는 일은 없습니다. 스키마 덤프와 로드 시에도 콜백의 비밀번호가 `pg_dump`, `psql`, `mysqldump`, `mysql`에 전달됩니다. SQLite 연결은 비밀번호로 로그인하지 않으며 `Password` 콜백을 허용하지 않습니다.
+
+<!-- For RDS and Aurora IAM authentication, sign tokens inside the callback (for example with the AWS SDK's `auth.BuildAuthToken`), leave the password out of `DATABASE_URL`, and require TLS: -->
+RDS 및 Aurora IAM 인증의 경우 콜백 내부에서 토큰에 서명하고(예를 들어 AWS SDK의 `auth.BuildAuthToken` 사용), `DATABASE_URL`에 비밀번호를 넣지 않으며, TLS를 필수로 설정합니다:
+
+```ini
+DATABASE_URL=postgres://app@my-db.abc123.us-east-1.rds.amazonaws.com/app?sslmode=verify-full&sslrootcert=/etc/ssl/rds-global-bundle.pem
+```
+
+<!-- For MySQL or Aurora MySQL IAM authentication, include `allowCleartextPasswords=true` alongside mandatory TLS (such as `tls=true` or a registered TLS config carrying the RDS CA bundle): -->
+MySQL 또는 Aurora MySQL IAM 인증의 경우 필수 TLS 설정(예: `tls=true` 또는 RDS CA 번들이 포함된 등록된 TLS 설정)과 함께 `allowCleartextPasswords=true`을 포함합니다:
+
+```ini
+DATABASE_URL=mysql://app@my-db.abc123.us-east-1.rds.amazonaws.com/app?tls=true&allowCleartextPasswords=true
+```
 
 <a name="running-queries"></a>
 <!-- ## Running queries -->
@@ -775,18 +822,24 @@ PostgreSQL, MySQL, MariaDB, SQLite 전반의 다른 일반적인 데이터베이
 | `db.CheckViolation` | [Check constraint](schema.md#check-constraints) violation |
 | `db.Deadlock`, `db.LockTimeout` | A transaction the database cancelled, or a statement that gave up waiting for a lock |
 | `db.ConnectionFailure`, `db.MissingDatabase` | A connection that couldn't open, or a database that doesn't exist |
-| `db.LostConnection` | Dropped connection, server restart, or failed-over primary that now refuses writes |
+| `db.LostConnection` | Dropped connection, server restart, unavailable database branch or shard, or failed-over primary that now refuses writes |
 | `db.InvalidValue` | A value that a column's type can't hold |
 -->
-| 실패 | 일치 조건 |
+| 실패 유형 | 해당 오류 |
 | --- | --- |
 | `db.UniqueViolation` | 고유 키 또는 기본 키 제약 조건 위반 |
 | `db.ForeignKeyViolation` | 외래 키 제약 조건 위반 |
 | `db.CheckViolation` | [Check constraint](schema.md#check-constraints) 위반 |
-| `db.Deadlock`, `db.LockTimeout` | 데이터베이스가 취소한 트랜잭션 또는 잠금 대기를 포기한 명령문 |
-| `db.ConnectionFailure`, `db.MissingDatabase` | 열 수 없었던 연결 또는 존재하지 않는 데이터베이스 |
-| `db.LostConnection` | 연결 끊김, 서버 재시작 또는 장애 조치 후 현재 쓰기를 거부하는 프라이머리 |
-| `db.InvalidValue` | 열의 타입이 담을 수 없는 값 |
+| `db.Deadlock`, `db.LockTimeout` | 데이터베이스가 취소한 트랜잭션 또는 잠금 대기를 포기한 SQL 문 |
+| `db.ConnectionFailure`, `db.MissingDatabase` | 열 수 없는 연결 또는 존재하지 않는 데이터베이스 |
+| `db.LostConnection` | 연결 끊김, 서버 재시작, 사용할 수 없는 데이터베이스 브랜치 또는 샤드, 또는 페일오버 후 쓰기를 거부하는 프라이머리 |
+| `db.InvalidValue` | 컬럼의 타입에 저장할 수 없는 값 |
+
+<!-- If Laravel loses the connection while running a query, it reconnects and tries the query once more. This applies to both reads and writes. Laravel skips the retry inside transactions and once the driver starts returning rows. -->
+Laravel이 쿼리를 실행하는 동안 연결이 끊어지면 다시 연결하여 쿼리를 한 번 더 실행합니다. 이는 읽기와 쓰기 모두에 적용됩니다. Laravel은 트랜잭션 내부에서는 재시도하지 않으며, 드라이버가 행을 반환하기 시작한 후에도 재시도하지 않습니다.
+
+<!-- If the database commits a write before the connection drops, the retry can apply it twice. For example, to prevent duplicate orders, give each order a unique reference and enforce it with a unique index. -->
+연결이 끊어지기 전에 데이터베이스가 쓰기를 커밋하면 재시도로 인해 쓰기가 두 번 적용될 수 있습니다. 예를 들어 주문 중복을 방지하려면 각 주문에 고유한 참조를 부여하고 고유 인덱스로 이를 보장합니다.
 
 <a name="transactions"></a>
 <!-- ## Transactions -->
@@ -914,6 +967,69 @@ err := db.Transaction(ctx, func(ctx context.Context) error {
 
 <!-- Held functions live in memory, so they are lost if the process stops before they run. For durable follow-up work, [dispatch a queued job](queues.md#jobs-and-database-transactions) instead. Jobs and [events](events.md#database-transactions) dispatched with a context that's in a transaction wait for the commit automatically. -->
 미뤄 둔 함수는 메모리에 있으므로 실행 전에 프로세스가 중단되면 사라집니다. 영속성이 필요한 후속 작업은 대신 [dispatch a queued job](queues.md#jobs-and-database-transactions)을 사용하세요. 트랜잭션에 속한 컨텍스트로 디스패치한 잡과 [events](events.md#database-transactions)는 자동으로 커밋을 기다립니다.
+
+<a name="observing-a-transaction"></a>
+<!-- ### Observing a transaction -->
+### Observing a transaction
+
+<!-- Sometimes you need to know whether a transaction committed or rolled back, such as recording metrics or writing an audit log. Call `db.ObserveTransaction(ctx)` inside a transaction to get a `*db.TransactionObserver` you can wait on from [background work](tasks.md#background-work). Pass `db.Outside(ctx)` to `laravel.Background` so the background goroutine starts immediately instead of waiting for a commit: -->
+메트릭을 기록하거나 감사 로그를 작성하는 경우처럼 트랜잭션이 커밋되었는지 롤백되었는지 알아야 할 때가 있습니다. 트랜잭션 내부에서 `db.ObserveTransaction(ctx)`을 호출하면 [background work](tasks.md#background-work)에서 기다릴 수 있는 `*db.TransactionObserver`을 얻을 수 있습니다. 백그라운드 고루틴이 커밋을 기다리지 않고 즉시 시작되도록 `laravel.Background`에 `db.Outside(ctx)`을 전달합니다:
+
+```go
+// orders/metrics.go
+package orders
+
+import (
+	"context"
+	"log/slog"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/db"
+)
+
+func TrackOrderOutcome(ctx context.Context, orderID int64) {
+	observer, ok := db.ObserveTransaction(ctx)
+	if !ok {
+		return
+	}
+
+	laravel.Background(db.Outside(ctx), func(ctx context.Context) error {
+		outcome, err := observer.Wait(ctx)
+		if err != nil {
+			return err
+		}
+
+		switch outcome {
+		case db.TransactionCommitted:
+			slog.InfoContext(ctx, "Order committed", "order_id", orderID)
+		case db.TransactionRolledBack:
+			slog.WarnContext(ctx, "Order rolled back", "order_id", orderID)
+		case db.TransactionUnknown:
+			slog.WarnContext(ctx, "Order outcome unknown", "order_id", orderID)
+		}
+
+		return nil
+	})
+}
+```
+
+<!-- `db.ObserveTransaction(ctx)` returns `(nil, false)` outside a transaction. If you're [managing the transaction yourself](#managing-a-transaction-yourself), call `tx.Observe()` directly. -->
+`db.ObserveTransaction(ctx)`은 트랜잭션 외부에서 `(nil, false)`을 반환합니다. [managing the transaction yourself](#managing-a-transaction-yourself) 경우에는 `tx.Observe()`을 직접 호출합니다.
+
+<!-- `observer.Wait(ctx)` blocks until the transaction finishes and its connection returns to the pool, or until `ctx` is canceled. It returns `db.TransactionCommitted` when the outermost transaction commits, `db.TransactionRolledBack` when it rolls back, and `db.TransactionUnknown` if the connection drops before the database replies to `COMMIT`. Don't call `observer.Wait` inside the transaction you're observing, since the transaction can't finish while its callback is still running. -->
+`observer.Wait(ctx)`은 트랜잭션이 완료되고 연결이 풀로 반환되거나 `ctx`이 취소될 때까지 블로킹됩니다. 가장 바깥쪽 트랜잭션이 커밋되면 `db.TransactionCommitted`를, 롤백되면 `db.TransactionRolledBack`을 반환합니다. 데이터베이스가 `COMMIT`에 응답하기 전에 연결이 끊어지면 `db.TransactionUnknown`를 반환합니다. 콜백이 실행되는 동안에는 트랜잭션이 완료될 수 없으므로 관찰 중인 트랜잭션 내부에서 `observer.Wait`을 호출하지 마세요.
+
+<!-- To check whether a transaction has finished without waiting, call `observer.Outcome()`: -->
+기다리지 않고 트랜잭션이 완료되었는지 확인하려면 `observer.Outcome()`을 호출합니다:
+
+```go
+if outcome, ok := observer.Outcome(); ok {
+	// The transaction has already finished...
+}
+```
+
+<!-- You may also select on `observer.Done()`, which closes once the transaction finishes and its connection returns to the pool. -->
+`observer.Done()`에 대해 select를 사용할 수도 있습니다. 이 채널은 트랜잭션이 완료되고 연결이 풀로 반환되면 닫힙니다.
 
 <a name="managing-a-transaction-yourself"></a>
 <!-- ### Managing a transaction yourself -->

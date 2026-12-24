@@ -53,7 +53,7 @@ func (f *NewPost) Rules() validation.Rules {
 }
 
 func Index(r *web.Request) *web.Response {
-	posts, err := model.Query[models.Post]().Latest("created_at").Get(r)
+	posts, err := model.Query[models.Post]().Latest().Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -62,7 +62,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -81,7 +81,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", &post)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
@@ -89,11 +89,11 @@ func Store(r *web.Request) *web.Response {
 各ハンドラは、リクエストから必要なものだけを読み取ります。
 
 <!--
-- `Show` finds the [post that the route's path names](models.md#finding-a-model-from-a-route) (like post 42 for `/posts/42`). If no post has that ID, `model.FromRoute` returns an error, and `web.Fail` responds with a `404` page.
+- `Show` finds the [post that the route's path names](models.md#finding-a-model-from-a-route) (like post 42 for `/posts/42`). If the route uses `{article}` instead of `{post}`, pass the name explicitly: `model.FromRoute[models.Post](r, "article")`. If no post has that ID, `web.Fail` responds with a `404` page.
 - `Store` [validates](validation.md) the form's input into a `NewPost`. If the input is invalid, `web.Fail` sends the user back to the form with the errors. Otherwise, `Store` creates the post and redirects to the new post's page.
 -->
-- `Show`は[post that the route's path names](models.md#finding-a-model-from-a-route)を検索します（`/posts/42`に対する投稿42など）。そのIDを持つ投稿がない場合、`model.FromRoute`はエラーを返し、`web.Fail`は`404`ページで応答します。
-- `Store`はフォームの入力を[validates](validation.md)し、`NewPost`に格納します。入力が無効な場合、`web.Fail`はエラーとともにユーザーをフォームに戻します。それ以外の場合、`Store`は投稿を作成し、新しい投稿のページにリダイレクトします。
+- `Show`は[post that the route's path names](models.md#finding-a-model-from-a-route)を検索します（`/posts/42`の場合は投稿42など）。ルートが`{post}`ではなく`{article}`を使用する場合は、名前を明示的に渡します：`model.FromRoute[models.Post](r, "article")`。そのIDの投稿が存在しない場合、`web.Fail`は`404`ページを返します。
+- `Store`はフォームの入力を`NewPost`に[validates](validation.md)します。入力が無効な場合、`web.Fail`はエラーとともにユーザーをフォームに戻します。それ以外の場合、`Store`は投稿を作成し、新しい投稿のページにリダイレクトします。
 
 <!-- When a handler gets an error back (from a failed database query, for example), it returns `web.Fail(err)`. Laravel [renders](errors.md) the error as a response (like an error page) and reports it when it's a server error. If a handler needs to answer with a status of its own, like a `403` for a user who may not see a post, it returns `web.Abort(http.StatusForbidden)`. To learn more, check out the error handling guide's section on [HTTP errors](errors.md#http-errors). -->
 ハンドラがエラーを受け取ると（データベースクエリの失敗など）、`web.Fail(err)`を返します。Laravelはエラーをレスポンス（エラーページなど）として[renders](errors.md)し、サーバーエラーの場合は報告します。投稿の閲覧が許可されていないユーザーに対する`403`など、ハンドラが独自のステータスで応答する必要がある場合は、`web.Abort(http.StatusForbidden)`を返します。詳しくは、エラー処理ガイドの[HTTP errors](errors.md#http-errors)のセクションを参照してください。
@@ -122,8 +122,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 }
 ```
 
-<!-- A route's name lets the rest of your application link to it without repeating its path. For example, `urls.Route(r, "posts.show", "post", &post)` returns the post's URL (`http://example.com/posts/42`). To learn more, check out the routing guide's section on [named routes](routing.md#named-routes). -->
-ルートに名前を付けると、アプリケーションの他の部分から、パスを繰り返し記述せずにそのルートへリンクできます。たとえば、`urls.Route(r, "posts.show", "post", &post)`は投稿のURL（`http://example.com/posts/42`）を返します。詳しくは、ルーティングガイドの[named routes](routing.md#named-routes)のセクションを参照してください。
+<!-- A route's name lets the rest of your application link to it without repeating its path. For example, `urls.Route(r, "posts.show", &post)` returns the post's URL (`http://example.com/posts/42`). -->
+ルートに名前を付けると、アプリケーションの他の部分からパスを繰り返し指定せずにリンクできます。例えば、`urls.Route(r, "posts.show", &post)`は投稿のURL（`http://example.com/posts/42`）を返します。
+
+<!-- Since `posts.show` has only one parameter, you may omit the parameter name. To name it explicitly, use `urls.Route(r, "posts.show", "post", &post)` or `web.RedirectRoute("posts.show", "post", &post)`. -->
+`posts.show`にはパラメータが1つしかないため、パラメータ名を省略できます。名前を明示的に指定するには、`urls.Route(r, "posts.show", "post", &post)`または`web.RedirectRoute("posts.show", "post", &post)`を使用します。
+
+<!-- For a route with several parameters, Laravel can match each model to its parameter by name. For example, you may link to `/users/{user}/posts/{post}` with `urls.Route(r, "users.posts.show", &user, &post)`. To learn how to name multiple parameters explicitly, check out the routing guide's section on [named routes](routing.md#named-routes). -->
+複数のパラメータを持つルートでは、Laravelは各モデルを名前でパラメータに対応付けることができます。例えば、`urls.Route(r, "users.posts.show", &user, &post)`を使用して`/users/{user}/posts/{post}`にリンクできます。複数のパラメータの名前を明示的に指定する方法については、ルーティングガイドの[named routes](routing.md#named-routes)のセクションを参照してください。
 
 <!-- Some handlers should only run for certain users, like a handler that creates posts and should only be reachable when logged in. To check the request before the handler runs, attach a [middleware](middleware.md#assigning-middleware-to-routes) to the handler's route. For example, `auth.Authenticate` redirects guests to your login page: -->
 投稿を作成するハンドラで、ログイン時にのみアクセスできるようにする場合など、特定のユーザーに対してのみ実行すべきハンドラもあります。ハンドラの実行前にリクエストを確認するには、ハンドラのルートに[middleware](middleware.md#assigning-middleware-to-routes)を付けます。たとえば、`auth.Authenticate`はゲストをログインページにリダイレクトします。
@@ -150,7 +156,7 @@ route.Post("/posts", posts.Store).Name("posts.store").Middleware(auth.Authentica
 <!--
 | Call | What it returns |
 | --- | --- |
-| `model.FromRoute[models.Post](r, "post")` | The model that the [route parameter](models.md#finding-a-model-from-a-route) names, or an error that responds with a `404`. |
+| `model.FromRoute[models.Post](r)` | The model that the [route parameter](models.md#finding-a-model-from-a-route) names, or an error that responds with a `404`. |
 | `r.User[models.User]()` | The [logged-in user](authentication.md#retrieving-the-logged-in-user), or nil for a guest. |
 | `r.Validate[NewPost]()` | The request's body input, [validated](validation.md) into your struct. |
 | `r.Query[PostFilters]()` | The request's [query string](requests.md#query-string-input), parsed into your struct. |
@@ -160,12 +166,12 @@ route.Post("/posts", posts.Store).Name("posts.store").Middleware(auth.Authentica
 -->
 | 呼び出し | 戻り値 |
 | --- | --- |
-| `model.FromRoute[models.Post](r, "post")` | [route parameter](models.md#finding-a-model-from-a-route) が指定するモデル、または `404` で応答するエラー。 |
-| `r.User[models.User]()` | [logged-in user](authentication.md#retrieving-the-logged-in-user)。ゲストの場合は nil。 |
-| `r.Validate[NewPost]()` | 構造体に[validated](validation.md)されたリクエストボディの入力。 |
-| `r.Query[PostFilters]()` | リクエストの [query string](requests.md#query-string-input) を解析して、指定した構造体に格納したもの。 |
+| `model.FromRoute[models.Post](r)` | [route parameter](models.md#finding-a-model-from-a-route)が指定するモデル、または`404`で応答するエラー。 |
+| `r.User[models.User]()` | [logged-in user](authentication.md#retrieving-the-logged-in-user)、ゲストの場合はnil。 |
+| `r.Validate[NewPost]()` | リクエストのボディ入力を構造体に[validated](validation.md)したもの。 |
+| `r.Query[PostFilters]()` | リクエストの[query string](requests.md#query-string-input)を解析して構造体に格納したもの。 |
 | `r.PathValue("post")` | 文字列としての[route parameter](routing.md#route-parameters)。 |
-| `r.Session()` | `web` グループ内のルートでは、リクエストの [session](session.md)。 |
+| `r.Session()` | `web`グループのルートにおけるリクエストの[session](session.md)。 |
 | `services.From(r)` | アプリケーションの[services](#handlers-with-dependencies)。 |
 
 <!-- Laravel reads the request's body before your handler runs, so a body that's malformed or too large fails before your code sees it. A handler may then read the user, the route's model, and the input in any order, and as often as it likes. For example, this handler, on a route behind `auth.Authenticate`, updates the logged-in user's profile from a validated form, then sends them back to the page they came from: -->

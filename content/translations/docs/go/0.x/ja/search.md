@@ -46,6 +46,7 @@ type Post struct {
 	UserID    int64     `json:"user_id" search:"filterable"`
 	Title     string    `json:"title" search:"text,weight=3"`
 	Body      string    `json:"body" search:"fulltext"`
+	Category  string    `json:"category" search:"filterable"`
 	Published bool      `json:"published" search:"filterable"`
 	CreatedAt time.Time `json:"created_at" search:"filterable,sortable"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -422,13 +423,13 @@ posts, err := search.Query[models.Post](terms).
 	Get(r)
 ```
 
-<!-- By default, results are ranked by relevance. If your search page lets users override relevance ranking (for example, sorting matching posts newest first or sorting products by price), call `OrderBy`, `OrderByDesc`, `Latest`, or `Oldest`: -->
-デフォルトでは、結果は関連度順に並びます。一致する投稿を新しい順に並べたり商品を価格順に並べたりするなど、検索ページでユーザーが関連度順を変更できる場合は、`OrderBy`、`OrderByDesc`、`Latest`、`Oldest` を呼び出してください。
+<!-- By default, results are ranked by relevance. To sort by a different field, call `OrderBy` or `OrderByDesc`. `Latest()` and `Oldest()` sort by `created_at` unless you pass another column, as in `Latest("published_at")`. Tag the column you use with `search:"sortable"`: -->
+デフォルトでは、結果は関連性の高い順に表示されます。別のフィールドで並べ替えるには、`OrderBy`または`OrderByDesc`を呼び出します。`Latest()`と`Oldest()`は、`Latest("published_at")`のように別のカラムを指定しない限り、`created_at`で並べ替えます。使用するカラムに`search:"sortable"`タグを付けてください。
 
 ```go
 posts, err := search.Query[models.Post](terms).
 	WhereEq("published", true).
-	Latest("created_at").
+	Latest().
 	Get(r)
 ```
 
@@ -447,8 +448,8 @@ documents, err := search.Query[models.Document](terms).
 	Paginate(r, r.Page(15))
 ```
 
-<!-- Some filters apply only when the reader asks for them, like a category picked from a menu beside the search box. Pass the condition and a function that adds the filter to `When`, which calls the function only when the condition is true, so the search keeps one chain instead of reassigning a variable: -->
-検索ボックスの横にあるメニューから選択するカテゴリなど、閲覧者が指定した場合にのみ適用するフィルターもあります。条件とフィルターを追加する関数を `When` に渡してください。条件が true の場合にのみその関数が呼び出されるため、変数に再代入することなく、検索を1つのチェーンに保てます。
+<!-- If a reader can pick a category beside the search box, use `WhereEqIf` to filter by category only when they choose one. The first argument decides whether Laravel adds the filter, so you can also filter by values like `0` or `false`: -->
+読者が検索ボックスの横でカテゴリを選択できる場合は、`WhereEqIf`を使用すると、カテゴリが選択されたときだけカテゴリでフィルタリングできます。第1引数によってLaravelがフィルタを追加するかどうかが決まるため、`0`や`false`のような値でもフィルタリングできます。
 
 ```go
 type PostSearch struct {
@@ -463,12 +464,20 @@ if err != nil {
 
 posts, err := search.Query[models.Post](params.Q).
 	WhereEq("published", true).
-	When(params.Category != "", func(
-		q *search.Builder[models.Post],
-	) *search.Builder[models.Post] {
-		return q.WhereEq("category", params.Category)
-	}).
+	WhereEqIf(params.Category != "", "category", params.Category).
 	Paginate(r, r.Page(15))
+```
+
+<!-- When several clauses depend on the same condition, pass a callback to `When`. For example, if a signed-in author checks "Only my posts", you may limit the search to their posts and show the newest ones first: -->
+複数の条件句が同じ条件に依存する場合は、`When`にコールバックを渡します。例えば、サインインした投稿者が「Only my posts」をチェックした場合、その投稿者の投稿に検索を限定し、新しいものから順に表示できます。
+
+```go
+posts, err := search.Query[models.Post](terms).
+	WhereEq("published", true).
+	When(onlyMine, func(q *search.Builder[models.Post]) *search.Builder[models.Post] {
+		return q.WhereEq("user_id", user.ID).Latest()
+	}).
+	Get(r)
 ```
 
 <!-- Pass each filter a value of the field's type, such as an integer for `team_id`, a `bool` for `published`, or a `time.Time` for `created_at`. Laravel sends the value to the engine as you pass it, converting a `time.Time` to the Unix seconds the index holds, so parse a date or a number read from the query string before you filter by it. -->

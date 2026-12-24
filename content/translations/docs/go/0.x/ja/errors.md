@@ -20,6 +20,7 @@
     - [Ignoring errors](#ignoring-errors)
     - [Rendering errors](#rendering-errors)
     - [Adjusting every error response](#adjusting-every-error-response)
+    - [Formatting JSON error responses](#formatting-json-error-responses)
     - [Keeping input out of old input](#keeping-input-out-of-old-input)
     - [Errors from packages](#errors-from-packages)
     - [Inspecting errors](#inspecting-errors)
@@ -74,7 +75,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	user, err := model.FromRoute[models.User](r, "user")
+	user, err := model.FromRoute[models.User](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -216,7 +217,7 @@ func (subscriptionRequired) Respond(r *web.Request) *web.Response {
 `connection refused`のような低レベルのエラーだけでは、発生時にアプリケーションが何をしていたかはほとんどわかりません。ログにコンテキストを付加するには、`fmt.Errorf`と`%w`を使ってエラーをラップします。
 
 ```go
-post, err := model.FromRoute[models.Post](r, "post")
+post, err := model.FromRoute[models.Post](r)
 if err != nil {
 	return web.Fail(fmt.Errorf("loading post %s for editing: %w", r.PathValue("post"), err))
 }
@@ -248,7 +249,7 @@ import (
 )
 
 func Destroy(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -380,7 +381,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	product, err := model.FromRoute[models.Product](r, "product")
+	product, err := model.FromRoute[models.Product](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -580,6 +581,36 @@ func finishError(r *web.Request, res *web.Response, err error) *web.Response {
 	return res.WithHeader("Cache-Control", "no-store")
 }
 ```
+
+<a name="formatting-json-error-responses"></a>
+<!-- ### Formatting JSON error responses -->
+### Formatting JSON error responses
+
+<!-- If your API requires every error to follow a shared schema (such as RFC 7807 Problem Details), use `Respond` with `web.PublicMessage` and `res.WithBody`. Calling `PublicMessage` gives you the client-safe message without developer context or internal failure details outside debug mode, and `WithBody` replaces the body while keeping the status code and headers such as `Retry-After`: -->
+APIですべてのエラーを共通のスキーマ（RFC 7807 Problem Detailsなど）に従わせる必要がある場合は、`Respond`を`web.PublicMessage`および`res.WithBody`とともに使用します。`PublicMessage`を呼び出すと、デバッグモード以外では開発者向けのコンテキストや内部障害の詳細を含まない、クライアントに安全に公開できるメッセージを取得できます。また、`WithBody`はステータスコードと`Retry-After`などのヘッダを維持したまま、ボディを置き換えます:
+
+```go
+func finishError(r *web.Request, res *web.Response, err error) *web.Response {
+	if !r.ExpectsJSON() {
+		return res
+	}
+
+	body := map[string]any{
+		"type":   "about:blank",
+		"title":  http.StatusText(res.Status),
+		"status": res.Status,
+		"detail": web.PublicMessage(r, err),
+	}
+	if invalid, ok := errors.AsType[*web.InputError](err); ok {
+		body["errors"] = invalid.Fields
+	}
+
+	return res.WithBody(web.JSON(body)).WithHeader("Content-Type", "application/problem+json")
+}
+```
+
+<!-- To inspect or reformat rendered errors only on specific routes, call `res.Cause()` inside a route middleware. It returns the error that produced Laravel's built-in error response, and `nil` for normal responses. Unmatched `404` and `405` requests skip route middleware, so prefer `Errors.Respond` when you want one format across your entire API. -->
+特定のルートでのみレンダリングされたエラーを調べたり、形式を変更したりするには、ルートミドルウェア内で`res.Cause()`を呼び出します。これはLaravelの組み込みエラーレスポンスを生成したエラーを返し、通常のレスポンスでは`nil`を返します。マッチしなかった`404`および`405`リクエストはルートミドルウェアをスキップするため、API全体で形式を統一したい場合は`Errors.Respond`を使用してください。
 
 <a name="keeping-input-out-of-old-input"></a>
 <!-- ### Keeping input out of old input -->

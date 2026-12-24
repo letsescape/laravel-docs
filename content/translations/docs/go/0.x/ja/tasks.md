@@ -176,12 +176,12 @@ func Index(r *web.Request) *web.Response {
 <!-- `responses[0]` is the response for `laravel`, whichever request finished first. When one call fails, `Map` returns that call's error, starts no more calls, and ends the context of the calls still running, as `task.Run` does. -->
 どのリクエストが最初に完了したかにかかわらず、`responses[0]` は `laravel` に対するレスポンスです。いずれかの呼び出しが失敗すると、`Map` はその呼び出しのエラーを返し、それ以上の呼び出しを開始せず、`task.Run` と同様に、まだ実行中の呼び出しのコンテキストを終了します。
 
-<!-- When the work produces no result slice (for example, sending notifications to a list of recipients), use `task.Each` instead: -->
-処理が結果のスライスを生成しない場合（たとえば宛先のリストに通知を送信する場合）は、代わりに `task.Each` を使用します:
+<!-- When you don't need a result from each call, use `task.Each` instead. For example, you may send a welcome [mailable](mail.md) to a list of email addresses, sending up to five messages at a time: -->
+各呼び出しの結果が不要な場合は、代わりに `task.Each` を使用します。たとえば、メールアドレスのリストにウェルカム [mailable](mail.md) を送信する際、一度に最大5通のメッセージを送信できます。
 
 ```go
 err := task.Each(r, emails, 5, func(ctx context.Context, email string) error {
-	return mail.Send(ctx, email, welcome)
+	return mail.To(mail.Addr(email)).Send(ctx, welcome)
 })
 ```
 

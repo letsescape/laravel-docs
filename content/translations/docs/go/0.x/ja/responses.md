@@ -168,7 +168,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -229,7 +229,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -246,7 +246,7 @@ func Destroy(r *web.Request) *web.Response {
 新しい投稿の場所もクライアントに伝えるには、投稿 URL を含む `Location` ヘッダーを付けます。[`urls.Route`](urls.md#models-and-your-own-types) はルート名と投稿から URL を生成します。
 
 ```go
-link, err := urls.Route(r, "posts.show", "post", &post)
+link, err := urls.Route(r, "posts.show", &post)
 if err != nil {
 	return web.Fail(err)
 }
@@ -370,21 +370,45 @@ func Update(r *web.Request) *web.Response {
 <!-- ### Redirecting to routes -->
 ### Redirecting to routes
 
-<!-- To redirect to one of your application's [named routes](routing.md#named-routes), return `web.RedirectRoute` with the route's name. If you change the route's path later, the redirect follows it. Pass the route's parameters after the name, as names and values in pairs. For example, a handler that creates a post may redirect to the new post's page: -->
-アプリケーションの [named routes](routing.md#named-routes) にリダイレクトするには、ルート名を渡した `web.RedirectRoute` を返します。後でルートのパスを変更しても、リダイレクト先はそれに従います。名前の後に、ルートパラメーターを名前と値の組で渡します。たとえば投稿作成ハンドラーは、新しい投稿のページへリダイレクトできます。
+<!-- To redirect to one of your application's [named routes](routing.md#named-routes), return `web.RedirectRoute` with the route's name. If you change the route's path later, the redirect follows it. For example, a handler that creates a post may redirect to the new post's page: -->
+アプリケーションの[named routes](routing.md#named-routes)のいずれかにリダイレクトするには、ルート名を指定して`web.RedirectRoute`を返します。後でルートのパスを変更しても、リダイレクトは変更後のパスに従います。例えば、投稿を作成するハンドラは、新しい投稿のページにリダイレクトできます:
 
 ```go
-return web.RedirectRoute("posts.show", "post", &post)
+return web.RedirectRoute("posts.show", &post)
 ```
 
-<!-- Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug (for example, `/posts/{post:slug}`). To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types). -->
-Laravelは、`post`パラメーターに投稿のIDを設定します。ルートでスラッグが指定されている場合（例：`/posts/{post:slug}`）は、投稿のスラッグを設定します。詳しくは、URL生成ガイドの[models and your own types](urls.md#models-and-your-own-types)のセクションを参照してください。
+<!-- You may also name the parameter explicitly: `return web.RedirectRoute("posts.show", "post", &post)`. Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug (for example, `/posts/{post:slug}`). To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types). -->
+パラメータ名を明示的に指定することもできます: `return web.RedirectRoute("posts.show", "post", &post)`。Laravelは`post`パラメータに投稿のIDを設定します。ルートでスラッグを指定している場合（例えば`/posts/{post:slug}`）は、スラッグを設定します。詳しくは、URL生成ガイドの[models and your own types](urls.md#models-and-your-own-types)のセクションを参照してください。
+
+<!-- To redirect to `/posts/{post}/comments/{comment}`, you may pass a `Post` and a `Comment` directly: -->
+`/posts/{post}/comments/{comment}`にリダイレクトするには、`Post`と`Comment`を直接渡すことができます:
+
+```go
+return web.RedirectRoute("comments.show", &post, &comment)
+```
+
+<!-- If you'd rather name the parameters, pass each name followed by its value: -->
+パラメータ名を指定する場合は、それぞれの名前に続けて値を渡します:
+
+```go
+return web.RedirectRoute("comments.show", "post", &post, "comment", &comment)
+```
+
+<!-- Like `urls.Route`, `web.RedirectRoute` also accepts a [`urls.Params` map](urls.md#route-parameters): -->
+`urls.Route`と同様に、`web.RedirectRoute`も[`urls.Params` map](urls.md#route-parameters)を受け取ります:
+
+```go
+return web.RedirectRoute("comments.show", urls.Params{
+	"post":    &post,
+	"comment": &comment,
+})
+```
 
 <!-- To attach query parameters to a redirect (like the active tab or a filter), chain `WithQuery` with a `url.Values`. To scroll the user to a specific section of the destination page, like a post's comments section, chain `WithFragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
 リダイレクトにクエリパラメーター（アクティブなタブやフィルターなど）を付加するには、`url.Values`を渡して`WithQuery`をチェーンします。投稿のコメント欄など、移動先のページの特定のセクションまでスクロールさせるには、`WithFragment`をチェーンします。たとえば、次のコードは`/posts/42?tab=comments#reply`にリダイレクトします。
 
 ```go
-return web.RedirectRoute("posts.show", "post", &post).
+return web.RedirectRoute("posts.show", &post).
 	WithQuery(url.Values{"tab": {"comments"}}).
 	WithFragment("reply")
 ```
@@ -521,15 +545,15 @@ func Show(r *web.Request) *web.Response {
 return web.File(fmt.Sprintf("storage/avatars/%d", id)).WithHeader("Content-Type", "image/png")
 ```
 
-<!-- If you generated a temporary file on disk only for this response (like a one-off export), register a function with `r.OnFinish` that removes the file. Laravel calls the function once the response has been sent: -->
-このレスポンスのためだけにディスク上に一時ファイルを生成した場合（1回限りのエクスポートなど）は、ファイルを削除する関数を`r.OnFinish`に登録してください。Laravelはレスポンスの送信が完了すると、その関数を呼び出します。
+<!-- If you generated a temporary file on disk only for this response (like a one-off export), register a function with `r.AfterResponse` that removes the file. Laravel calls the function once the response has been sent: -->
+このレスポンス専用に（一度限りのエクスポートなどで）一時ファイルをディスク上に生成した場合は、ファイルを削除する関数を`r.AfterResponse`に登録します。Laravelはレスポンスの送信後にその関数を呼び出します:
 
 ```go
 path := "storage/exports/tmp-users.csv"
 
 // Write the export...
 
-r.OnFinish(func() { os.Remove(path) })
+r.AfterResponse(func() { os.Remove(path) })
 
 return web.Download(path, "users.csv")
 ```

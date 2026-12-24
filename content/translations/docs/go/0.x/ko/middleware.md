@@ -125,8 +125,26 @@ func (Timing) Handle(r *web.Request, next web.Next) *web.Response {
 <!-- `next` always returns a response, even when the handler fails. By then, Laravel has already turned the handler's error into an error page, so your middleware sees a status like `404` or `500` in `res.Status`, and the headers it adds reach error pages too. -->
 `next`는 핸들러가 실패하더라도 항상 응답을 반환합니다. 이 시점에는 Laravel이 이미 핸들러의 오류를 오류 페이지로 변환했으므로, 미들웨어는 `res.Status`에서 `404` 또는 `500` 같은 상태를 확인하게 되며, 미들웨어가 추가하는 헤더는 오류 페이지에도 적용됩니다.
 
-<!-- To do something after the response has been sent (for example, removing a temporary file), register a function with `r.OnFinish`. To learn more, check out the context guide's section on [running work after the response](context.md#running-work-after-the-response). -->
-응답이 전송된 후에 작업을 수행하려면(예: 임시 파일 삭제), `r.OnFinish`에 함수를 등록하세요. 자세한 내용은 컨텍스트 가이드의 [running work after the response](context.md#running-work-after-the-response) 섹션을 참고하세요.
+<!-- When a middleware needs to replace a response's body without dropping its status code or headers such as `Retry-After` and `Set-Cookie`, call `WithBody`. It strips stale headers about the old body (such as `Content-Length`, `Content-Type`, and `ETag`) and applies the new body's headers instead: -->
+미들웨어에서 응답의 상태 코드나 `Retry-After`, `Set-Cookie` 등의 헤더를 유지하면서 본문을 교체해야 한다면 `WithBody`를 호출합니다. 이 메서드는 이전 본문에 관한 오래된 헤더(`Content-Length`, `Content-Type`, `ETag` 등)를 제거하고 새 본문의 헤더를 적용합니다:
+
+```go
+func wrapNotFound(r *web.Request, next web.Next) *web.Response {
+	res := next(r)
+	if res.Status != http.StatusNotFound {
+		return res
+	}
+
+	return res.WithBody(web.JSON(map[string]any{"error": "Not found"})).
+		WithHeader("Content-Type", "application/problem+json")
+}
+```
+
+<!-- To inspect or reformat responses produced by Laravel's error handler inside middleware, call `res.Cause()`. To learn more about customizing error responses, check out the [error handling guide](errors.md#formatting-json-error-responses). -->
+미들웨어에서 Laravel의 오류 핸들러가 생성한 응답을 살펴보거나 형식을 변경하려면 `res.Cause()`를 호출합니다. 오류 응답을 커스터마이징하는 방법은 [error handling guide](errors.md#formatting-json-error-responses)를 참고하세요.
+
+<!-- To do something after the response has been sent (for example, removing a temporary file), register a function with `r.AfterResponse`. To learn more, check out the context guide's section on [running work after the response](context.md#running-work-after-the-response). -->
+응답을 보낸 후 작업을 수행하려면(예: 임시 파일 삭제) `r.AfterResponse`에 함수를 등록합니다. 자세한 내용은 context 가이드의 [running work after the response](context.md#running-work-after-the-response) 섹션을 참고하세요.
 
 <a name="registering-middleware"></a>
 <!-- ## Registering middleware -->

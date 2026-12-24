@@ -152,7 +152,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -209,7 +209,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -225,7 +225,7 @@ func Destroy(r *web.Request) *web.Response {
 If you'd also like to tell the client where the new post lives, attach a `Location` header with the post's URL. [`urls.Route`](urls.md#models-and-your-own-types) builds the URL from the route's name and the post:
 
 ```go
-link, err := urls.Route(r, "posts.show", "post", &post)
+link, err := urls.Route(r, "posts.show", &post)
 if err != nil {
 	return web.Fail(err)
 }
@@ -336,18 +336,39 @@ You don't need to redirect back yourself when a submitted form is invalid. When 
 <a name="redirecting-to-routes"></a>
 ### Redirecting to routes
 
-To redirect to one of your application's [named routes](routing.md#named-routes), return `web.RedirectRoute` with the route's name. If you change the route's path later, the redirect follows it. Pass the route's parameters after the name, as names and values in pairs. For example, a handler that creates a post may redirect to the new post's page:
+To redirect to one of your application's [named routes](routing.md#named-routes), return `web.RedirectRoute` with the route's name. If you change the route's path later, the redirect follows it. For example, a handler that creates a post may redirect to the new post's page:
 
 ```go
-return web.RedirectRoute("posts.show", "post", &post)
+return web.RedirectRoute("posts.show", &post)
 ```
 
-Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug (for example, `/posts/{post:slug}`). To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types).
+You may also name the parameter explicitly: `return web.RedirectRoute("posts.show", "post", &post)`. Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug (for example, `/posts/{post:slug}`). To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types).
+
+To redirect to `/posts/{post}/comments/{comment}`, you may pass a `Post` and a `Comment` directly:
+
+```go
+return web.RedirectRoute("comments.show", &post, &comment)
+```
+
+If you'd rather name the parameters, pass each name followed by its value:
+
+```go
+return web.RedirectRoute("comments.show", "post", &post, "comment", &comment)
+```
+
+Like `urls.Route`, `web.RedirectRoute` also accepts a [`urls.Params` map](urls.md#route-parameters):
+
+```go
+return web.RedirectRoute("comments.show", urls.Params{
+	"post":    &post,
+	"comment": &comment,
+})
+```
 
 To attach query parameters to a redirect (like the active tab or a filter), chain `WithQuery` with a `url.Values`. To scroll the user to a specific section of the destination page, like a post's comments section, chain `WithFragment`. For example, this redirects to `/posts/42?tab=comments#reply`:
 
 ```go
-return web.RedirectRoute("posts.show", "post", &post).
+return web.RedirectRoute("posts.show", &post).
 	WithQuery(url.Values{"tab": {"comments"}}).
 	WithFragment("reply")
 ```
@@ -461,14 +482,14 @@ If a file is stored without an extension, set its content type yourself with `Wi
 return web.File(fmt.Sprintf("storage/avatars/%d", id)).WithHeader("Content-Type", "image/png")
 ```
 
-If you generated a temporary file on disk only for this response (like a one-off export), register a function with `r.OnFinish` that removes the file. Laravel calls the function once the response has been sent:
+If you generated a temporary file on disk only for this response (like a one-off export), register a function with `r.AfterResponse` that removes the file. Laravel calls the function once the response has been sent:
 
 ```go
 path := "storage/exports/tmp-users.csv"
 
 // Write the export...
 
-r.OnFinish(func() { os.Remove(path) })
+r.AfterResponse(func() { os.Remove(path) })
 
 return web.Download(path, "users.csv")
 ```

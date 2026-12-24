@@ -357,7 +357,7 @@ func errorTracking(next slog.Handler, env *config.Env) (slog.Handler, error) {
 	transport.Timeout = 3 * time.Second
 
 	err := sentry.Init(sentry.ClientOptions{
-		Dsn:         env.String("SENTRY_DSN", ""),
+		Dsn:         env.String("SENTRY_DSN"),
 		Environment: env.String("APP_ENV", "production"),
 		Transport:   transport,
 		Integrations: func(integrations []sentry.Integration) []sentry.Integration {

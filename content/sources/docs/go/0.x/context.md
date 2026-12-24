@@ -7,6 +7,8 @@
     - [Adding values of your own](#adding-values-of-your-own)
 - [Memoizing with Once](#memoizing-with-once)
     - [Keyed values](#keyed-values)
+- [Finish callbacks](#finish-callbacks)
+    - [Deduplicating callbacks](#deduplicating-callbacks)
 - [When a request ends](#when-a-request-ends)
 - [Running work after the response](#running-work-after-the-response)
 - [Background work](#background-work)
@@ -30,7 +32,7 @@ import (
 )
 
 func (u *User) ProfileURL(ctx context.Context) (string, error) {
-	return urls.Route(ctx, "users.show", "user", u.ID)
+	return urls.Route(ctx, "users.show", u)
 }
 ```
 
@@ -181,6 +183,51 @@ var FindUser = laravel.OnceFor(func(ctx context.Context, id int64) (User, error)
 
 The argument must be a value Go can compare with `==`, like an `int64` ID or a `string`. For example, pass `user.ID` rather than a whole `User`.
 
+<a name="finish-callbacks"></a>
+## Finish callbacks
+
+Sometimes you need to run cleanup or flush buffered work when a request, command, or queued job wraps up. For example, a file import might create a temporary directory that should be removed even if an error interrupts the import. Register a callback with `laravel.OnFinish`:
+
+```go
+package contacts
+
+import (
+	"context"
+	"os"
+
+	laravel "go.laravel.com"
+)
+
+func Import(ctx context.Context, workingDir string) error {
+	laravel.OnFinish(ctx, func(ctx context.Context) error {
+		return os.RemoveAll(workingDir)
+	})
+
+	// Read and import the contacts...
+
+	return nil
+}
+```
+
+Laravel runs each callback in registration order with the same context values, even if the handler returns an error. If a callback returns an error or panics, Laravel reports it and continues running the remaining callbacks without affecting the response or exit code.
+
+For HTTP requests, finish callbacks run before the response is sent. If you don't want a callback to delay the response, run it as [background work](#background-work) instead.
+
+<a name="deduplicating-callbacks"></a>
+### Deduplicating callbacks
+
+When code runs repeatedly within a single request or job (such as a listener buffering writes during a bulk import), pass a key to `laravel.OnFinishFor` so Laravel keeps at most one pending callback for that key:
+
+```go
+laravel.OnFinishFor(ctx, "bulk-ops", func(ctx context.Context) error {
+	// Flush buffered changes...
+
+	return nil
+})
+```
+
+Calling `laravel.OnFinishFor` again with the same key replaces the earlier pending callback in place. Any comparable Go value works as a key, so packages may use an unexported struct type to avoid colliding with other callers.
+
 <a name="when-a-request-ends"></a>
 ## When a request ends
 
@@ -203,7 +250,7 @@ for _, row := range rows {
 <a name="running-work-after-the-response"></a>
 ## Running work after the response
 
-Some cleanup shouldn't make the visitor wait, such as removing a temporary file that a download sent. Register the cleanup with `r.OnFinish`, and Laravel runs it once the response has been sent, whether the request succeeded or failed:
+Some cleanup must wait until the response has finished sending, such as removing a temporary file that a download sent. Register the cleanup with `r.AfterResponse`, and Laravel runs it once the response has been flushed, whether the request succeeded or failed:
 
 ```go
 package reports
@@ -220,13 +267,13 @@ func Download(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	r.OnFinish(func() { os.Remove(path) })
+	r.AfterResponse(func() { os.Remove(path) })
 
 	return web.Download(path, "report.pdf")
 }
 ```
 
-Here `build` stands for a function of your own that writes the report and returns its path. The request's context has ended by the time your `OnFinish` functions run, and the connection stays busy until they return, so keep `OnFinish` for quick cleanup like this, and run anything slower as [background work](#background-work).
+Here `build` stands for a function of your own that writes the report and returns its path. The request's context has ended by the time your `AfterResponse` functions run, and the connection stays busy until they return, so keep `AfterResponse` for quick cleanup like this, and run anything slower as [background work](#background-work).
 
 <a name="background-work"></a>
 ## Background work

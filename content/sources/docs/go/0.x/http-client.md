@@ -234,7 +234,7 @@ type Services struct {
 }
 
 func New(env *config.Env, app *laravel.App) Services {
-	return Services{GitHubToken: env.String("GITHUB_TOKEN", "")}
+	return Services{GitHubToken: env.String("GITHUB_TOKEN")}
 }
 ```
 
@@ -274,7 +274,7 @@ type Services struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		GitHub: httpclient.BaseURL("https://api.github.com").
-			Token(env.String("GITHUB_TOKEN", "")).
+			Token(env.String("GITHUB_TOKEN")).
 			AcceptJSON().
 			EnsureSuccessful(),
 	}

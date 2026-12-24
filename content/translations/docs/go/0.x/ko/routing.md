@@ -405,13 +405,20 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	return web.JSON(post)
 }
+```
+
+<!-- `FromRoute` looks for the snake-case name of the model type, so `Post` reads `{post}` and `BlogPost` reads `{blog_post}`. If your route uses another name, such as `/articles/{article}`, pass it explicitly: -->
+`FromRoute`는 모델 타입의 스네이크 케이스 이름을 찾으므로, `Post`은 `{post}`를 읽고 `BlogPost`은 `{blog_post}`를 읽습니다. 라우트에서 `/articles/{article}`처럼 다른 이름을 사용한다면 해당 이름을 명시적으로 전달합니다:
+
+```go
+post, err := model.FromRoute[models.Post](r, "article")
 ```
 
 <!-- To find the post by another column (like its slug), name the column after a colon, as in `/blog/{post:slug}`, and `model.FromRoute` looks the post up by that column. `FromRoute` works in [middleware](middleware.md) too, because it only needs the request. In a nested route like `/users/{user}/posts/{post}`, find the post through its user, so one user's post never shows under another user's URL. To learn more, check out the models guide's section on [finding a model from a route](models.md#finding-a-model-from-a-route). -->
@@ -428,8 +435,8 @@ func Show(r *web.Request) *web.Response {
 route.Get("/users/{user}", users.Show).Name("users.show")
 ```
 
-<!-- In a handler or middleware, pass the name and the route's parameters to `urls.Route` to generate the route's URL, or to `web.RedirectRoute` to redirect to it: -->
-핸들러나 미들웨어에서 라우트 이름과 파라미터를 `urls.Route`에 전달하면 URL을 생성합니다. `web.RedirectRoute`에 전달하면 해당 라우트로 리디렉션합니다.
+<!-- In a handler or middleware, pass the route's name to `urls.Route` to build its URL or to `web.RedirectRoute` to redirect to it. If the route has one parameter, pass its value after the name: -->
+핸들러나 미들웨어에서 라우트의 URL을 생성하려면 `urls.Route`에, 해당 라우트로 리디렉션하려면 `web.RedirectRoute`에 라우트 이름을 전달합니다. 라우트에 파라미터가 하나 있으면 이름 뒤에 그 값을 전달합니다:
 
 ```go
 import (
@@ -437,7 +444,16 @@ import (
 	"go.laravel.com/web"
 )
 
-link, err := urls.Route(r, "users.show", "user", 7) // http://localhost/users/7
+link, err := urls.Route(r, "users.show", 7) // http://localhost/users/7
+
+return web.RedirectRoute("users.show", 7)
+```
+
+<!-- You may also name the parameter explicitly. Both forms generate the same URL for `/users/{user}`: -->
+파라미터 이름을 명시적으로 지정할 수도 있습니다. 두 형식 모두 `/users/{user}`에 대해 동일한 URL을 생성합니다:
+
+```go
+link, err := urls.Route(r, "users.show", "user", 7)
 
 return web.RedirectRoute("users.show", "user", 7)
 ```
@@ -446,21 +462,39 @@ return web.RedirectRoute("users.show", "user", 7)
 ID 대신 모델을 전달할 수 있습니다. Laravel은 모델의 라우트 키로 파라미터를 채웁니다. 기본 키는 ID입니다. 모델에서 [`RouteKeyName`](models.md#finding-a-model-from-a-route)으로 다른 컬럼을 지정하면 그 컬럼을 사용합니다. 라우트에 컬럼을 명시한 경우에는 `/blog/{post:slug}`의 슬러그처럼 라우트에 지정한 컬럼을 사용합니다.
 
 ```go
-link, err := urls.Route(r, "posts.show", "post", &post) // http://localhost/posts/42
+link, err := urls.Route(r, "posts.show", &post) // http://localhost/posts/42
 
-return web.RedirectRoute("blog.show", "post", &post) // http://localhost/blog/hello-world
+return web.RedirectRoute("blog.show", &post) // http://localhost/blog/hello-world
 ```
 
-<!-- For a route with several parameters, pass each name and value in turn. Models work here too: -->
-파라미터가 여러 개인 라우트에는 각 파라미터의 이름과 값을 차례로 전달하세요. 여기서도 모델을 사용할 수 있습니다.
+<!-- For a nested route like `/posts/{post}/comments/{comment}`, you may pass both models directly. Laravel matches each model to the parameter with its snake-case name, just as [`model.FromRoute`](models.md#finding-a-model-from-a-route) does. For example, `Post` matches `{post}` and `Comment` matches `{comment}`, so the order doesn't matter: -->
+`/posts/{post}/comments/{comment}`와 같은 중첩 라우트에는 두 모델을 직접 전달할 수 있습니다. Laravel은 [`model.FromRoute`](models.md#finding-a-model-from-a-route)과 마찬가지로 각 모델을 해당 모델의 스네이크 케이스 이름을 가진 파라미터에 매칭합니다. 예를 들어 `Post`는 `{post}`에, `Comment`는 `{comment}`에 매칭되므로 순서는 중요하지 않습니다:
 
 ```go
 // http://localhost/posts/42/comments/7
-link, err := urls.Route(r, "comments.show", "post", &post, "comment", &comment)
+link, err := urls.Route(r, "comments.show", &post, &comment)
+
+return web.RedirectRoute("comments.show", &post, &comment)
 ```
 
-<!-- Because your links name the route rather than its path, you may change the route's path later without touching any code that links to it. -->
-링크가 경로 대신 라우트 이름을 참조하므로 나중에 경로를 바꾸더라도 링크를 생성하는 코드는 수정할 필요가 없습니다.
+<!-- You may also name each parameter explicitly. Pass the names and values in pairs or use a `urls.Params` map. Both calls generate the same URL: -->
+각 파라미터의 이름을 명시적으로 지정할 수도 있습니다. 이름과 값을 쌍으로 전달하거나 `urls.Params` 맵을 사용합니다. 두 호출은 동일한 URL을 생성합니다:
+
+```go
+link, err := urls.Route(r, "comments.show", "post", &post, "comment", &comment)
+
+link, err = urls.Route(r, "comments.show", urls.Params{
+	"post":    &post,
+	"comment": &comment,
+})
+```
+
+<!-- Use explicit names when you pass IDs, when the parameter names differ from the model names, or when two parameters take the same model type. For example, Laravel can't tell which `User` is the sender and which is the recipient: -->
+ID를 전달할 때, 파라미터 이름이 모델 이름과 다를 때, 또는 두 파라미터가 같은 모델 타입을 받을 때는 이름을 명시적으로 지정합니다. 예를 들어 Laravel은 어느 `User`가 발신자이고 어느 쪽이 수신자인지 구분할 수 없습니다:
+
+```go
+return web.RedirectRoute("messages.show", "sender", &sender, "recipient", &recipient)
+```
 
 <!-- If you need to link to a route in a [view](templates.md#urls), pass `route` the route's name, followed by its parameters as names and values: -->
 [view](templates.md#urls)에서 라우트에 링크하려면 `route`에 라우트 이름을 전달하고 이어서 파라미터의 이름과 값을 전달하세요.
@@ -692,7 +726,7 @@ route.Resource("photos", routing.Resource{
 ```go
 // handlers/photos/photos.go
 func Show(r *web.Request) *web.Response {
-	photo, err := model.FromRoute[models.Photo](r, "photo")
+	photo, err := model.FromRoute[models.Photo](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -702,7 +736,7 @@ func Show(r *web.Request) *web.Response {
 ```
 
 ```go
-link, err := urls.Route(r, "photos.show", "photo", &photo) // http://localhost/photos/42
+link, err := urls.Route(r, "photos.show", &photo) // http://localhost/photos/42
 ```
 
 <!-- The parameter is the singular of the resource's name, with dashes written as underscores. So `photos` has `{photo}`, and `blog-posts` has `{blog_post}`, which a handler reads with `r.PathValue("blog_post")`. If you'd like another name, set the `Parameter` field: -->

@@ -8,6 +8,8 @@
     - [Adding values of your own](#adding-values-of-your-own)
 - [Memoizing with Once](#memoizing-with-once)
     - [Keyed values](#keyed-values)
+- [Finish callbacks](#finish-callbacks)
+    - [Deduplicating callbacks](#deduplicating-callbacks)
 - [When a request ends](#when-a-request-ends)
 - [Running work after the response](#running-work-after-the-response)
 - [Background work](#background-work)
@@ -35,7 +37,7 @@ import (
 )
 
 func (u *User) ProfileURL(ctx context.Context) (string, error) {
-	return urls.Route(ctx, "users.show", "user", u.ID)
+	return urls.Route(ctx, "users.show", u)
 }
 ```
 
@@ -210,6 +212,58 @@ var FindUser = laravel.OnceFor(func(ctx context.Context, id int64) (User, error)
 <!-- The argument must be a value Go can compare with `==`, like an `int64` ID or a `string`. For example, pass `user.ID` rather than a whole `User`. -->
 引数は、`int64`型のIDや`string`など、Goで`==`を使って比較できる値である必要があります。たとえば、`User`全体ではなく`user.ID`を渡してください。
 
+<a name="finish-callbacks"></a>
+<!-- ## Finish callbacks -->
+## Finish callbacks
+
+<!-- Sometimes you need to run cleanup or flush buffered work when a request, command, or queued job wraps up. For example, a file import might create a temporary directory that should be removed even if an error interrupts the import. Register a callback with `laravel.OnFinish`: -->
+リクエスト、コマンド、またはキューに登録されたジョブの終了時に、クリーンアップを実行したり、バッファされた処理をフラッシュしたりする必要がある場合があります。たとえば、ファイルのインポートで作成した一時ディレクトリは、エラーによってインポートが中断された場合でも削除する必要があります。`laravel.OnFinish`でコールバックを登録します。
+
+```go
+package contacts
+
+import (
+	"context"
+	"os"
+
+	laravel "go.laravel.com"
+)
+
+func Import(ctx context.Context, workingDir string) error {
+	laravel.OnFinish(ctx, func(ctx context.Context) error {
+		return os.RemoveAll(workingDir)
+	})
+
+	// Read and import the contacts...
+
+	return nil
+}
+```
+
+<!-- Laravel runs each callback in registration order with the same context values, even if the handler returns an error. If a callback returns an error or panics, Laravel reports it and continues running the remaining callbacks without affecting the response or exit code. -->
+Laravelは、ハンドラがエラーを返した場合でも、同じコンテキスト値を使って登録順に各コールバックを実行します。コールバックがエラーを返すかパニックを起こした場合、Laravelはそれを報告し、レスポンスや終了コードに影響を与えることなく残りのコールバックを実行し続けます。
+
+<!-- For HTTP requests, finish callbacks run before the response is sent. If you don't want a callback to delay the response, run it as [background work](#background-work) instead. -->
+HTTPリクエストの場合、終了時のコールバックはレスポンスが送信される前に実行されます。コールバックによってレスポンスが遅延するのを避けたい場合は、代わりに[background work](#background-work)として実行してください。
+
+<a name="deduplicating-callbacks"></a>
+<!-- ### Deduplicating callbacks -->
+### Deduplicating callbacks
+
+<!-- When code runs repeatedly within a single request or job (such as a listener buffering writes during a bulk import), pass a key to `laravel.OnFinishFor` so Laravel keeps at most one pending callback for that key: -->
+単一のリクエストまたはジョブ内でコードが繰り返し実行される場合（たとえば、一括インポート中にリスナが書き込みをバッファする場合）は、`laravel.OnFinishFor`にキーを渡します。これにより、Laravelはそのキーに対して実行待ちのコールバックを最大で一つだけ保持します。
+
+```go
+laravel.OnFinishFor(ctx, "bulk-ops", func(ctx context.Context) error {
+	// Flush buffered changes...
+
+	return nil
+})
+```
+
+<!-- Calling `laravel.OnFinishFor` again with the same key replaces the earlier pending callback in place. Any comparable Go value works as a key, so packages may use an unexported struct type to avoid colliding with other callers. -->
+同じキーで`laravel.OnFinishFor`を再度呼び出すと、以前の実行待ちコールバックが同じ位置で置き換えられます。比較可能なGoの値はすべてキーとして使用できるため、パッケージは他の呼び出し元との衝突を避けるために、エクスポートされていないstruct型を使用できます。
+
 <a name="when-a-request-ends"></a>
 <!-- ## When a request ends -->
 ## When a request ends
@@ -237,8 +291,8 @@ for _, row := range rows {
 <!-- ## Running work after the response -->
 ## Running work after the response
 
-<!-- Some cleanup shouldn't make the visitor wait, such as removing a temporary file that a download sent. Register the cleanup with `r.OnFinish`, and Laravel runs it once the response has been sent, whether the request succeeded or failed: -->
-ダウンロードで送信した一時ファイルの削除など、後処理のために訪問者を待たせるべきでない場合があります。`r.OnFinish` に後処理を登録すると、リクエストの成功・失敗にかかわらず、レスポンス送信後に Laravel が実行します。
+<!-- Some cleanup must wait until the response has finished sending, such as removing a temporary file that a download sent. Register the cleanup with `r.AfterResponse`, and Laravel runs it once the response has been flushed, whether the request succeeded or failed: -->
+ダウンロードで送信した一時ファイルの削除など、一部のクリーンアップはレスポンスの送信完了まで待つ必要があります。`r.AfterResponse`でクリーンアップを登録すると、リクエストの成否にかかわらず、レスポンスがフラッシュされた後にLaravelがそれを実行します。
 
 ```go
 package reports
@@ -255,14 +309,14 @@ func Download(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	r.OnFinish(func() { os.Remove(path) })
+	r.AfterResponse(func() { os.Remove(path) })
 
 	return web.Download(path, "report.pdf")
 }
 ```
 
-<!-- Here `build` stands for a function of your own that writes the report and returns its path. The request's context has ended by the time your `OnFinish` functions run, and the connection stays busy until they return, so keep `OnFinish` for quick cleanup like this, and run anything slower as [background work](#background-work). -->
-ここでの `build` は、レポートを書き出してパスを返す独自の関数を表します。`OnFinish` の関数が実行される時点ではリクエストのコンテキストは終了していますが、関数が戻るまで接続は使用中のままです。そのため、`OnFinish` はこのような短い後処理に使い、時間がかかる処理は [background work](#background-work) として実行してください。
+<!-- Here `build` stands for a function of your own that writes the report and returns its path. The request's context has ended by the time your `AfterResponse` functions run, and the connection stays busy until they return, so keep `AfterResponse` for quick cleanup like this, and run anything slower as [background work](#background-work). -->
+ここでの`build`は、レポートを書き出してそのパスを返す、独自の関数を表します。`AfterResponse`関数が実行される時点ではリクエストのコンテキストは終了しており、関数が返るまで接続は使用中のままになります。そのため、`AfterResponse`はこのような短時間のクリーンアップに使い、時間のかかる処理は[background work](#background-work)として実行してください。
 
 <a name="background-work"></a>
 <!-- ## Background work -->

@@ -222,16 +222,23 @@ func TestPostsAreListed(t *testing.T) {
 <!-- ### Named routes -->
 ### Named routes
 
-<!-- To avoid hardcoding paths that your router already names, build URLs with `client.Route`, `client.SignedRoute`, and `client.TemporarySignedRoute`. Each fails the test if the route name or parameters are invalid: -->
-ルーターで名前を付けたパスをハードコードせず、`client.Route`、`client.SignedRoute`、`client.TemporarySignedRoute` でURLを作れます。ルート名やパラメータが不正ならテストが失敗します。
+<!-- Use `client.GetRoute` to visit a named route. For a route with one parameter, pass the model or its key. If you need the URL itself, use `client.Route`, `client.SignedRoute`, or `client.TemporarySignedRoute`. Each fails the test if the route name or parameters are invalid: -->
+名前付きルートにアクセスするには、`client.GetRoute`を使用します。パラメータが1つのルートには、モデルまたはそのキーを渡します。URL自体が必要な場合は、`client.Route`、`client.SignedRoute`、または`client.TemporarySignedRoute`を使用します。いずれも、ルート名またはパラメータが無効な場合はテストが失敗します:
 
 ```go
 post := client.Create(factories.Post)
 
-client.Get(client.Route("posts.show", "post", &post)).AssertOK()
+client.GetRoute("posts.show", &post).AssertOK()
 
-link := client.TemporarySignedRoute("invitations.accept", time.Hour, "invitation", invitation.ID)
+link := client.TemporarySignedRoute("invitations.accept", time.Hour, &invitation)
 client.Get(link).AssertOK()
+```
+
+<!-- You may also pass the parameter name explicitly, as in `client.GetRoute("posts.show", "post", &post)` or `client.Route("posts.show", "post", &post)`. The client accepts the same [route parameters](urls.md#route-parameters) as `urls.Route`, including multiple models. For example, to visit `/posts/{post}/comments/{comment}` with a `Post` and a `Comment`: -->
+`client.GetRoute("posts.show", "post", &post)`や`client.Route("posts.show", "post", &post)`のように、パラメータ名を明示的に渡すこともできます。クライアントは、複数のモデルを含め、`urls.Route`と同じ[route parameters](urls.md#route-parameters)を受け付けます。例えば、`Post`と`Comment`を使って`/posts/{post}/comments/{comment}`にアクセスするには、次のようにします:
+
+```go
+client.GetRoute("comments.show", &post, &comment).AssertOK()
 ```
 
 <a name="customizing-request-headers"></a>
@@ -633,13 +640,17 @@ client.Get("/posts").
 | --- | --- |
 | `AssertSee(text)`, `AssertDontSee(text)` | That the body contains the text, or doesn't, as written or as a template escapes it |
 | `AssertSeeInOrder(texts...)` | That the body contains the texts in order |
+| `AssertSeeText(text)`, `AssertDontSeeText(text)` | That the body's text contains the text (or doesn't), ignoring tags, decoding character references, and collapsing whitespace. Because tags are removed first, use `AssertDontSeeHTML` to assert that markup is absent |
+| `AssertSeeTextInOrder(texts...)` | That the body's text contains each string in order |
 | `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | That the body contains the markup exactly as written, or doesn't |
 -->
 | アサーション | 検証内容 |
 | --- | --- |
-| `AssertSee(text)`, `AssertDontSee(text)` | 本文に、記述されたままのテキスト、またはテンプレートによってエスケープされたテキストが含まれること、あるいは含まれないこと |
-| `AssertSeeInOrder(texts...)` | 本文に指定された順序でテキストが含まれていること |
-| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | ボディに記述どおりのマークアップが含まれていること、または含まれていないこと |
+| `AssertSee(text)`, `AssertDontSee(text)` | ボディにテキストが記述どおり、またはテンプレートによってエスケープされた形で含まれること、または含まれないこと |
+| `AssertSeeInOrder(texts...)` | ボディにテキストが順番どおりに含まれること |
+| `AssertSeeText(text)`, `AssertDontSeeText(text)` | タグを無視し、文字参照をデコードして空白をまとめたうえで、ボディのテキストに指定したテキストが含まれること、または含まれないこと。タグは最初に削除されるため、マークアップが存在しないことを検証するには `AssertDontSeeHTML` を使用します |
+| `AssertSeeTextInOrder(texts...)` | ボディのテキストに各文字列が順番どおりに含まれること |
+| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | ボディにマークアップが記述どおりに含まれること、または含まれないこと |
 
 <a name="validation-assertions"></a>
 <!-- ### Validation assertions -->
@@ -868,6 +879,15 @@ client.Get("/users/1").
 	AssertPropMissing("user.password")
 ```
 
+<!-- Use `AssertPropCount` to count items in a prop. For example, if the page receives a list of users, you may check its size before inspecting the first user: -->
+`AssertPropCount`を使用して、prop内の項目数を数えます。たとえば、ページがユーザーのリストを受け取る場合、最初のユーザーを調べる前にリストのサイズを確認できます。
+
+```go
+client.Get("/users").
+	AssertPropCount("users", 3).
+	AssertProp("users.0.name", "Taylor")
+```
+
 <!-- For deferred props, flash data, partial reloads, and checking every prop with `AssertInertiaMatches`, check out the Inertia guide's section on [testing pages](inertia.md#testing-pages). -->
 遅延props、フラッシュデータ、部分リロード、`AssertInertiaMatches` による全propの確認は、Inertiaガイドの [testing pages](inertia.md#testing-pages) を参照してください。
 
@@ -1001,7 +1021,7 @@ func TestPublishingAPostSavesIt(t *testing.T) {
 ```go
 user := client.Create(factories.User)
 
-posts := client.CreateMany(3, factories.Post.For("user", user))
+posts := client.CreateMany(3, factories.Post.For(user))
 ```
 
 <!-- When a test needs a larger set of rows, call the client's `Seed` with the name of one of your [seeders](seeding.md). It runs in the client's transaction, so its rows disappear when the test ends. With no names, it runs every seeder, as `db:seed` does: -->
@@ -1086,19 +1106,21 @@ func TestCancellingAnImportFailsIt(t *testing.T) {
 client.OnConnection("reporting").AssertDatabaseCount("audits", 1)
 ```
 
-<!-- You may also load a model with `client.Context()` and check its fields yourself, which is often clearer for dates and computed values: -->
-`client.Context()` でモデルを読み、フィールドを直接確認することもできます。日付や計算値にはこの方法の方が明確な場合があります。
+<!-- To check a date or a computed value, use `client.Find` to load the model by its primary key. If you already have the model, `client.Refresh` reloads it in place after a request. Both fail the test if the lookup fails: -->
+日付や計算値を確認するには、`client.Find`を使用して主キーでモデルを読み込みます。すでにモデルがある場合、`client.Refresh`はリクエスト後にそのモデルをその場で再読み込みします。どちらも、検索に失敗するとテストを失敗させます。
 
 ```go
-imported, err := model.Find[models.Import](client.Context(), importID)
-if err != nil {
-	t.Fatal(err)
-}
+imported := client.Find[models.Import](importID)
+client.Post(client.Route("imports.cancel", &imported), nil).AssertRedirect("/imports")
+client.Refresh(&imported)
 
 if imported.FailedAt == nil {
 	t.Error("the import has no failed_at time")
 }
 ```
+
+<!-- When a request deletes a model, check that the row is gone with `client.AssertModelMissing(&post)` instead of reloading it. -->
+リクエストがモデルを削除する場合は、モデルを再読み込みする代わりに、`client.AssertModelMissing(&post)`で行が削除されたことを確認します。
 
 <a name="fakes"></a>
 <!-- ## Fakes -->
@@ -1337,8 +1359,8 @@ import (
 func TestPopularPostsStartWithTheMostVoted(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	client.Create(factories.Post.For("user", user), func(p *models.Post) { p.Votes = 10 })
-	popular := client.Create(factories.Post.For("user", user), func(p *models.Post) { p.Votes = 150 })
+	client.Create(factories.Post.For(user), func(p *models.Post) { p.Votes = 10 })
+	popular := client.Create(factories.Post.For(user), func(p *models.Post) { p.Votes = 150 })
 
 	posts, err := digest.PopularPosts(client.Context(), user)
 	if err != nil {

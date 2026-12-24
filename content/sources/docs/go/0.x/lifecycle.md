@@ -84,7 +84,7 @@ The response travels back out through the route's middleware in reverse order, s
 
 If a middleware fails or panics instead, Laravel turns that into an error response too. One failing request never takes down the server.
 
-Once the outermost middleware returns, the kernel writes the response. The session has been saved by then, so a [streamed response](responses.md#streamed-responses) or a file starts sending only after that. Finally, the kernel runs the functions the handler registered with [`r.OnFinish`](context.md#running-work-after-the-response), and logs the request with its status and duration.
+Once the outermost middleware returns, the kernel runs any registered [`laravel.OnFinish`](context.md#finish-callbacks) callbacks and writes the response. The session has been saved by then, so a [streamed response](responses.md#streamed-responses) or a file starts sending only after that. Finally, the kernel runs the functions the handler registered with [`r.AfterResponse`](context.md#running-work-after-the-response), and logs the request with its status and duration.
 
 <a name="shutting-down"></a>
 ## Shutting down

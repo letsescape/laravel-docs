@@ -9,6 +9,186 @@
 
 ---
 
+<a name="v0-4-0"></a>
+<!-- ## v0.4.0 -->
+## v0.4.0
+
+<!-- ### Renamed relationship methods and functions -->
+### Renamed relationship methods and functions
+
+<!-- The [relationship methods](model-relationships.md#filtering-by-related-models) that accept a query callback now end in `Where`. Rename these calls without changing their arguments. The callback still accepts the same builder, so you can keep any ordering and limits on eager loads. -->
+クエリのコールバックを受け取る[relationship methods](model-relationships.md#filtering-by-related-models)は、末尾が`Where`になりました。引数を変更せずに、これらの呼び出しの名前を変更してください。コールバックは引き続き同じビルダを受け取るため、Eager Loadingの並び順や件数制限はそのまま維持できます。
+
+<!--
+| Previous name | New name |
+| --- | --- |
+| `WithQuery` | `WithWhere` |
+| `WithCountQuery` | `WithCountWhere` |
+| `model.LoadQuery` | `model.LoadWhere` |
+| `model.LoadManyQuery` | `model.LoadManyWhere` |
+| `WhereHas` | `HasWhere` |
+| `OrWhereHas` | `OrHasWhere` |
+| `WhereDoesntHave` | `DoesntHaveWhere` |
+| `OrWhereDoesntHave` | `OrDoesntHaveWhere` |
+| `WhereHasCount` | `HasCountWhere` |
+-->
+| 変更前の名前 | 変更後の名前 |
+| --- | --- |
+| `WithQuery` | `WithWhere` |
+| `WithCountQuery` | `WithCountWhere` |
+| `model.LoadQuery` | `model.LoadWhere` |
+| `model.LoadManyQuery` | `model.LoadManyWhere` |
+| `WhereHas` | `HasWhere` |
+| `OrWhereHas` | `OrHasWhere` |
+| `WhereDoesntHave` | `DoesntHaveWhere` |
+| `OrWhereDoesntHave` | `OrDoesntHaveWhere` |
+| `WhereHasCount` | `HasCountWhere` |
+
+<!-- Leave `WithQuery` on redirect responses and `WhereDoesntHaveRelation` on model queries unchanged. -->
+リダイレクトレスポンスの`WithQuery`とモデルクエリの`WhereDoesntHaveRelation`は変更しないでください。
+
+<!-- If you already chain `Has("posts").With("posts")`, you may replace both calls with `WithRequired("posts")`. When both queries use the same filter, `HasWhere("posts", published).WithWhere("posts", published)` becomes [`WithRequiredWhere("posts", published)`](model-relationships.md#constraining-eager-loads). -->
+すでに`Has("posts").With("posts")`をチェーンしている場合は、両方の呼び出しを`WithRequired("posts")`に置き換えることができます。両方のクエリで同じフィルタを使用している場合、`HasWhere("posts", published).WithWhere("posts", published)`は[`WithRequiredWhere("posts", published)`](model-relationships.md#constraining-eager-loads)になります。
+
+<!-- ### Move relationship names to the end -->
+### Move relationship names to the end
+
+<!-- Move the relationship name to the last argument in these [model](model-relationships.md#creating-related-models) and [factory](factories.md#factory-relationships) calls. If exactly one compatible relationship matches the model type, you may omit the name. If several match, Laravel panics and lists the choices. -->
+これらの[model](model-relationships.md#creating-related-models)と[factory](factories.md#factory-relationships)の呼び出しでは、リレーション名を最後の引数に移動してください。モデルの型に一致する互換性のあるリレーションがちょうど1つの場合、名前を省略できます。複数が一致する場合、Laravelはパニックを起こし、選択肢を一覧表示します。
+
+<!--
+| Previous call | Explicit name | Inferred name |
+| --- | --- | --- |
+| `model.CreateRelated(r, &post, "comments", &comment)` | `model.CreateRelated(r, &post, &comment, "comments")` | `model.CreateRelated(r, &post, &comment)` |
+| `model.CreateManyRelated(r, &post, "comments", comments)` | `model.CreateManyRelated(r, &post, comments, "comments")` | `model.CreateManyRelated(r, &post, comments)` |
+| `model.Relate(&post, "comments", &comment)` | `model.Relate(&post, &comment, "comments")` | `model.Relate(&post, &comment)` |
+| `model.Associate(&post, "user", &user)` | `model.Associate(&post, &user, "user")` | `model.Associate(&post, &user)` |
+| `WhereBelongsTo("user", &user)` | `WhereBelongsTo(&user, "user")` | `WhereBelongsTo(&user)` |
+| `OrWhereBelongsTo("user", &user)` | `OrWhereBelongsTo(&user, "user")` | `OrWhereBelongsTo(&user)` |
+| `For("user", user)` | `For(user, "user")` | `For(user)` |
+| `Has("posts", 3, posts)` | `Has(3, posts, "posts")` | `Has(3, posts)` |
+| `HasOne("profile", profiles)` | `HasOne(profiles, "profile")` | `HasOne(profiles)` |
+| `HasWith("tags", 2, tags, pinned)` | `HasWith(2, tags, pinned, "tags")` | `HasWith(2, tags, pinned)` |
+-->
+| 変更前の呼び出し | 明示的な名前 | 推論された名前 |
+| --- | --- | --- |
+| `model.CreateRelated(r, &post, "comments", &comment)` | `model.CreateRelated(r, &post, &comment, "comments")` | `model.CreateRelated(r, &post, &comment)` |
+| `model.CreateManyRelated(r, &post, "comments", comments)` | `model.CreateManyRelated(r, &post, comments, "comments")` | `model.CreateManyRelated(r, &post, comments)` |
+| `model.Relate(&post, "comments", &comment)` | `model.Relate(&post, &comment, "comments")` | `model.Relate(&post, &comment)` |
+| `model.Associate(&post, "user", &user)` | `model.Associate(&post, &user, "user")` | `model.Associate(&post, &user)` |
+| `WhereBelongsTo("user", &user)` | `WhereBelongsTo(&user, "user")` | `WhereBelongsTo(&user)` |
+| `OrWhereBelongsTo("user", &user)` | `OrWhereBelongsTo(&user, "user")` | `OrWhereBelongsTo(&user)` |
+| `For("user", user)` | `For(user, "user")` | `For(user)` |
+| `Has("posts", 3, posts)` | `Has(3, posts, "posts")` | `Has(3, posts)` |
+| `HasOne("profile", profiles)` | `HasOne(profiles, "profile")` | `HasOne(profiles)` |
+| `HasWith("tags", 2, tags, pinned)` | `HasWith(2, tags, pinned, "tags")` | `HasWith(2, tags, pinned)` |
+
+<!-- In interfaces and explicit function types, move the name to the end and change its type from `string` to `...string`. The query builder's `Has("posts")` hasn't changed. -->
+インターフェースと明示的な関数型では、名前を末尾に移動し、その型を `string` から `...string` に変更してください。クエリビルダの `Has("posts")` は変更されていません。
+
+<a name="attaching-and-detaching-models"></a>
+<!-- ### Attaching and detaching models -->
+### Attaching and detaching models
+
+<!-- When you pass models or pointers to [attach or detach](model-relationships.md#attaching-and-syncing-join-rows), omit the name if only one join-table relationship matches. For IDs, UUIDs, or multiple matching relationships, use the named form: -->
+モデルまたはポインタを [attach or detach](model-relationships.md#attaching-and-syncing-join-rows) に渡す場合、一致する中間テーブルのリレーションが1つだけであれば、名前を省略してください。IDs、UUID、または一致するリレーションが複数ある場合は、名前を指定する形式を使用してください：
+
+<!--
+| Before | With a name | With models alone |
+| --- | --- | --- |
+| `model.Attach(r, &post, "tags", tag)` | `model.AttachTo(r, &post, "tags", tag)` | `model.Attach(r, &post, tag)` |
+| `model.Detach(r, &post, "tags", tag)` | `model.DetachFrom(r, &post, "tags", tag)` | `model.Detach(r, &post, tag)` |
+| `posts.Attach("tags", tags...)` | `posts.AttachTo("tags", tags...)` | `posts.Attach(tags...)` |
+-->
+| 変更前 | 名前を指定 | モデルのみ |
+| --- | --- | --- |
+| `model.Attach(r, &post, "tags", tag)` | `model.AttachTo(r, &post, "tags", tag)` | `model.Attach(r, &post, tag)` |
+| `model.Detach(r, &post, "tags", tag)` | `model.DetachFrom(r, &post, "tags", tag)` | `model.Detach(r, &post, tag)` |
+| `posts.Attach("tags", tags...)` | `posts.AttachTo("tags", tags...)` | `posts.Attach(tags...)` |
+
+<!-- Check calls with string IDs even if your code compiles. `model.Attach(r, &post, "tags", "abc")` now treats both strings as related values and panics before writing. Use `model.AttachTo(r, &post, "tags", "abc")` instead. -->
+コードがコンパイルされる場合でも、文字列の IDs を使用する呼び出しを確認してください。`model.Attach(r, &post, "tags", "abc")` は両方の文字列を関連する値として扱い、書き込み前にパニックを発生させるようになりました。代わりに `model.AttachTo(r, &post, "tags", "abc")` を使用してください。
+
+<!-- If you already use `AttachMissing` on the development branch, use `model.AttachMissing(r, &post, tags...)` or `model.AttachMissingTo(r, &post, "tags", ids...)`. Move the name to the end in `model.AttachMissingWith(r, &post, links, "tags")`. -->
+開発ブランチですでに `AttachMissing` を使用している場合は、`model.AttachMissing(r, &post, tags...)` または `model.AttachMissingTo(r, &post, "tags", ids...)` を使用してください。`model.AttachMissingWith(r, &post, links, "tags")` では名前を最後に移動してください。
+
+<!-- Move the name to the end in `model.AttachWith(r, &post, links, "tags")`, `posts.AttachWith(links, "tags")`, and `model.UpdateJoinRow(r, &post, tag.ID, values, "tags")`. You may omit it when the map keys or the argument to `UpdateJoinRow` are models that identify one relationship. `Sync`, `SyncWith`, and `Toggle` still take the name first. -->
+`model.AttachWith(r, &post, links, "tags")`、`posts.AttachWith(links, "tags")`、`model.UpdateJoinRow(r, &post, tag.ID, values, "tags")` では名前を最後に移動してください。マップのキーまたは `UpdateJoinRow` の引数が、1つのリレーションを特定するモデルである場合は、名前を省略できます。`Sync`、`SyncWith`、`Toggle` では引き続き名前を最初に指定します。
+
+<!-- ### Optional column, relationship, and route parameter names -->
+### Optional column, relationship, and route parameter names
+
+<!-- Existing calls to `Latest`, `Oldest`, and `FromRoute` still work. If you declare these methods in an interface or store them in a variable with an explicit function type, change the final `string` parameter to `...string`. The same applies to `model.FromRoute` and `model.Related`. -->
+`Latest`、`Oldest`、`FromRoute` の既存の呼び出しは引き続き動作します。これらのメソッドをインターフェースで宣言している場合や、明示的な関数型を持つ変数に格納している場合は、最後の `string` パラメータを `...string` に変更してください。`model.FromRoute` と `model.Related` にも同じことが当てはまります。
+
+<!-- If `User` has only one relationship to `Post`, you may shorten `model.Related[Post](&user, "posts")` to [`model.Related[Post](&user)`](model-relationships.md#querying-related-models). If several relationships match, keep the name. -->
+`User` から `Post` へのリレーションが1つしかない場合は、`model.Related[Post](&user, "posts")` を [`model.Related[Post](&user)`](model-relationships.md#querying-related-models) に短縮できます。複数のリレーションが一致する場合は、名前を残してください。
+
+<!-- ### Optional environment defaults -->
+### Optional environment defaults
+
+<!-- Existing calls to `env.String`, `env.Int`, and `env.Bool` still work. You may [omit the fallback](configuration.md#reading-environment-variables) when you want `""`, `0`, or `false`. If you declare these methods in an interface or use an explicit function type, make the fallback variadic. For example, change `String(string, string) string` to `String(string, ...string) string`. -->
+`env.String`、`env.Int`、`env.Bool` の既存の呼び出しは引き続き動作します。`""`、`0`、`false` が必要な場合は、[omit the fallback](configuration.md#reading-environment-variables) できます。これらのメソッドをインターフェースで宣言している場合や、明示的な関数型を使用している場合は、フォールバックを可変長引数にしてください。たとえば、`String(string, string) string` を `String(string, ...string) string` に変更してください。
+
+<!-- ### Renamed validation method -->
+### Renamed validation method
+
+<!-- Replace `r.ValidateInInto(bag, &form, rules...)` with `r.ValidateIntoBag(bag, &form, rules...)`. The arguments and behavior are unchanged. -->
+`r.ValidateInInto(bag, &form, rules...)` を `r.ValidateIntoBag(bag, &form, rules...)` に置き換えてください。引数と動作に変更はありません。
+
+<!-- ### Renamed request cleanup method -->
+### Renamed request cleanup method
+
+<!-- Replace `r.OnFinish(fn)` with [`r.AfterResponse(fn)`](context.md#running-work-after-the-response) for quick cleanup that runs after the HTTP response is flushed. Use [`laravel.OnFinish`](context.md#finish-callbacks) or `laravel.OnFinishFor` when you need a context-aware finish callback that runs before the response is sent or across commands, jobs, and scheduled tasks. -->
+HTTP レスポンスがフラッシュされた後に実行される簡単なクリーンアップには、`r.OnFinish(fn)` を [`r.AfterResponse(fn)`](context.md#running-work-after-the-response) に置き換えてください。レスポンスが送信される前、またはコマンド、ジョブ、スケジュールされたタスク全体で実行される、コンテキストを考慮した終了コールバックが必要な場合は、[`laravel.OnFinish`](context.md#finish-callbacks) または `laravel.OnFinishFor` を使用してください。
+
+<a name="v0-4-0-behavioral-changes"></a>
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<a name="tracking-loaded-relationships"></a>
+<!-- #### Embed `model.Model` to track loaded relationships -->
+#### Embed `model.Model` to track loaded relationships
+
+<!-- Embed `model.Model` by value in each model in `models/`, including `models.User`. You may upgrade one model at a time. Plain structs keep their previous behavior, and no database migration is required. -->
+`models.User`を含む`models/`内の各モデルに、`model.Model`を値として埋め込みます。モデルは一度に1つずつアップグレードできます。通常の構造体は従来どおりに動作し、データベースのマイグレーションは不要です。
+
+<!-- For example, add the `go.laravel.com/model` import and the embedded field to `models/post.go`. Keep your existing columns, relationships, and tags: -->
+例えば、`go.laravel.com/model`のインポートと埋め込みフィールドを`models/post.go`に追加します。既存のカラム、リレーション、タグはそのままにします。
+
+```go
+package models
+
+import "go.laravel.com/model"
+
+type Post struct {
+	model.Model
+
+	ID       int64  `json:"id"`
+	EditorID *int64 `json:"editor_id"`
+	Editor   *User  `json:"editor,omitzero" model:"belongs_to"`
+}
+```
+
+<!-- If you construct models by position, switch to named fields before adding the embed. For example, replace `Post{1, nil, nil}` with `Post{ID: 1}`. -->
+位置を指定してモデルを構築している場合は、埋め込みを追加する前に名前付きフィールドに切り替えます。例えば、`Post{1, nil, nil}`を`Post{ID: 1}`に置き換えます。
+
+<!-- **What to search for:** `LoadMissing`, `LoadManyMissing`, `Refresh`, `model.Is`, and tests that assert which relationships appear in JSON or Inertia responses. -->
+**検索対象:** `LoadMissing`、`LoadManyMissing`、`Refresh`、`model.Is`、およびJSONまたはInertiaのレスポンスにどのリレーションが含まれるかを検証するテスト。
+
+<!--
+- If you check `post.Editor == nil` to decide whether to load the editor, use [`!post.RelationLoaded("editor")`](model-relationships.md#checking-whether-a-relationship-is-loaded) instead. A nil `post.Editor` can also mean the query found no editor.
+- `LoadMissing` and `LoadManyMissing` skip relationships that returned no match, even after you change the foreign key. If you relied on a second query, use `Load` or `LoadMany` instead. `Refresh` now queries those relationships again when it reloads the model.
+- With `json:"editor,omitzero"`, `web.JSON` and Inertia still omit an unloaded editor but now send `"editor": null` when no editor matched. Update clients to accept `null`. Go's `json.Marshal` still omits both nil values.
+- [`model.Is`](models.md#comparing-models) now compares connections as well as primary keys. If a test compares a database record with `Post{ID: 1}`, compare the IDs directly or fetch both models from the same connection.
+-->
+- editorを読み込むかどうかの判断に`post.Editor == nil`を確認している場合は、代わりに[`!post.RelationLoaded("editor")`](model-relationships.md#checking-whether-a-relationship-is-loaded)を使用します。`post.Editor`がnilの場合、クエリでeditorが見つからなかったことを意味する場合もあります。
+- `LoadMissing`と`LoadManyMissing`は、外部キーを変更した後でも、一致するものがなかったリレーションをスキップします。2回目のクエリに依存していた場合は、代わりに`Load`または`LoadMany`を使用します。`Refresh`はモデルを再読み込みする際に、それらのリレーションを再度クエリするようになりました。
+- `json:"editor,omitzero"`を使用した場合、`web.JSON`とInertiaは引き続き未読み込みのeditorを省略しますが、一致するeditorがなかった場合は`"editor": null`を送信するようになりました。`null`を受け入れるようにクライアントを更新してください。Goの`json.Marshal`は引き続き両方のnil値を省略します。
+- [`model.Is`](models.md#comparing-models)は主キーに加えて接続も比較するようになりました。テストでデータベースのレコードと`Post{ID: 1}`を比較している場合は、IDを直接比較するか、両方のモデルを同じ接続から取得してください。
+
+---
+
 <a name="v0-3-0"></a>
 <!-- ## v0.3.0 -->
 ## v0.3.0
@@ -117,11 +297,13 @@ Laravelは、`EmailVerified`というboolフィールドや、`time.Time`型ま�
 <!--
 - **Fallbacks handle only `GET` and `HEAD`.** Any other request to an unknown path, such as a form posted to a page that doesn't exist, now gets a `404` without running the fallback or its middleware, so it no longer gets a `403` from `ValidateCSRFToken`. Under the API prefix, that `404` is JSON. If a fallback must accept other methods, such as one that forwards requests to another application, register it with `route.Any("/{path...}", ..)` instead.
 - **Mounted storage disks are regular routes.** `route:list` now shows each mounted local disk as `GET|HEAD|PUT /storage/{path...}` instead of an `ANY` fallback. The route names, such as `storage.public`, don't change.
+- **Generated ULIDs are now lowercase.** `str.ULID`, `factory.Faker.ULID`, and auto-generated `db:",ulid"` model keys now produce lowercase ULIDs such as `01arz3ndektsv4rrffq69g5fav` instead of uppercase. Existing uppercase keys still pass `routing.ULID` and `rule.ULID`, and they still match `model.Find`, `model.FromRoute`, and `WhereEq` when queried with their stored uppercase string. Update any tests or regular expressions that expect uppercase ULIDs. Existing rows remain uppercase while new rows are lowercase. On PostgreSQL and SQLite, text comparisons and sorting are case-sensitive, so a lowercased lookup doesn't match an uppercase row. To make all keys lowercase, run a migration that lowercases both the keys and the columns that reference them, such as `UPDATE posts SET id = lower(id)` and `UPDATE comments SET post_id = lower(post_id)`. Where a foreign key constraint checks those columns, drop it before the updates and add it back after them.
 - **Remove the CSRF workaround on the web fallback (optional).** If you added `.Without(middleware.ValidateCSRFToken{})` to the fallback in `routes/web.go`, remove it:
 -->
-- **フォールバックは`GET`と`HEAD`のみを処理します。** 存在しないページへのフォーム送信など、不明なパスへのその他のリクエストには、フォールバックやそのミドルウェアを実行せずに`404`が返されるようになりました。そのため、`ValidateCSRFToken`から`403`が返されることはなくなりました。APIプレフィックス以下では、その`404`はJSONです。リクエストを別のアプリケーションに転送するフォールバックなど、他のメソッドを受け付ける必要がある場合は、代わりに`route.Any("/{path...}", ..)`で登録してください。
+- **フォールバックは`GET`と`HEAD`のみを処理します。** 存在しないページへのフォームの送信など、不明なパスへのその他のリクエストには、フォールバックやそのミドルウェアを実行せずに`404`が返されるようになりました。そのため、`ValidateCSRFToken`から`403`が返されることはなくなりました。APIプレフィックス配下では、その`404`はJSONです。リクエストを別のアプリケーションに転送するフォールバックなど、他のメソッドを受け付ける必要がある場合は、代わりに`route.Any("/{path...}", ..)`で登録してください。
 - **マウントされたストレージディスクは通常のルートです。** `route:list`には、マウントされた各ローカルディスクが`ANY`フォールバックではなく`GET|HEAD|PUT /storage/{path...}`として表示されるようになりました。`storage.public`などのルート名は変わりません。
-- **WebフォールバックのCSRF回避策を削除します（任意）。** `routes/web.go`のフォールバックに`.Without(middleware.ValidateCSRFToken{})`を追加していた場合は、削除してください。
+- **生成されるULIDは小文字になりました。** `str.ULID`、`factory.Faker.ULID`、自動生成される`db:",ulid"`モデルキーは、大文字ではなく`01arz3ndektsv4rrffq69g5fav`のような小文字のULIDを生成するようになりました。既存の大文字のキーは引き続き`routing.ULID`と`rule.ULID`をパスし、保存されている大文字の文字列でクエリした場合は、引き続き`model.Find`、`model.FromRoute`、`WhereEq`に一致します。大文字のULIDを想定しているテストや正規表現を更新してください。既存の行は大文字のままで、新しい行は小文字になります。PostgreSQLとSQLiteでは、テキストの比較とソートで大文字と小文字が区別されるため、小文字にした値での検索は大文字の行に一致しません。すべてのキーを小文字にするには、キーと、`UPDATE posts SET id = lower(id)`や`UPDATE comments SET post_id = lower(post_id)`などのキーを参照するカラムの両方を小文字にするマイグレーションを実行します。外部キー制約がそれらのカラムをチェックしている場合は、更新前に制約を削除し、更新後に再び追加してください。
+- **WebフォールバックのCSRF回避策を削除します（任意）。** `routes/web.go`のフォールバックに`.Without(middleware.ValidateCSRFToken{})`を追加した場合は、削除してください。
 
 ```go
 // Before

@@ -108,8 +108,8 @@ func createSessionsTable(ctx context.Context) error {
 }
 ```
 
-<!-- If your users use UUIDs as primary keys, create the table with `schema.Create` and define `user_id` with `table.UUID("user_id")` instead. Each row records the signed-in user's ID, IP address, and user agent from the session's most recent request, which makes it possible to display a list of active devices to your users. -->
-ユーザーの主キーがUUIDの場合は、`schema.Create`でテーブルを作成し、`user_id`を`table.UUID("user_id")`で定義してください。各行には、セッションの最新リクエストから取得したログインユーザーのID、IPアドレス、ユーザーエージェントが記録されるため、ユーザーにアクティブなデバイスの一覧を表示できます。
+<!-- The helper defines `user_id` with `table.ForeignID("user_id").Nullable().Index()`, matching the default `users.id` type without adding a foreign key constraint. If your users use UUIDs as primary keys, create the table with `schema.Create` and define `user_id` with `table.UUID("user_id")` instead. Each row records the signed-in user's ID, IP address, and user agent from the session's most recent request, which makes it possible to display a list of active devices to your users. -->
+このヘルパは、外部キー制約を追加せずに、デフォルトの `users.id` 型に合わせて `user_id` を `table.ForeignID("user_id").Nullable().Index()` で定義します。ユーザーの主キーに UUID を使用している場合は、代わりに `schema.Create` でテーブルを作成し、`user_id` を `table.UUID("user_id")` で定義してください。各行には、セッションの直近のリクエストから、サインインしたユーザーの ID、IP アドレス、ユーザーエージェントが記録されます。これにより、ユーザーにアクティブなデバイスの一覧を表示できます。
 
 <!-- By default, the `database` driver uses your default [database connection](database.md#configuration) and a table named `sessions`. To use a [different connection](database.md#using-more-than-one-database) or table name, set `SESSION_CONNECTION` or `SESSION_TABLE`. -->
 デフォルトで`database`ドライバーは既定の[database connection](database.md#configuration)と`sessions`というテーブルを使います。[different connection](database.md#using-more-than-one-database)や別のテーブル名を使う場合は、`SESSION_CONNECTION`または`SESSION_TABLE`を設定してください。
@@ -146,8 +146,8 @@ SESSION_DRIVER=redis
 <!-- ## Interacting with the session -->
 ## Interacting with the session
 
-<!-- To read or write session data in a handler, call `r.Session()` on the request: -->
-ハンドラーでセッションデータを読み書きするには、リクエストで`r.Session()`を呼び出してください。
+<!-- To read or write session data in a handler, call `r.Session()` on the request. The `Value` method reads an item as the type you name in brackets and tells you whether it succeeded. For example, this handler reads the user's preferred theme as a string and uses the light theme if `ok` is `false`: -->
+ハンドラでセッションデータを読み書きするには、リクエストに対して `r.Session()` を呼び出します。`Value` メソッドは、角括弧内に指定した型でアイテムを読み取り、成功したかどうかを返します。たとえば、次のハンドラはユーザーが選択したテーマを文字列として読み取り、`ok` が `false` の場合はライトテーマを使用します。
 
 ```go
 package settings
@@ -182,20 +182,29 @@ func Show(r *web.Request) *web.Response {
 <!-- ### Retrieving data -->
 ### Retrieving data
 
-<!-- The `Value` method retrieves an item from the session and converts it into the type you name in brackets. Its second result is `false` if the key is missing or if the stored value can't become the requested type. You may use "dot" notation to read nested values: -->
-`Value`メソッドはセッションから項目を取得し、角括弧で指定した型に変換します。キーが存在しない場合や保存値を指定の型に変換できない場合、2つ目の戻り値は`false`です。ネストした値は「ドット」記法で読み取れます。
+<!-- The second result of `Value` is `false` if the key is missing, holds `nil`, or can't be converted to the requested type. You may use "dot" notation to read a nested value: -->
+キーが存在しない場合、`nil` を保持している場合、または要求された型に変換できない場合、`Value` の2つ目の戻り値は `false` になります。ネストされた値を読み取るには、「ドット」記法を使用できます。
 
 ```go
-theme, ok := r.Session().Value[string]("settings.theme")
-
 locale, ok := r.Session().Value[string]("settings.locale")
-if !ok {
-	locale = "en"
-}
 ```
 
-<!-- The session stores its data as JSON, so `Value` is the method to reach for when you need a specific type. The `Get` method returns the item as JSON decoded it, or `nil` when it's missing, so a number you stored as an `int` comes back from `Get` as a `float64`, and a struct comes back as a `map[string]any`: -->
-セッションはデータをJSONとして保存するため、特定の型が必要な場合は`Value`を使います。`Get`メソッドはJSONからデコードしたままの項目を返し、存在しなければ`nil`を返します。そのため、`int`として保存した数値は`Get`から`float64`として返り、構造体は`map[string]any`として返ります。
+<!-- If you only check `ok` to supply a default, use `ValueOr` instead. Go infers the type from the default, so you can shorten the theme example above to one line: -->
+デフォルト値を指定するためだけに `ok` を確認している場合は、代わりに `ValueOr` を使用してください。Go はデフォルト値から型を推論するため、上記のテーマの例を1行に短縮できます。
+
+```go
+theme := r.Session().ValueOr("theme", "light")
+```
+
+<!-- `ValueOr` returns the default only when `Value` would report `false` for `ok`. For example, if the user turned off compact mode, this call returns the stored `false` even though the default is `true`: -->
+`ValueOr` がデフォルト値を返すのは、`Value` が `ok` について `false` を返す場合だけです。たとえば、ユーザーがコンパクトモードをオフにした場合、この呼び出しはデフォルト値が `true` であっても、保存されている `false` を返します。
+
+```go
+compact := r.Session().ValueOr("settings.compact", true)
+```
+
+<!-- The session stores its data as JSON. The `Get` method returns the item as JSON decoded it, or `nil` when it's missing. A number you stored as an `int` comes back from `Get` as a `float64`, and a struct comes back as a `map[string]any`: -->
+セッションはデータを JSON として保存します。`Get` メソッドは、JSON からデコードされた状態のアイテムを返し、アイテムが存在しない場合は `nil` を返します。`int` として保存した数値は `Get` から `float64` として返され、構造体は `map[string]any` として返されます。
 
 ```go
 status := r.Session().Get("status")

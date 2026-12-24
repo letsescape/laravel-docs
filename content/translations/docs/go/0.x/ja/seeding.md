@@ -147,7 +147,7 @@ import (
 func posts(ctx context.Context) error {
 	published := factories.Post.State(factories.Published)
 
-	_, err := factories.User.Has("posts", 5, published).CreateMany(ctx, 10)
+	_, err := factories.User.Has(5, published).CreateMany(ctx, 10)
 
 	return err
 }

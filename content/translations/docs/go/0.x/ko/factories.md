@@ -36,8 +36,11 @@
 
 ```go
 user := client.Create(factories.User)
-posts := client.CreateMany(3, factories.Post.For("user", user))
+posts := client.CreateMany(3, factories.Post.For(user))
 ```
+
+<!-- `For(user)` gives all three posts to the same user. If a post belongs to a user as both an author and an editor, choose the relationship by name, as in `factories.Post.For(user, "author")`. -->
+`For(user)`은 세 게시물을 모두 같은 사용자에게 연결합니다. 게시물이 작성자와 편집자로서 모두 사용자에게 속하는 경우, `factories.Post.For(user, "author")`처럼 이름으로 연관관계를 선택합니다.
 
 <!-- New applications include a factory for the `User` model in `database/factories/user.go`: -->
 새 애플리케이션에는 `database/factories/user.go`에 `User` 모델의 팩토리가 포함됩니다.
@@ -92,8 +95,8 @@ func Unverified(_ *factory.Faker, user *models.User) {
 <!-- ### Parents in a factory -->
 ### Parents in a factory
 
-<!-- A post belongs to a user, so a post's factory needs a user for each post it creates. For example, here's a factory for a `Post` model like the one in the [model relationships guide](model-relationships.md#belongs-to), which has a `UserID` column, a `PublishedAt` column that may be NULL, and a `User` field tagged `model:"belongs_to"`. Ending the factory with `For("user", User)` gives each post a user of its own: -->
-게시글은 사용자에 속하므로 게시글 팩토리는 생성하는 각 게시글의 사용자가 필요합니다. 다음은 [model relationships guide](model-relationships.md#belongs-to)와 같은 `Post` 모델의 팩토리입니다. 이 모델에는 `UserID` 컬럼, NULL일 수 있는 `PublishedAt` 컬럼, `model:"belongs_to"` 태그가 있는 `User` 필드가 있습니다. 팩토리 끝에 `For("user", User)`를 붙이면 각 게시글에 고유한 사용자를 생성합니다.
+<!-- A post belongs to a user, so a post's factory needs a user for each post it creates. For example, here's a factory for a `Post` model like the one in the [model relationships guide](model-relationships.md#belongs-to), which has a `UserID` column, a `PublishedAt` column that may be NULL, and a `User` field tagged `model:"belongs_to"`. Ending the factory with `For(User)` gives each post a user of its own: -->
+게시물은 사용자에게 속하므로 게시물 팩토리는 생성하는 각 게시물에 사용자가 필요합니다. 예를 들어 다음은 [model relationships guide](model-relationships.md#belongs-to)에 있는 것과 같은 `Post` 모델의 팩토리입니다. 이 모델에는 `UserID` 컬럼, NULL일 수 있는 `PublishedAt` 컬럼, `model:"belongs_to"` 태그가 지정된 `User` 필드가 있습니다. 팩토리를 `For(User)`로 끝내면 각 게시물에 별도의 사용자가 연결됩니다:
 
 ```go
 // database/factories/post.go
@@ -108,14 +111,14 @@ import (
 // Post makes a draft post, with a user of its own.
 var Post = factory.New(func(fake *factory.Faker) models.Post {
 	return models.Post{Title: fake.Sentence()}
-}).For("user", User)
+}).For(User)
 ```
 
 <!-- Before the factory inserts each post, it creates a user with the `User` factory in the same transaction, sets the post's `user_id`, and puts the user in the post's `User` field. Whenever a caller supplies a user itself, through a later [`For`](#belongs-to), [`Has`](#has-one-and-has-many), or a state that sets `UserID`, Laravel skips the `User` factory completely. -->
 팩토리는 각 게시글을 삽입하기 전에 같은 트랜잭션에서 `User` 팩토리로 사용자를 만들고, 게시글의 `user_id`를 설정한 뒤 `User` 필드에 사용자를 넣습니다. 호출자가 나중에 [`For`](#belongs-to), [`Has`](#has-one-and-has-many), 또는 `UserID`를 설정하는 상태로 사용자를 제공하면 Laravel은 `User` 팩토리를 완전히 건너뜁니다.
 
-<!-- [`morph_to`](model-relationships.md#polymorphic-relationships) relationships also accept a factory, so a comment's factory may end with `For("commentable", Post)`, while a test that calls `For("commentable", video)` attaches the comment to a video instead. -->
-[`morph_to`](model-relationships.md#polymorphic-relationships) 연관관계도 팩토리를 받습니다. 댓글 팩토리를 `For("commentable", Post)`로 끝내고, 테스트에서 `For("commentable", video)`를 호출하여 댓글을 동영상에 연결할 수 있습니다.
+<!-- [`morph_to`](model-relationships.md#polymorphic-relationships) relationships also accept a factory, so a comment's factory may end with `For(Post)`, while a test that calls `For(video)` attaches the comment to a video instead. -->
+[`morph_to`](model-relationships.md#polymorphic-relationships) 연관관계도 팩토리를 허용하므로 댓글 팩토리를 `For(Post)`로 끝낼 수 있으며, `For(video)`를 호출하는 테스트에서는 대신 댓글을 동영상에 연결합니다.
 
 <a name="factory-states"></a>
 <!-- ### Factory states -->
@@ -206,7 +209,7 @@ import (
 )
 
 func users(ctx context.Context) error {
-	_, err := factories.User.Has("posts", 3, factories.Post).CreateMany(ctx, 10)
+	_, err := factories.User.Has(3, factories.Post).CreateMany(ctx, 10)
 
 	return err
 }
@@ -240,7 +243,7 @@ taylor := client.Create(factories.User, func(u *models.User) {
 재정의를 [`Has`](#has-one-and-has-many)와 조합하여 관련 모델을 함께 만들 수 있습니다.
 
 ```go
-user := client.Create(factories.User.Has("posts", 3, factories.Post), func(u *models.User) {
+user := client.Create(factories.User.Has(3, factories.Post), func(u *models.User) {
 	u.Name = "Taylor"
 })
 ```
@@ -281,39 +284,39 @@ users := client.CreateMany(10, factories.User.Sequence(func(_ *factory.Faker, us
 <!-- ## Factory relationships -->
 ## Factory relationships
 
-<!-- Most tests need related rows, like a user with a few posts or a post with tags. A factory's relationship methods create those rows along with the model. Each method takes the name of a relationship field in snake case, as `model.Load` does (`"user"` for `User`, `"posts"` for `Posts`). If the model has no relationship by that name, or the relationship is of the wrong kind, the method panics with a message that names the fix, so the first test that uses the factory finds the mistake. -->
-대부분의 테스트에는 게시물 몇 개가 있는 사용자나 태그가 있는 게시물처럼 관련된 행이 필요합니다. 팩토리의 관계 메서드는 모델과 함께 이러한 행을 생성합니다. 각 메서드는 `model.Load`와 마찬가지로 관계 필드의 이름을 스네이크 케이스로 받습니다(`User`의 경우 `"user"`, `Posts`의 경우 `"posts"`). 모델에 해당 이름의 관계가 없거나 관계의 종류가 올바르지 않으면, 메서드는 수정 방법을 명시하는 메시지와 함께 패닉을 발생시키므로 팩토리를 사용하는 첫 번째 테스트에서 실수를 발견하게 됩니다.
+<!-- Most tests need related rows, like a user with a few posts or a post with tags. `For`, `Has`, `HasOne`, and `HasWith` infer the relationship from the model or factory you pass. If several relationships match, Laravel panics and lists their names. Pass the relationship's name in snake case as the last argument to choose one. -->
+대부분의 테스트에는 게시물이 몇 개 있는 사용자나 태그가 있는 게시물처럼 연관된 행이 필요합니다. `For`, `Has`, `HasOne`, `HasWith`은 전달된 모델이나 팩토리에서 연관관계를 추론합니다. 일치하는 연관관계가 여러 개라면 Laravel은 패닉을 발생시키고 해당 연관관계의 이름을 나열합니다. 하나를 선택하려면 연관관계 이름을 스네이크 케이스로 마지막 인수에 전달합니다.
 
 <a name="has-one-and-has-many"></a>
 <!-- ### Has one and has many -->
 ### Has one and has many
 
-<!-- Use `Has` to create related child models for each model through a `has_one` or `has_many` relationship. Pass `Has` the relationship, how many children to create, and their factory: -->
-`has_one`이나 `has_many` 연관관계로 각 모델의 자식 모델을 만들려면 `Has`를 사용합니다. `Has`에 연관관계, 자식 수, 자식 팩토리를 전달합니다.
+<!-- Use `Has` to create related child models for each model. Pass the number of children and their factory. For example, `factories.User.Has(3, factories.Post, "posts")` creates three posts per user. If only one writable relationship holds posts, you may omit the name: -->
+`Has`를 사용하여 각 모델에 연관된 자식 모델을 생성합니다. 자식의 수와 팩토리를 전달합니다. 예를 들어 `factories.User.Has(3, factories.Post, "posts")`은 사용자마다 게시물 세 개를 생성합니다. 게시물을 담는 쓰기 가능한 연관관계가 하나뿐이라면 이름을 생략할 수 있습니다:
 
 ```go
-user := client.Create(factories.User.Has("posts", 3, factories.Post.State(factories.Published)))
+user := client.Create(factories.User.Has(3, factories.Post.State(factories.Published)))
 
 fmt.Println(len(user.Posts)) // 3
 ```
 
-<!-- Laravel sets each child's foreign key to the new parent's ID, so the post factory's own `For("user", User)` doesn't create another user. The returned models hold the relationships that the factory wrote, so `user.Posts` holds the three posts and each post's `User` holds the new user without extra queries. Children created through a `morph_one` or `morph_many` relationship get their type column and their `morph_to` field set too. You may nest `Has` calls to build multi-level trees: -->
-Laravel은 각 자식의 외래 키를 새 부모 ID로 설정하므로 게시글 팩토리의 `For("user", User)`는 사용자를 추가로 만들지 않습니다. 반환 모델에는 팩토리가 작성한 연관관계가 담기므로 추가 쿼리 없이 `user.Posts`에 게시글 3개가, 각 게시글의 `User`에 새 사용자가 들어 있습니다. `morph_one`이나 `morph_many`로 만든 자식은 타입 컬럼과 `morph_to` 필드도 설정됩니다. `Has`를 중첩하여 여러 단계의 트리를 만들 수 있습니다.
+<!-- Laravel sets each child's foreign key to the new parent's ID, so the post factory's own `For(User)` doesn't create another user. The returned models hold the relationships that the factory wrote, so `user.Posts` holds the three posts and each post's `User` holds the new user without extra queries. Children created through a `morph_one` or `morph_many` relationship get their type column and their `morph_to` field set too. You may nest `Has` calls to build multi-level trees: -->
+Laravel은 각 자식의 외래 키를 새 부모의 ID로 설정하므로 게시물 팩토리 자체의 `For(User)`은 다른 사용자를 생성하지 않습니다. 반환된 모델에는 팩토리가 기록한 연관관계가 담겨 있으므로 `user.Posts`에는 세 게시물이, 각 게시물의 `User`에는 추가 쿼리 없이 새 사용자가 담깁니다. `morph_one` 또는 `morph_many` 연관관계를 통해 생성된 자식은 타입 컬럼과 `morph_to` 필드도 설정됩니다. `Has` 호출을 중첩하여 여러 계층의 트리를 구성할 수 있습니다:
 
 ```go
 users := client.CreateMany(5, factories.User.Has(
-	"posts", 3, factories.Post.Has("comments", 2, factories.Comment),
+	3, factories.Post.Has(2, factories.Comment),
 ))
 ```
 
 <!-- This creates 5 users, 15 posts, and 30 comments in one transaction. -->
 이렇게 하면 하나의 트랜잭션에서 사용자 5명, 게시물 15개, 댓글 30개가 생성됩니다.
 
-<!-- Because a [`has_one`](model-relationships.md#has-one-and-has-many) relationship holds a single model (like a user's `Profile *Profile` field), use `HasOne`: -->
-[`has_one`](model-relationships.md#has-one-and-has-many) 관계는 단일 모델을 보유하므로(사용자의 `Profile *Profile` 필드처럼), `HasOne`를 사용하세요:
+<!-- To create a single profile through a `has_one` relationship, use `HasOne`. You may name the relationship explicitly, as in `factories.User.HasOne(factories.Profile, "profile")`, or let Laravel infer it: -->
+`has_one` 연관관계를 통해 프로필 하나를 생성하려면 `HasOne`을 사용합니다. `factories.User.HasOne(factories.Profile, "profile")`처럼 연관관계의 이름을 명시하거나 Laravel이 추론하도록 할 수 있습니다:
 
 ```go
-user := client.Create(factories.User.HasOne("profile", factories.Profile))
+user := client.Create(factories.User.HasOne(factories.Profile))
 ```
 
 <a name="belongs-to"></a>
@@ -326,13 +329,13 @@ user := client.Create(factories.User.HasOne("profile", factories.Profile))
 ```go
 user := client.Create(factories.User)
 
-posts := client.CreateMany(3, factories.Post.For("user", user))
+posts := client.CreateMany(3, factories.Post.For(user))
 
-posts = client.CreateMany(3, factories.Post.For("user", factories.User.State(factories.Unverified)))
+posts = client.CreateMany(3, factories.Post.For(factories.User.State(factories.Unverified)))
 ```
 
-<!-- The first call gives all three posts to `user`. The second call creates an unverified user for each post. In both calls, the `For("user", User)` in the `Post` factory doesn't run, because a later `For` on the same relationship replaces it. To give several models one new parent, create the parent first and pass the model, as the first call does. -->
-첫 호출은 게시글 3개를 모두 `user`에 연결합니다. 두 번째 호출은 게시글마다 미확인 사용자를 만듭니다. 두 호출 모두 같은 연관관계에 나중에 지정한 `For`가 덮어쓰므로 `Post` 팩토리의 `For("user", User)`는 실행되지 않습니다. 여러 모델에 새 부모 하나를 지정하려면 첫 호출처럼 부모를 먼저 만들고 모델을 전달하세요.
+<!-- The first call gives all three posts to `user`. The second call creates an unverified user for each post. In both calls, the `For(User)` in the `Post` factory doesn't run, because a later `For` on the same relationship replaces it. To give several models one new parent, create the parent first and pass the model, as the first call does. -->
+첫 번째 호출은 세 게시물을 모두 `user`에 연결합니다. 두 번째 호출은 각 게시물에 대해 인증되지 않은 사용자를 생성합니다. 두 호출 모두에서 `Post` 팩토리의 `For(User)`은 실행되지 않습니다. 나중에 같은 연관관계에 적용된 `For`이 이를 대체하기 때문입니다. 여러 모델에 새 부모 하나를 연결하려면 첫 번째 호출처럼 부모를 먼저 생성하고 해당 모델을 전달합니다.
 
 <!-- `For` also accepts a [`morph_to`](model-relationships.md#polymorphic-relationships) relationship, with a model or a factory of any model that implements the relationship's interface. `For` sets the type column along with the key: -->
 `For`는 [`morph_to`](model-relationships.md#polymorphic-relationships)도 받습니다. 연관관계 인터페이스를 구현한 모델이나 그 팩토리를 전달할 수 있습니다. `For`는 키와 함께 타입 컬럼도 설정합니다.
@@ -340,9 +343,9 @@ posts = client.CreateMany(3, factories.Post.For("user", factories.User.State(fac
 ```go
 video := client.Create(factories.Video)
 
-comments := client.CreateMany(3, factories.Comment.For("commentable", video))
+comments := client.CreateMany(3, factories.Comment.For(video))
 
-comments = client.CreateMany(3, factories.Comment.For("commentable", factories.Post))
+comments = client.CreateMany(3, factories.Comment.For(factories.Post))
 ```
 
 <!-- The first call puts all three comments on `video`, and the second creates a post for each comment. `For` panics when you pass it a model whose ID is zero, since a model that doesn't exist yet can't be a parent. Create the model first, or pass its factory. -->
@@ -352,33 +355,41 @@ comments = client.CreateMany(3, factories.Comment.For("commentable", factories.P
 <!-- ### Belongs to many -->
 ### Belongs to many
 
-<!-- Through a `belongs_to_many` relationship, `Has` creates new related models and links each one with a join row. To link models that already exist, pass the models (or their keys) to `Attach`: -->
-`belongs_to_many`에서 `Has`는 관련 모델을 새로 만들고 각 모델을 조인 행으로 연결합니다. 기존 모델을 연결하려면 모델이나 키를 `Attach`에 전달합니다.
+<!-- Through a `belongs_to_many` relationship, `Has` creates new related models and links each one with a join row. To link models that already exist, pass them to `Attach`: -->
+`belongs_to_many` 연관관계를 통해 `Has`는 새로운 관련 모델을 생성하고 각각을 조인 행으로 연결합니다. 이미 존재하는 모델을 연결하려면 `Attach`에 전달합니다:
 
 ```go
-post := client.Create(factories.Post.Has("tags", 3, factories.Tag))
+post := client.Create(factories.Post.Has(3, factories.Tag))
 
 tags := client.CreateMany(3, factories.Tag)
 
-posts := client.CreateMany(5, factories.Post.Attach("tags", tags[0], tags[1], tags[2]))
+posts := client.CreateMany(5, factories.Post.Attach(tags...))
 ```
 
-<!-- The second call links the same three tags to every one of the five posts, and each returned post holds its tags. To set extra columns on the join table, like whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't: -->
-두 번째 호출은 다섯 개의 게시물 각각에 동일한 세 개의 태그를 연결하며, 반환된 각 게시물은 자신의 태그를 보유합니다. 태그가 게시물에 고정되어 있는지 여부와 같은 조인 테이블의 추가 컬럼을 설정하려면 `HasWith`를 사용하세요. 이 메서드는 관련 모델의 0부터 시작하는 인덱스를 기준으로 각 조인 행의 값을 반환하는 함수를 받습니다. 이 예제에서는 첫 번째 태그가 고정되고 두 번째 태그는 고정되지 않습니다:
+<!-- The second call links the same three tags to every one of the five posts, and each returned post holds its tags. If you have IDs or several relationships hold tags, name the relationship with `factories.Post.AttachTo("tags", ids...)` or `factories.Post.AttachTo("tags", tags...)`. -->
+두 번째 호출은 동일한 세 태그를 다섯 게시물 각각에 연결하며, 반환된 각 게시물은 해당 태그를 보유합니다. ID가 있거나 여러 연관관계가 태그를 보유하는 경우 `factories.Post.AttachTo("tags", ids...)` 또는 `factories.Post.AttachTo("tags", tags...)`로 연관관계의 이름을 지정합니다.
+
+<!-- To set extra columns on the join table, like whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't: -->
+태그가 게시물에 고정되어 있는지 여부와 같이 조인 테이블에 추가 컬럼을 설정하려면 `HasWith`를 사용합니다. 이 메서드는 관련 모델의 0부터 시작하는 인덱스에 따라 각 조인 행의 값을 반환하는 함수를 받습니다. 이 예제에서는 첫 번째 태그는 고정되고 두 번째 태그는 고정되지 않습니다:
 
 ```go
-post := client.Create(factories.Post.HasWith("tags", 2, factories.Tag, func(i int) db.Values {
+pinned := func(i int) db.Values {
 	return db.Values{"pinned": i == 0}
-}))
+}
+
+post := client.Create(factories.Post.HasWith(2, factories.Tag, pinned))
 ```
 
-<!-- To set join row columns while linking tags that exist, pass `AttachWith` a map of each tag's key to its values, as [`model.AttachWith`](model-relationships.md#writing-join-row-columns) takes: -->
-기존 태그를 연결하면서 조인 행 컬럼을 설정하려면 [`model.AttachWith`](model-relationships.md#writing-join-row-columns)처럼 태그 키별 값의 맵을 `AttachWith`에 전달합니다.
+<!-- If the post has several join tables for tags, pass the relationship name after the callback, as in `factories.Post.HasWith(2, factories.Tag, pinned, "tags")`. -->
+게시물에 태그를 위한 조인 테이블이 여러 개 있다면 `factories.Post.HasWith(2, factories.Tag, pinned, "tags")`와 같이 콜백 뒤에 연관관계 이름을 전달합니다.
+
+<!-- To set join row columns for existing tags, pass `AttachWith` a map from each tag to its values. As with [`model.AttachWith`](model-relationships.md#writing-join-row-columns), pass the name last if you use IDs as keys: -->
+기존 태그의 조인 행 컬럼을 설정하려면 각 태그를 해당 값에 매핑하는 맵을 `AttachWith`에 전달합니다. [`model.AttachWith`](model-relationships.md#writing-join-row-columns)와 마찬가지로 ID를 키로 사용하는 경우 이름을 마지막에 전달합니다:
 
 ```go
-posts := client.CreateMany(5, factories.Post.AttachWith("tags", map[int64]db.Values{
-	tags[0].ID: {"pinned": true},
-	tags[1].ID: {"pinned": false},
+posts := client.CreateMany(5, factories.Post.AttachWith(map[*models.Tag]db.Values{
+	&tags[0]: {"pinned": true},
+	&tags[1]: {"pinned": false},
 }))
 ```
 
@@ -398,8 +409,8 @@ user := client.Create(factories.User)
 comments := client.CreateMany(3, factories.Comment.Recycle(user))
 ```
 
-<!-- Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice (like `users`) to pick one of its models at random for each parent. -->
-이제 모든 댓글과 모든 게시물이 `user`에 속합니다. `Recycle`는 `For`에 전달하는 팩토리에도 적용되므로, `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)`는 각 댓글에 대해 `user`가 작성한 게시된 게시물을 생성합니다. `Recycle`에 슬라이스(예: `users`)를 전달하여 각 부모에 대해 슬라이스에 있는 모델 중 하나를 무작위로 선택할 수도 있습니다.
+<!-- Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For(factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice (like `users`) to pick one of its models at random for each parent. -->
+이제 모든 댓글과 게시물은 `user`에 속합니다. `Recycle`는 `For`에 전달하는 팩토리에도 적용되므로, `factories.Comment.For(factories.PublishedPost).Recycle(user)`는 각 댓글에 대해 `user`가 작성한 게시된 게시물을 생성합니다. 또한 각 부모에 대해 모델 중 하나를 무작위로 선택하도록 `Recycle`에 슬라이스(예: `users`)를 전달할 수도 있습니다.
 
 <a name="after-creating-callbacks"></a>
 <!-- ## After creating callbacks -->
@@ -416,7 +427,7 @@ var Admin = User.AfterCreating(func(ctx context.Context, user *models.User) erro
 		return err
 	}
 
-	return model.Attach(ctx, user, "roles", role)
+	return model.Attach(ctx, user, role)
 })
 ```
 
@@ -544,7 +555,7 @@ import (
 func TestUsersCanDeleteTheirPosts(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	post := client.Create(factories.Post.For("user", user))
+	post := client.Create(factories.Post.For(user))
 
 	client.ActingAs(&user).Delete(fmt.Sprintf("/posts/%d", post.ID)).AssertRedirect("/posts")
 

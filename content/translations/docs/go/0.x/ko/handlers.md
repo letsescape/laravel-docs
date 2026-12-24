@@ -53,7 +53,7 @@ func (f *NewPost) Rules() validation.Rules {
 }
 
 func Index(r *web.Request) *web.Response {
-	posts, err := model.Query[models.Post]().Latest("created_at").Get(r)
+	posts, err := model.Query[models.Post]().Latest().Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -62,7 +62,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -81,7 +81,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", &post)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
@@ -89,11 +89,11 @@ func Store(r *web.Request) *web.Response {
 각 핸들러는 요청에서 필요한 것만 읽습니다:
 
 <!--
-- `Show` finds the [post that the route's path names](models.md#finding-a-model-from-a-route) (like post 42 for `/posts/42`). If no post has that ID, `model.FromRoute` returns an error, and `web.Fail` responds with a `404` page.
+- `Show` finds the [post that the route's path names](models.md#finding-a-model-from-a-route) (like post 42 for `/posts/42`). If the route uses `{article}` instead of `{post}`, pass the name explicitly: `model.FromRoute[models.Post](r, "article")`. If no post has that ID, `web.Fail` responds with a `404` page.
 - `Store` [validates](validation.md) the form's input into a `NewPost`. If the input is invalid, `web.Fail` sends the user back to the form with the errors. Otherwise, `Store` creates the post and redirects to the new post's page.
 -->
-- `Show`는 [post that the route's path names](models.md#finding-a-model-from-a-route)을 찾습니다(예: `/posts/42`의 게시물 42). 해당 ID의 게시물이 없으면 `model.FromRoute`가 오류를 반환하고, `web.Fail`는 `404` 페이지로 응답합니다.
-- `Store`는 폼 입력을 `NewPost`로 [validates](validation.md)합니다. 입력이 유효하지 않으면 `web.Fail`이 오류와 함께 사용자를 폼으로 돌려보냅니다. 그렇지 않으면 `Store`가 게시물을 생성하고 새 게시물 페이지로 리디렉션합니다.
+- `Show`은 [post that the route's path names](models.md#finding-a-model-from-a-route)을 찾습니다(예: `/posts/42`에 해당하는 게시물 42). 라우트가 `{post}` 대신 `{article}`를 사용한다면 이름을 명시적으로 전달합니다: `model.FromRoute[models.Post](r, "article")`. 해당 ID를 가진 게시물이 없으면 `web.Fail`이 `404` 페이지로 응답합니다.
+- `Store`은 폼의 입력을 `NewPost`에 [validates](validation.md)합니다. 입력이 유효하지 않으면 `web.Fail`가 오류와 함께 사용자를 폼으로 돌려보냅니다. 그렇지 않으면 `Store`이 게시물을 생성하고 새 게시물의 페이지로 리다이렉트합니다.
 
 <!-- When a handler gets an error back (from a failed database query, for example), it returns `web.Fail(err)`. Laravel [renders](errors.md) the error as a response (like an error page) and reports it when it's a server error. If a handler needs to answer with a status of its own, like a `403` for a user who may not see a post, it returns `web.Abort(http.StatusForbidden)`. To learn more, check out the error handling guide's section on [HTTP errors](errors.md#http-errors). -->
 핸들러가 오류를 받으면(예: 데이터베이스 쿼리 실패로 인한 오류) `web.Fail(err)`를 반환합니다. Laravel은 오류를 응답(예: 오류 페이지)으로 [renders](errors.md)하고, 서버 오류인 경우 이를 보고합니다. 게시물을 볼 권한이 없는 사용자에게 `403`로 응답하는 것처럼 핸들러가 자체적으로 정한 상태로 응답해야 한다면 `web.Abort(http.StatusForbidden)`를 반환합니다. 자세한 내용은 오류 처리 가이드의 [HTTP errors](errors.md#http-errors) 섹션을 확인하세요.
@@ -122,8 +122,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 }
 ```
 
-<!-- A route's name lets the rest of your application link to it without repeating its path. For example, `urls.Route(r, "posts.show", "post", &post)` returns the post's URL (`http://example.com/posts/42`). To learn more, check out the routing guide's section on [named routes](routing.md#named-routes). -->
-라우트 이름을 사용하면 애플리케이션의 다른 부분에서 경로를 반복해서 쓰지 않고도 해당 라우트로 연결할 수 있습니다. 예를 들어 `urls.Route(r, "posts.show", "post", &post)`는 게시물의 URL(`http://example.com/posts/42`)을 반환합니다. 자세한 내용은 라우팅 가이드의 [named routes](routing.md#named-routes) 섹션을 확인하세요.
+<!-- A route's name lets the rest of your application link to it without repeating its path. For example, `urls.Route(r, "posts.show", &post)` returns the post's URL (`http://example.com/posts/42`). -->
+라우트 이름을 사용하면 애플리케이션의 다른 부분에서 경로를 반복하지 않고 해당 라우트에 링크할 수 있습니다. 예를 들어 `urls.Route(r, "posts.show", &post)`은 게시물의 URL(`http://example.com/posts/42`)을 반환합니다.
+
+<!-- Since `posts.show` has only one parameter, you may omit the parameter name. To name it explicitly, use `urls.Route(r, "posts.show", "post", &post)` or `web.RedirectRoute("posts.show", "post", &post)`. -->
+`posts.show`에는 파라미터가 하나만 있으므로 파라미터 이름을 생략할 수 있습니다. 이름을 명시적으로 지정하려면 `urls.Route(r, "posts.show", "post", &post)` 또는 `web.RedirectRoute("posts.show", "post", &post)`를 사용합니다.
+
+<!-- For a route with several parameters, Laravel can match each model to its parameter by name. For example, you may link to `/users/{user}/posts/{post}` with `urls.Route(r, "users.posts.show", &user, &post)`. To learn how to name multiple parameters explicitly, check out the routing guide's section on [named routes](routing.md#named-routes). -->
+여러 파라미터가 있는 라우트에서는 Laravel이 각 모델을 이름으로 해당 파라미터에 매칭할 수 있습니다. 예를 들어 `urls.Route(r, "users.posts.show", &user, &post)`을 사용하여 `/users/{user}/posts/{post}`에 링크할 수 있습니다. 여러 파라미터의 이름을 명시적으로 지정하는 방법은 라우팅 가이드의 [named routes](routing.md#named-routes) 섹션을 참고하세요.
 
 <!-- Some handlers should only run for certain users, like a handler that creates posts and should only be reachable when logged in. To check the request before the handler runs, attach a [middleware](middleware.md#assigning-middleware-to-routes) to the handler's route. For example, `auth.Authenticate` redirects guests to your login page: -->
 게시물을 생성하며 로그인한 상태에서만 접근할 수 있어야 하는 핸들러처럼, 일부 핸들러는 특정 사용자에 대해서만 실행되어야 합니다. 핸들러가 실행되기 전에 요청을 확인하려면 핸들러의 라우트에 [middleware](middleware.md#assigning-middleware-to-routes)를 연결하세요. 예를 들어 `auth.Authenticate`는 비로그인 사용자를 로그인 페이지로 리디렉션합니다:
@@ -150,7 +156,7 @@ route.Post("/posts", posts.Store).Name("posts.store").Middleware(auth.Authentica
 <!--
 | Call | What it returns |
 | --- | --- |
-| `model.FromRoute[models.Post](r, "post")` | The model that the [route parameter](models.md#finding-a-model-from-a-route) names, or an error that responds with a `404`. |
+| `model.FromRoute[models.Post](r)` | The model that the [route parameter](models.md#finding-a-model-from-a-route) names, or an error that responds with a `404`. |
 | `r.User[models.User]()` | The [logged-in user](authentication.md#retrieving-the-logged-in-user), or nil for a guest. |
 | `r.Validate[NewPost]()` | The request's body input, [validated](validation.md) into your struct. |
 | `r.Query[PostFilters]()` | The request's [query string](requests.md#query-string-input), parsed into your struct. |
@@ -160,11 +166,11 @@ route.Post("/posts", posts.Store).Name("posts.store").Middleware(auth.Authentica
 -->
 | 호출 | 반환값 |
 | --- | --- |
-| `model.FromRoute[models.Post](r, "post")` | [route parameter](models.md#finding-a-model-from-a-route)이 지정하는 모델 또는 `404`로 응답하는 오류. |
-| `r.User[models.User]()` | [logged-in user](authentication.md#retrieving-the-logged-in-user), 게스트인 경우 nil. |
-| `r.Validate[NewPost]()` | 구조체에 [validated](validation.md)된 요청 본문 입력값. |
-| `r.Query[PostFilters]()` | 요청의 [query string](requests.md#query-string-input)을 파싱하여 사용자의 구조체에 담은 값. |
-| `r.PathValue("post")` | 문자열로 된 [route parameter](routing.md#route-parameters). |
+| `model.FromRoute[models.Post](r)` | [route parameter](models.md#finding-a-model-from-a-route)이 지정하는 모델 또는 `404`로 응답하는 오류. |
+| `r.User[models.User]()` | [logged-in user](authentication.md#retrieving-the-logged-in-user) 또는 게스트인 경우 nil. |
+| `r.Validate[NewPost]()` | 구조체에 [validated](validation.md)된 요청 본문의 입력값. |
+| `r.Query[PostFilters]()` | 구조체로 파싱한 요청의 [query string](requests.md#query-string-input). |
+| `r.PathValue("post")` | 문자열 형태의 [route parameter](routing.md#route-parameters). |
 | `r.Session()` | `web` 그룹에 속한 라우트에서 요청의 [session](session.md). |
 | `services.From(r)` | 애플리케이션의 [services](#handlers-with-dependencies). |
 

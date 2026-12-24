@@ -7,6 +7,7 @@
     - [Defining more connections](#defining-more-connections)
     - [Time precision](#time-precision)
     - [Driver options](#driver-options)
+    - [Short-lived passwords](#short-lived-passwords)
 - [Running queries](#running-queries)
     - [Running a select query](#running-a-select-query)
     - [Running insert, update, and delete statements](#running-insert-update-and-delete-statements)
@@ -21,6 +22,7 @@
 - [Transactions](#transactions)
     - [Handling deadlocks](#handling-deadlocks)
     - [Work after the commit](#after-commit-work)
+    - [Observing a transaction](#observing-a-transaction)
     - [Managing a transaction yourself](#managing-a-transaction-yourself)
     - [Concurrent work in a transaction](#concurrent-work-in-a-transaction)
 - [Using more than one database](#using-more-than-one-database)
@@ -106,7 +108,7 @@ import "go.laravel.com/config"
 func configure(cfg *config.Config, env *config.Env) {
 	cfg.Database.Connections = map[string]config.Connection{
 		"reporting": {
-			URL:            env.String("REPORTING_DATABASE_URL", ""),
+			URL:            env.String("REPORTING_DATABASE_URL"),
 			MaxConnections: 20,
 		},
 	}
@@ -158,7 +160,7 @@ For named connections, set the `TimePrecision` field of `config.Connection` in y
 ```go
 cfg.Database.Connections = map[string]config.Connection{
 	"legacy": {
-		URL:           env.String("LEGACY_DATABASE_URL", ""),
+		URL:           env.String("LEGACY_DATABASE_URL"),
 		TimePrecision: time.Second,
 	},
 }
@@ -183,6 +185,46 @@ DATABASE_URL=mysql://app:secret@db.internal/app?tls=true
 ```
 
 PostgreSQL takes the same parameters as its `psql` tool, such as `sslmode` and `connect_timeout`. MySQL and MariaDB take the [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters), including `tls` and `timeout`. If your password contains characters like `@`, `/`, or `:`, percent-encode it in the URL, so `p@ss` becomes `p%40ss`.
+
+<a name="short-lived-passwords"></a>
+### Short-lived passwords
+
+Some databases log in with a password that expires, such as an [IAM authentication token](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html) for Amazon RDS or Aurora, which is valid for 15 minutes, or a password that a secrets manager rotates. Instead of putting the password in `DATABASE_URL`, set `Password` on `cfg.Database` or a named `config.Connection` in your `configure` function. The pool calls it each time it opens a new physical connection, with the caller's context and the host, port, and user that connection logs in to:
+
+```go
+// bootstrap/app.go
+package bootstrap
+
+import (
+	"context"
+
+	"go.laravel.com/config"
+)
+
+func configure(cfg *config.Config, env *config.Env) {
+	cfg.Database.Password = func(
+		ctx context.Context,
+		req config.PasswordRequest,
+	) (string, error) {
+		// Retrieve the password from AWS RDS IAM auth, a secrets manager, etc...
+		return fetchPassword(ctx, req.Host, req.Port, req.Username)
+	}
+}
+```
+
+The callback only runs when a connection opens, so a connection that has logged in keeps working after its password expires. It receives the caller's context, so cancellation and deadlines stop a stalled provider, and any error it returns fails the query with `db.ErrPassword` wrapping your error. Each writer and read replica host receives its own `config.PasswordRequest`, so a token signed for one host is never reused for another. Schema dumps and loads pass the callback's password to `pg_dump`, `psql`, `mysqldump`, and `mysql` as well. SQLite connections don't log in with a password and reject a `Password` callback.
+
+For RDS and Aurora IAM authentication, sign tokens inside the callback (for example with the AWS SDK's `auth.BuildAuthToken`), leave the password out of `DATABASE_URL`, and require TLS:
+
+```ini
+DATABASE_URL=postgres://app@my-db.abc123.us-east-1.rds.amazonaws.com/app?sslmode=verify-full&sslrootcert=/etc/ssl/rds-global-bundle.pem
+```
+
+For MySQL or Aurora MySQL IAM authentication, include `allowCleartextPasswords=true` alongside mandatory TLS (such as `tls=true` or a registered TLS config carrying the RDS CA bundle):
+
+```ini
+DATABASE_URL=mysql://app@my-db.abc123.us-east-1.rds.amazonaws.com/app?tls=true&allowCleartextPasswords=true
+```
 
 <a name="running-queries"></a>
 ## Running queries
@@ -662,8 +704,12 @@ To classify other common database errors across PostgreSQL, MySQL, MariaDB, and 
 | `db.CheckViolation` | [Check constraint](schema.md#check-constraints) violation |
 | `db.Deadlock`, `db.LockTimeout` | A transaction the database cancelled, or a statement that gave up waiting for a lock |
 | `db.ConnectionFailure`, `db.MissingDatabase` | A connection that couldn't open, or a database that doesn't exist |
-| `db.LostConnection` | Dropped connection, server restart, or failed-over primary that now refuses writes |
+| `db.LostConnection` | Dropped connection, server restart, unavailable database branch or shard, or failed-over primary that now refuses writes |
 | `db.InvalidValue` | A value that a column's type can't hold |
+
+If Laravel loses the connection while running a query, it reconnects and tries the query once more. This applies to both reads and writes. Laravel skips the retry inside transactions and once the driver starts returning rows.
+
+If the database commits a write before the connection drops, the retry can apply it twice. For example, to prevent duplicate orders, give each order a unique reference and enforce it with a unique index.
 
 <a name="transactions"></a>
 ## Transactions
@@ -767,6 +813,63 @@ Here `app/store` stands for a package of your own. When no transaction is active
 If a held function fails, the data is already committed, so there's nothing for the caller to undo. `Transaction` [reports](errors.md#reporting-and-carrying-on) the error as a `*db.AfterCommitError` and returns `nil`, and the held functions after the failed one don't run.
 
 Held functions live in memory, so they are lost if the process stops before they run. For durable follow-up work, [dispatch a queued job](queues.md#jobs-and-database-transactions) instead. Jobs and [events](events.md#database-transactions) dispatched with a context that's in a transaction wait for the commit automatically.
+
+<a name="observing-a-transaction"></a>
+### Observing a transaction
+
+Sometimes you need to know whether a transaction committed or rolled back, such as recording metrics or writing an audit log. Call `db.ObserveTransaction(ctx)` inside a transaction to get a `*db.TransactionObserver` you can wait on from [background work](tasks.md#background-work). Pass `db.Outside(ctx)` to `laravel.Background` so the background goroutine starts immediately instead of waiting for a commit:
+
+```go
+// orders/metrics.go
+package orders
+
+import (
+	"context"
+	"log/slog"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/db"
+)
+
+func TrackOrderOutcome(ctx context.Context, orderID int64) {
+	observer, ok := db.ObserveTransaction(ctx)
+	if !ok {
+		return
+	}
+
+	laravel.Background(db.Outside(ctx), func(ctx context.Context) error {
+		outcome, err := observer.Wait(ctx)
+		if err != nil {
+			return err
+		}
+
+		switch outcome {
+		case db.TransactionCommitted:
+			slog.InfoContext(ctx, "Order committed", "order_id", orderID)
+		case db.TransactionRolledBack:
+			slog.WarnContext(ctx, "Order rolled back", "order_id", orderID)
+		case db.TransactionUnknown:
+			slog.WarnContext(ctx, "Order outcome unknown", "order_id", orderID)
+		}
+
+		return nil
+	})
+}
+```
+
+`db.ObserveTransaction(ctx)` returns `(nil, false)` outside a transaction. If you're [managing the transaction yourself](#managing-a-transaction-yourself), call `tx.Observe()` directly.
+
+`observer.Wait(ctx)` blocks until the transaction finishes and its connection returns to the pool, or until `ctx` is canceled. It returns `db.TransactionCommitted` when the outermost transaction commits, `db.TransactionRolledBack` when it rolls back, and `db.TransactionUnknown` if the connection drops before the database replies to `COMMIT`. Don't call `observer.Wait` inside the transaction you're observing, since the transaction can't finish while its callback is still running.
+
+To check whether a transaction has finished without waiting, call `observer.Outcome()`:
+
+```go
+if outcome, ok := observer.Outcome(); ok {
+	// The transaction has already finished...
+}
+```
+
+You may also select on `observer.Done()`, which closes once the transaction finishes and its connection returns to the pool.
 
 <a name="managing-a-transaction-yourself"></a>
 ### Managing a transaction yourself

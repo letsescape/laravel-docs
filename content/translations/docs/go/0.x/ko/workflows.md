@@ -1079,6 +1079,28 @@ func Show(r *web.Request) *web.Response {
 <!-- A `RunInfo` has the run's `Status`, its `Steps` with their tries and times, its `Output` as JSON, its `Error`, and its `Attributes`. Its `WaitingFor` method returns the tokens the run waits for, and a wait's `StepInfo.TimedOut` tells a wait that timed out from one that a resume answered. -->
 `RunInfo`에는 실행의 `Status`, 시도 횟수와 시간을 포함한 `Steps`, JSON 형식의 `Output`, `Error`, `Attributes`가 있습니다. `WaitingFor` 메서드는 실행이 기다리는 토큰을 반환하며, 대기의 `StepInfo.TimedOut`은 타임아웃된 대기와 재개 요청으로 응답받은 대기를 구분합니다.
 
+<!-- You may use `workflow.Runs` to read all recent runs, newest first. By default, Laravel returns up to 50 matches. Set `Limit` to request more or fewer runs. For example, this handler returns the last ten failed checkouts for a tenant: -->
+`workflow.Runs`를 사용하여 최근 실행을 모두 최신순으로 조회할 수 있습니다. 기본적으로 Laravel은 일치하는 실행을 최대 50개 반환합니다. 더 많거나 적은 실행을 요청하려면 `Limit`를 설정합니다. 예를 들어 다음 핸들러는 한 테넌트에서 최근 실패한 결제 열 건을 반환합니다:
+
+```go
+func FailedCheckouts(r *web.Request) *web.Response {
+	runs, err := workflow.Runs(r, workflow.Filter{
+		Workflow:   "orders.checkout",
+		Status:     workflow.Failed,
+		Attributes: map[string]string{"tenant": "acme"},
+		Limit:      10,
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(runs)
+}
+```
+
+<!-- Each `workflow.RunSummary` includes the run's ID, workflow name, status, attributes, and timestamps. Pass its ID to `workflow.Find` when you need the details. -->
+각 `workflow.RunSummary`에는 실행 ID, 워크플로 이름, 상태, 속성 및 타임스탬프가 포함됩니다. 상세 정보가 필요하면 실행 ID를 `workflow.Find`에 전달합니다.
+
 <!-- To stop a run, call `workflow.Cancel`, which `workflow:cancel` calls too. A step that's running finishes, and no step starts after it. Laravel dispatches `workflow.RunCancelled` with the reason you give, which also shows in `workflow:show` and `RunInfo.Error`: -->
 실행을 중지하려면 `workflow:cancel`도 사용하는 `workflow.Cancel`을 호출하세요. 진행 중인 단계는 끝까지 실행되지만 다음 단계는 시작하지 않습니다. Laravel은 지정한 사유와 함께 `workflow.RunCancelled`를 디스패치하며, 사유는 `workflow:show`와 `RunInfo.Error`에도 표시됩니다.
 
@@ -1088,6 +1110,26 @@ cancelled, err := workflow.Cancel(ctx, id, "the customer closed their account")
 
 <!-- `Cancel` reports `false` when the run doesn't exist or has already ended. -->
 `Cancel`는 실행이 존재하지 않거나 이미 종료된 경우 `false`를 반환합니다.
+
+<!-- If a run failed during a service outage, you can retry it once the service recovers. `workflow.Retry` queues the run again, reuses the results of completed steps, and resets the attempt count for failed steps: -->
+서비스 중단 중에 실행이 실패했다면 서비스가 복구된 후 재시도할 수 있습니다. `workflow.Retry`는 실행을 다시 큐에 넣고, 완료된 단계의 결과를 재사용하며, 실패한 단계의 시도 횟수를 초기화합니다:
+
+```go
+func Retry(r *web.Request) *web.Response {
+	retried, err := workflow.Retry(r, workflow.RunID(r.PathValue("run")))
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !retried {
+		return web.Abort(http.StatusConflict)
+	}
+
+	return web.NoContent()
+}
+```
+
+<!-- `Retry` returns `false` if the run doesn't exist, hasn't failed, or Laravel has purged its data. -->
+실행이 존재하지 않거나, 실패한 상태가 아니거나, Laravel이 해당 데이터를 삭제한 경우 `Retry`는 `false`를 반환합니다.
 
 <!-- You may keep a run's ID on a model to find or cancel the run later, like each user's onboarding run. Add a nullable `onboarding_run_id` column in a migration, as a `uuid` column or a string of 36 characters, then add a `*workflow.RunID` field to your model: -->
 각 사용자의 온보딩 실행처럼, 나중에 실행을 찾거나 취소할 수 있도록 모델에 실행 ID를 저장할 수 있습니다. 마이그레이션에서 null을 허용하는 `onboarding_run_id` 열을 `uuid` 열 또는 36자 문자열로 추가한 다음, 모델에 `*workflow.RunID` 필드를 추가하세요:

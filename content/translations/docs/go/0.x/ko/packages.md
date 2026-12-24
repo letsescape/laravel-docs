@@ -5,6 +5,8 @@
 - [Creating a package](#creating-a-package)
 - [The Register method](#the-register-method)
     - [What a package can add](#what-a-package-can-add)
+    - [Registering additional packages](#registering-additional-packages)
+    - [Custom registrar builders](#custom-registrar-builders)
 - [Installing a package](#installing-a-package)
     - [Adding the module](#adding-the-module)
     - [Listing the package](#listing-the-package)
@@ -103,6 +105,7 @@ Laravel은 애플리케이션 시작 중 요청을 처리하거나 명령을 실
 | Method | Adds | Counterpart in `laravel.Options` |
 | --- | --- | --- |
 | `Env()`, `Config()` | Nothing. They return the environment to read [your settings](#configuration) from, and the application's final configuration. | `Env`, `Config` |
+| `Packages` | [Additional packages](#registering-additional-packages) bundled with your package | `Packages` |
 | `Services` | The package's [services](#services), which its jobs and the application's handlers find through the context | `Services` |
 | `Web`, `API`, `Bare` | [Routes](#routes) in the web or API group, or bare routes without a prefix or group middleware | `Routes.Web`, `Routes.API`, `Routes.Bare` |
 | `Channels` | Who may subscribe to the package's [broadcast channels](#routes) | `Routes.Channels` |
@@ -121,29 +124,161 @@ Laravel은 애플리케이션 시작 중 요청을 처리하거나 명령을 실
 | `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | A [mailer](mail.md#writing-a-transport), a [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels), or [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
 | `SearchEngine` | A [search engine](search.md#custom-engines) that `SEARCH_ENGINE` selects | `SearchEngines` |
 -->
-| 메서드 | 추가 항목 | `laravel.Options`의 대응 항목 |
+| 메서드 | 추가하는 항목 | `laravel.Options`의 대응 항목 |
 | --- | --- | --- |
-| `Env()`, `Config()` | 아무것도 추가하지 않습니다. [your settings](#configuration)를 읽을 환경과 애플리케이션의 최종 설정을 반환합니다. | `Env`, `Config` |
-| `Services` | 패키지의 작업과 애플리케이션의 핸들러가 컨텍스트를 통해 찾는 패키지의 [services](#services) | `Services` |
+| `Env()`, `Config()` | 추가하는 항목이 없습니다. [your settings](#configuration)를 읽어 올 환경과 애플리케이션의 최종 설정을 반환합니다. | `Env`, `Config` |
+| `Packages` | 패키지에 포함된 [Additional packages](#registering-additional-packages) | `Packages` |
+| `Services` | 패키지의 잡과 애플리케이션의 핸들러가 컨텍스트를 통해 찾는 패키지의 [services](#services) | `Services` |
 | `Web`, `API`, `Bare` | 웹 또는 API 그룹의 [Routes](#routes), 또는 접두사나 그룹 미들웨어가 없는 라우트 | `Routes.Web`, `Routes.API`, `Routes.Bare` |
-| `Channels` | 패키지의 [broadcast channels](#routes)을(를) 구독할 수 있는 대상 | `Routes.Channels` |
-| `Middleware` | 전역, 웹 및 API [middleware](#middleware) | `Middleware` |
-| `Views`, `ViewFuncs` | [View](#views) 네임스페이스 및 모든 뷰에서 호출할 수 있는 [functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
+| `Channels` | 패키지의 [broadcast channels](#routes)을 구독할 수 있는 대상 | `Routes.Channels` |
+| `Middleware` | 전역, 웹, API [middleware](#middleware) | `Middleware` |
+| `Views`, `ViewFuncs` | [View](#views) 네임스페이스와 모든 뷰에서 호출할 수 있는 [functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
 | `Assets` | `/vendor/<namespace>/`에서 제공되는 임베디드 [assets](#assets) | 없음 |
-| `Migrations`, `Seeders` | `migrate`이 실행하는 [Migrations](#migrations) 및 `db:seed`이 실행하는 [seeders](#seeders) | `Migrations`, `Seeders` |
+| `Migrations`, `Seeders` | `migrate`가 실행하는 [Migrations](#migrations)와 `db:seed`가 실행하는 [seeders](#seeders) | `Migrations`, `Seeders` |
 | `Commands` | [Console commands](#commands) | `Commands` |
-| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands) 및 영속적인 [workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
+| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands)와 지속성을 갖춘 [workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
 | `Listeners` | [Event listeners](events.md#listeners-from-packages) | `Listeners` |
 | `Ticks` | 각 서버 프로세스 내에서 반복되는 [Ticks](tasks.md#ticks) | `Ticks` |
 | `Features` | [Feature flags](#feature-flags) | `Features` |
 | `Errors` | 사용자 정의 [error](#errors) 보고 및 렌더링 | `Errors` |
 | `LogHandler` | 모든 레코드를 확인하는 [log handler](#logging) | `LogHandler` |
-| `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | 애플리케이션이 이름으로 선택하는 사용자 정의 스토어([cache store](cache.md#cache-stores-of-your-own) 또는 [session store](session.md#session-stores-of-your-own) 등) | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
+| `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | 애플리케이션이 이름으로 선택하는 사용자 정의 스토어(예: [cache store](cache.md#cache-stores-of-your-own) 또는 [session store](session.md#session-stores-of-your-own)) | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
 | `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport), [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels) 또는 [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
 | `SearchEngine` | `SEARCH_ENGINE`가 선택하는 [search engine](search.md#custom-engines) | `SearchEngines` |
 
 <!-- When your package adds a store, give it a name of its own, like `vault`. An application then selects it with the same setting used for Laravel's built-in stores (for example, `CACHE_STORE=vault`). -->
 패키지가 저장소를 추가할 때는 `vault`처럼 고유한 이름을 지정하세요. 그러면 애플리케이션은 Laravel의 내장 저장소에 사용하는 것과 동일한 설정(예: `CACHE_STORE=vault`)으로 해당 저장소를 선택합니다.
+
+<a name="registering-additional-packages"></a>
+<!-- ### Registering additional packages -->
+### Registering additional packages
+
+<!-- Large packages are often split into smaller packages by feature, or bundle supporting packages that an application shouldn't have to wire up one by one. For example, a monitoring package might split its health checks and uptime tracking into separate packages while exposing a single entry point for applications to install. You may register those child packages from your package's `Register` method with `app.Packages`: -->
+큰 패키지는 기능별로 작은 패키지로 나누거나, 애플리케이션에서 하나씩 연결할 필요가 없도록 지원 패키지를 함께 묶는 경우가 많습니다. 예를 들어 모니터링 패키지는 상태 검사와 가동 시간 추적을 별도의 패키지로 나누면서도 애플리케이션이 설치할 수 있는 단일 진입점을 제공할 수 있습니다. 패키지의 `Register` 메서드에서 `app.Packages`을 사용해 이러한 하위 패키지를 등록할 수 있습니다:
+
+```go
+package monitoring
+
+import (
+	laravel "go.laravel.com"
+
+	"github.com/example/monitoring/health"
+	"github.com/example/monitoring/uptime"
+)
+
+type Monitoring struct{}
+
+func New() *Monitoring {
+	return &Monitoring{}
+}
+
+func (m *Monitoring) Register(app *laravel.Registrar) error {
+	app.Packages(health.New(), uptime.New())
+
+	return nil
+}
+```
+
+<!-- Consuming applications only need to list `monitoring.New()` in `bootstrap/app.go`. Laravel runs each added package's `Register` method right after its parent's, in the order listed, and attributes any startup errors to the failing child package. Child packages may register additional packages too. Each added package type runs at most once, so if two packages bundle the same shared package, or if the application already lists that package in `Options.Packages`, Laravel skips the duplicate. -->
+이 패키지를 사용하는 애플리케이션은 `bootstrap/app.go`에 `monitoring.New()`만 나열하면 됩니다. Laravel은 추가된 각 패키지의 `Register` 메서드를 상위 패키지의 메서드가 실행된 직후 나열된 순서대로 실행하며, 시작 중 발생한 오류를 해당 오류가 발생한 하위 패키지에 귀속합니다. 하위 패키지도 추가 패키지를 등록할 수 있습니다. 추가된 각 패키지 타입은 최대 한 번만 실행되므로, 두 패키지가 같은 공유 패키지를 함께 묶거나 애플리케이션이 이미 `Options.Packages`에 해당 패키지를 나열한 경우 Laravel은 중복을 건너뜁니다.
+
+<a name="custom-registrar-builders"></a>
+<!-- ### Custom registrar builders -->
+### Custom registrar builders
+
+<!-- Sometimes you're building a package that other packages or the consuming application need to extend during startup. For example, a health-check package might let the application and other packages register their own checks, as Laravel lets packages add routes through `app.Web` or commands through `app.Commands`. -->
+다른 패키지나 이를 사용하는 애플리케이션이 시작 중에 확장해야 하는 패키지를 만들 때가 있습니다. 예를 들어 Laravel이 패키지에서 `app.Web`을 통해 라우트를 추가하거나 `app.Commands`를 통해 명령어를 추가할 수 있도록 하는 것처럼, 상태 검사 패키지는 애플리케이션과 다른 패키지가 자체 검사를 등록할 수 있도록 할 수 있습니다.
+
+<!-- Inside `Register` or `Options.Register`, calling `laravel.Builder[T](app)` returns a mutable `*T`, allocating `new(T)` on the first call. Wrap `laravel.Builder` in a helper function alongside your package's `From` helper so callers have a clean API: -->
+`Register` 또는 `Options.Register` 내부에서 `laravel.Builder[T](app)`을 호출하면 변경 가능한 `*T`를 반환하며, 첫 호출 시 `new(T)`를 할당합니다. 호출자에게 깔끔한 API를 제공하도록 패키지의 `From` 헬퍼와 함께 `laravel.Builder`을 헬퍼 함수로 감싸세요:
+
+```go
+package health
+
+import (
+	"context"
+
+	laravel "go.laravel.com"
+)
+
+type Check struct {
+	Name string
+	Run  func() bool
+}
+
+type Checks struct {
+	checks []Check
+}
+
+func (c *Checks) Add(name string, run func() bool) *Checks {
+	c.checks = append(c.checks, Check{Name: name, Run: run})
+
+	return c
+}
+
+func (c *Checks) Failing() []string {
+	var failed []string
+	for _, check := range c.checks {
+		if !check.Run() {
+			failed = append(failed, check.Name)
+		}
+	}
+
+	return failed
+}
+
+// For returns the application's Checks builder during startup registration...
+func For(app *laravel.Registrar) *Checks {
+	return laravel.Builder[Checks](app)
+}
+
+// From returns the registered Checks from ctx...
+func From(ctx context.Context) *Checks {
+	return laravel.ServicesOf[*Checks](ctx)
+}
+```
+
+<!-- Other packages and consuming applications can call `health.For(app)` inside their `Register` method or `Options.Register` callback: -->
+다른 패키지와 이를 사용하는 애플리케이션은 `Register` 메서드 또는 `Options.Register` 콜백 안에서 `health.For(app)`을 호출할 수 있습니다:
+
+```go
+func (q *QueuePackage) Register(app *laravel.Registrar) error {
+	health.For(app).Add("queue", func() bool { return true })
+
+	return nil
+}
+```
+
+```go
+// bootstrap/app.go (in the consuming application)
+laravel.Options{
+	Register: func(app *laravel.Registrar) error {
+		health.For(app).Add("disk", func() bool { return true })
+
+		return nil
+	},
+}
+```
+
+<!-- Once every package and `Options.Register` callback has finished running, Laravel registers each builder as a service of type `*T` (unless `Options.Register` explicitly replaced `*T` with `app.Services`). Handlers, jobs, and commands can then retrieve it through your `From` helper: -->
+모든 패키지와 `Options.Register` 콜백의 실행이 끝나면 Laravel은 각 빌더를 `*T` 타입의 서비스로 등록합니다. 단, `Options.Register`가 `*T`를 `app.Services`로 명시적으로 교체한 경우는 제외합니다. 이후 핸들러, 잡, 명령어는 `From` 헬퍼를 통해 해당 서비스를 가져올 수 있습니다:
+
+```go
+func Show(r *web.Request) *web.Response {
+	if len(health.From(r).Failing()) > 0 {
+		return web.Abort(http.StatusServiceUnavailable)
+	}
+
+	return web.Text("OK")
+}
+```
+
+<!--
+> [!NOTE]
+> Laravel only registers a builder as a service if something calls `laravel.Builder[T](app)` during registration. Call `health.For(app)` inside your package's own `Register` method so `health.From(r)` still works when an application hasn't registered any checks.
+-->
+> [!NOTE]
+> Laravel은 등록 중에 `laravel.Builder[T](app)`을 호출한 경우에만 빌더를 서비스로 등록합니다. 애플리케이션이 검사를 등록하지 않은 경우에도 `health.From(r)`가 동작하도록 패키지 자체의 `Register` 메서드 안에서 `health.For(app)`을 호출하세요.
 
 <a name="installing-a-package"></a>
 <!-- ## Installing a package -->
@@ -221,7 +356,7 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 	env := app.Env()
 	cfg := Config{
 		Header: env.Bool("INSPIRE_HEADER", true),
-		Quotes: strings.FieldsFunc(env.String("INSPIRE_QUOTES", ""), func(c rune) bool {
+		Quotes: strings.FieldsFunc(env.String("INSPIRE_QUOTES"), func(c rune) bool {
 			return c == '|'
 		}),
 	}

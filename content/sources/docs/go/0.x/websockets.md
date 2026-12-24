@@ -13,6 +13,7 @@
     - [Serving multiple applications](#serving-multiple-applications)
 - [Running the server](#running-the-server)
     - [Debugging](#debugging)
+    - [Middleware](#middleware)
 - [Production](#production)
 
 <a name="introduction"></a>
@@ -231,6 +232,45 @@ laravel reverb:start --debug
 ```
 
 With `--debug` enabled, Reverb prints connections opening and closing, channel subscriptions and unsubscriptions, whispers, published events with their recipient counts, and protocol errors.
+
+<a name="middleware"></a>
+### Middleware
+
+Because `reverb:start` runs its own HTTP server, your application's [middleware](middleware.md) doesn't run in front of Reverb automatically. To run middleware in front of Reverb, add it to `m.Reverb` in `bootstrap/app.go`. It accepts the same middleware as `m.Global`, so you can share middleware between your application and Reverb.
+
+For example, if you run Reverb behind a reverse proxy that attaches a secret header, you can reject requests that bypass the proxy:
+
+```go
+import (
+	"net/http"
+	"os"
+
+	"go.laravel.com/web"
+)
+
+func ensureProxied(r *web.Request, next web.Next) *web.Response {
+	secret := os.Getenv("PROXY_SECRET")
+
+	if secret == "" || r.Header.Get("X-Proxy-Secret") != secret {
+		return web.Abort(http.StatusForbidden)
+	}
+
+	return next(r)
+}
+```
+
+Then register the middleware in the `Middleware` callback in `bootstrap/app.go`:
+
+```go
+Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+	// ...
+	m.Reverb.Append(web.MiddlewareFunc(ensureProxied))
+},
+```
+
+Reverb runs this middleware on every incoming request, including WebSocket upgrades (`/app/{key}`), the publishing API (`/apps`), and the `/up` health check. It runs once when a WebSocket connection opens rather than on each message. If you want to skip checks on a specific endpoint like `/up`, inspect `r.URL.Path`. Returning a response before calling `next` sends a plain HTTP response without upgrading the connection.
+
+Your application's global, `web`, and `api` middleware don't run here, so Reverb middleware doesn't have a session or a signed-in user. You can still read `config.From(r)` and access your application's [services](services.md). Returning `web.Abort(403)` sends that status code and an empty body. Laravel still reports server errors and panics to your [report hook](errors.md#reporting-errors).
 
 <a name="production"></a>
 ## Production

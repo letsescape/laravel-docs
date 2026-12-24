@@ -122,7 +122,7 @@ type Services struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		Billing: billing.NewClient(
-			env.String("STRIPE_KEY", ""),
+			env.String("STRIPE_KEY"),
 			env.String("BILLING_CURRENCY", "usd"),
 		),
 	}
@@ -136,8 +136,12 @@ func From(ctx context.Context) *Services {
 <!-- If an environment variable holds an invalid value, such as text where `env.Int` expects a number, Laravel stops at startup and lists the problem. To learn more about reading typed variables from `env`, check out the configuration guide's section on [your own settings](configuration.md#your-own-settings). -->
 `env.Int` に数値以外が入るなど無効な値があると、起動を止めて問題を表示します。`env` の型付き読み取りは [your own settings](configuration.md#your-own-settings) を参照してください。
 
+<!--
 > [!NOTE]
-> `STRIPE_KEY` などは `services.New` で空のフォールバックを与え、キーなしで実際にクライアントを呼んだ時点でエラーにします。全コンソールコマンドがサービスを構築するため、`services.New` で失敗すると、複製直後で `.env` のない状態の `laravel key:generate` なども実行できなくなります。
+> Read secrets with `env.String` in `services.New` and return an error when the client is called without a key. Laravel builds your services for every console command, so failing during `services.New` would stop commands such as `laravel key:generate` from running on a fresh clone with no `.env` file yet.
+-->
+> [!NOTE]
+> `services.New`で`env.String`を使ってシークレットを読み取り、キーなしでクライアントが呼び出された場合はエラーを返します。Laravelはすべてのコンソールコマンドに対してサービスを構築するため、`services.New`中に失敗すると、まだ`.env`ファイルがないクローン直後の環境では、`laravel key:generate`などのコマンドを実行できなくなります。
 
 <a name="depending-on-other-services"></a>
 <!-- ### Depending on other services -->
@@ -149,10 +153,10 @@ func From(ctx context.Context) *Services {
 ```go
 // services/services.go
 func New(env *config.Env, app *laravel.App) Services {
-	taxCalculator := tax.NewCalculator(env.String("TAX_API_KEY", ""))
+	taxCalculator := tax.NewCalculator(env.String("TAX_API_KEY"))
 
 	billingClient := billing.NewClient(
-		env.String("STRIPE_KEY", ""),
+		env.String("STRIPE_KEY"),
 		env.String("BILLING_CURRENCY", "usd"),
 		taxCalculator,
 	)
@@ -206,10 +210,10 @@ type Services struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		Billing: billing.NewClient(
-			env.String("STRIPE_KEY", ""),
+			env.String("STRIPE_KEY"),
 			env.String("BILLING_CURRENCY", "usd"),
 		),
-		Geocoder: geo.NewMapbox(env.String("MAPBOX_TOKEN", "")),
+		Geocoder: geo.NewMapbox(env.String("MAPBOX_TOKEN")),
 	}
 }
 ```
@@ -230,7 +234,7 @@ type Services struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		GitHub: httpclient.BaseURL("https://api.github.com").
-			Token(env.String("GITHUB_TOKEN", "")).
+			Token(env.String("GITHUB_TOKEN")).
 			AcceptJSON().
 			EnsureSuccessful(),
 	}

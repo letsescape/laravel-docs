@@ -14,6 +14,7 @@
     - [Serving multiple applications](#serving-multiple-applications)
 - [Running the server](#running-the-server)
     - [Debugging](#debugging)
+    - [Middleware](#middleware)
 - [Production](#production)
 
 <a name="introduction"></a>
@@ -291,6 +292,51 @@ laravel reverb:start --debug
 
 <!-- With `--debug` enabled, Reverb prints connections opening and closing, channel subscriptions and unsubscriptions, whispers, published events with their recipient counts, and protocol errors. -->
 `--debug`가 활성화되면 Reverb는 연결 열기와 닫기, 채널 구독과 구독 해제, 위스퍼, 수신자 수를 포함한 게시 이벤트, 프로토콜 오류를 출력합니다.
+
+<a name="middleware"></a>
+<!-- ### Middleware -->
+### Middleware
+
+<!-- Because `reverb:start` runs its own HTTP server, your application's [middleware](middleware.md) doesn't run in front of Reverb automatically. To run middleware in front of Reverb, add it to `m.Reverb` in `bootstrap/app.go`. It accepts the same middleware as `m.Global`, so you can share middleware between your application and Reverb. -->
+`reverb:start`는 자체 HTTP 서버를 실행하므로 애플리케이션의 [middleware](middleware.md)가 Reverb 앞에서 자동으로 실행되지 않습니다. Reverb 앞에서 미들웨어를 실행하려면 `bootstrap/app.go`의 `m.Reverb`에 미들웨어를 추가합니다. 여기에는 `m.Global`와 동일한 미들웨어를 사용할 수 있으므로 애플리케이션과 Reverb에서 미들웨어를 공유할 수 있습니다.
+
+<!-- For example, if you run Reverb behind a reverse proxy that attaches a secret header, you can reject requests that bypass the proxy: -->
+예를 들어 비밀 헤더를 추가하는 리버스 프록시 뒤에서 Reverb를 실행하는 경우, 프록시를 우회하는 요청을 거부할 수 있습니다:
+
+```go
+import (
+	"net/http"
+	"os"
+
+	"go.laravel.com/web"
+)
+
+func ensureProxied(r *web.Request, next web.Next) *web.Response {
+	secret := os.Getenv("PROXY_SECRET")
+
+	if secret == "" || r.Header.Get("X-Proxy-Secret") != secret {
+		return web.Abort(http.StatusForbidden)
+	}
+
+	return next(r)
+}
+```
+
+<!-- Then register the middleware in the `Middleware` callback in `bootstrap/app.go`: -->
+그런 다음 `bootstrap/app.go`의 `Middleware` 콜백에 미들웨어를 등록합니다:
+
+```go
+Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+	// ...
+	m.Reverb.Append(web.MiddlewareFunc(ensureProxied))
+},
+```
+
+<!-- Reverb runs this middleware on every incoming request, including WebSocket upgrades (`/app/{key}`), the publishing API (`/apps`), and the `/up` health check. It runs once when a WebSocket connection opens rather than on each message. If you want to skip checks on a specific endpoint like `/up`, inspect `r.URL.Path`. Returning a response before calling `next` sends a plain HTTP response without upgrading the connection. -->
+Reverb는 WebSocket 업그레이드(`/app/{key}`), 게시 API(`/apps`), `/up` 상태 확인을 포함한 모든 수신 요청에서 이 미들웨어를 실행합니다. 각 메시지마다 실행되는 것이 아니라 WebSocket 연결이 열릴 때 한 번 실행됩니다. `/up`와 같은 특정 엔드포인트에서 검사를 건너뛰려면 `r.URL.Path`를 확인합니다. `next`를 호출하기 전에 응답을 반환하면 연결을 업그레이드하지 않고 일반 HTTP 응답을 전송합니다.
+
+<!-- Your application's global, `web`, and `api` middleware don't run here, so Reverb middleware doesn't have a session or a signed-in user. You can still read `config.From(r)` and access your application's [services](services.md). Returning `web.Abort(403)` sends that status code and an empty body. Laravel still reports server errors and panics to your [report hook](errors.md#reporting-errors). -->
+여기서는 애플리케이션의 전역, `web`, `api` 미들웨어가 실행되지 않으므로 Reverb 미들웨어에는 세션이나 로그인한 사용자가 없습니다. 그래도 `config.From(r)`를 읽고 애플리케이션의 [services](services.md)에 접근할 수 있습니다. `web.Abort(403)`를 반환하면 해당 상태 코드와 빈 본문이 전송됩니다. Laravel은 여전히 서버 오류와 패닉을 [report hook](errors.md#reporting-errors)에 보고합니다.
 
 <a name="production"></a>
 <!-- ## Production -->

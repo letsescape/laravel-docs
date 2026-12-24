@@ -120,8 +120,8 @@ Laravel이 라우트를 찾으면 해당 라우트의 [timeout](routing.md#timeo
 <!-- If a middleware fails or panics instead, Laravel turns that into an error response too. One failing request never takes down the server. -->
 미들웨어 자체의 실패나 panic도 오류 응답으로 변환합니다. 요청 하나의 실패가 서버를 중단시키지는 않습니다.
 
-<!-- Once the outermost middleware returns, the kernel writes the response. The session has been saved by then, so a [streamed response](responses.md#streamed-responses) or a file starts sending only after that. Finally, the kernel runs the functions the handler registered with [`r.OnFinish`](context.md#running-work-after-the-response), and logs the request with its status and duration. -->
-가장 바깥 미들웨어가 반환하면 커널이 응답을 씁니다. 그때는 세션 저장이 끝났으므로 [streamed response](responses.md#streamed-responses)나 파일도 그 후에 전송을 시작합니다. 마지막으로 [`r.OnFinish`](context.md#running-work-after-the-response)에 등록한 함수를 실행하고 상태와 소요 시간을 기록합니다.
+<!-- Once the outermost middleware returns, the kernel runs any registered [`laravel.OnFinish`](context.md#finish-callbacks) callbacks and writes the response. The session has been saved by then, so a [streamed response](responses.md#streamed-responses) or a file starts sending only after that. Finally, the kernel runs the functions the handler registered with [`r.AfterResponse`](context.md#running-work-after-the-response), and logs the request with its status and duration. -->
+가장 바깥쪽 미들웨어가 반환되면 커널은 등록된 [`laravel.OnFinish`](context.md#finish-callbacks) 콜백을 실행하고 응답을 기록합니다. 이 시점에는 세션이 저장된 상태이므로 [streamed response](responses.md#streamed-responses) 또는 파일 전송은 그 후에 시작됩니다. 마지막으로 커널은 핸들러가 [`r.AfterResponse`](context.md#running-work-after-the-response)로 등록한 함수를 실행하고 요청의 상태와 소요 시간을 로그에 기록합니다.
 
 <a name="shutting-down"></a>
 <!-- ## Shutting down -->

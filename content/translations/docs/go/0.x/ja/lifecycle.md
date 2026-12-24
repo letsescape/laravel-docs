@@ -120,8 +120,8 @@ Laravelは状態をグローバル変数に持たず、各リクエスト、ジ�
 <!-- If a middleware fails or panics instead, Laravel turns that into an error response too. One failing request never takes down the server. -->
 ミドルウェアの失敗やpanicもエラー応答に変換します。1件の失敗でサーバー全体は停止しません。
 
-<!-- Once the outermost middleware returns, the kernel writes the response. The session has been saved by then, so a [streamed response](responses.md#streamed-responses) or a file starts sending only after that. Finally, the kernel runs the functions the handler registered with [`r.OnFinish`](context.md#running-work-after-the-response), and logs the request with its status and duration. -->
-最外のミドルウェアが戻るとカーネルが応答を書きます。この時点でセッション保存済みなので、[streamed response](responses.md#streamed-responses) やファイルもその後に送信開始します。最後に [`r.OnFinish`](context.md#running-work-after-the-response) の関数を実行し、状態と所要時間を記録します。
+<!-- Once the outermost middleware returns, the kernel runs any registered [`laravel.OnFinish`](context.md#finish-callbacks) callbacks and writes the response. The session has been saved by then, so a [streamed response](responses.md#streamed-responses) or a file starts sending only after that. Finally, the kernel runs the functions the handler registered with [`r.AfterResponse`](context.md#running-work-after-the-response), and logs the request with its status and duration. -->
+最も外側のミドルウェアが処理を返すと、カーネルは登録されている[`laravel.OnFinish`](context.md#finish-callbacks)コールバックを実行し、レスポンスを書き出します。その時点ですでにセッションは保存されているため、[streamed response](responses.md#streamed-responses)やファイルの送信はその後に開始されます。最後に、カーネルはハンドラが[`r.AfterResponse`](context.md#running-work-after-the-response)で登録した関数を実行し、リクエストをステータスと処理時間とともにログに記録します。
 
 <a name="shutting-down"></a>
 <!-- ## Shutting down -->

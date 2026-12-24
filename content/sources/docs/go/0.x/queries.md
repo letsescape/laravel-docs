@@ -160,7 +160,7 @@ revenue, err := db.Table("orders").WhereEq("status", "paid").Sum[numeric.Decimal
 <a name="chunking-and-streaming"></a>
 ### Chunking and streaming
 
-When you need to work through thousands of rows, you don't want them all in memory at once. `ChunkByID` returns an iterator over pages of rows, ordered by an integer key column. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads. Give the row type in brackets:
+When you need to work through thousands of rows, you don't want them all in memory at once. `ChunkByID` returns an iterator over pages of rows ordered by a unique, non-null key, such as an integer, UUID, ULID, or string. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads. Give the row type in brackets:
 
 ```go
 type User struct {
@@ -275,6 +275,12 @@ db.Table("coupons").WhereLike("code", "SUMMER%", true)
 ```
 
 `WhereNotLike` takes the same arguments and keeps the rows that don't match. `OrWhereLike` and `OrWhereNotLike` join their conditions with `or`.
+
+For a search box, use `WhereContains` to find the text anywhere in a column, ignoring case. It treats `%` and `_` literally, so a search for `50%` won't match `500`:
+
+```go
+db.Table("offers").WhereContains("title", "50%")
+```
 
 `WhereNull` checks for `NULL`, and `WhereNotNull` checks for `IS NOT NULL`. Comparing with `nil`, like `Where("deleted_at", "=", nil)`, also writes `is null`:
 
@@ -555,10 +561,11 @@ The embedding you search with must have as many dimensions as the column. To fin
 db.Table("users").OrderByDesc("created_at").OrderBy("name")
 ```
 
-`Latest` and `Oldest` sort by a date column, newest or oldest first, which covers most feeds and activity logs:
+`Latest()` and `Oldest()` sort by `created_at`, newest or oldest first. You may pass another column, such as the date a post was published:
 
 ```go
-db.Table("logins").Latest("created_at").Limit(10)
+db.Table("logins").Latest().Limit(10)
+db.Table("posts").Oldest("published_at")
 ```
 
 Sort by columns that can't be `NULL`, like `created_at`, because databases don't agree on where `NULL` goes.
@@ -574,7 +581,7 @@ You may use `InRandomOrder` to sort rows in random order. To remove the ordering
 ```go
 quote, err := db.Table("quotes").InRandomOrder().Value[string](ctx, "body")
 
-newest := db.Table("posts").Latest("created_at")
+newest := db.Table("posts").Latest()
 byTitle := newest.Reorder().OrderBy("title")
 ```
 
@@ -622,36 +629,41 @@ A page that lists posts often shows each post's newest comments. `Limit(3)` woul
 ```go
 newest := db.Table("comments").
 	WhereIn("post_id", postIDs).
-	Latest("created_at").
+	Latest().
 	Limit(3).
 	LimitPer("post_id")
 ```
 
 To read the current page from the request and generate pagination links automatically, use `Paginate` instead. To learn more, check out the [pagination](pagination.md) guide.
 
+If you reuse a paged query for an export, call `WithoutLimit` to remove the row limit and `Offset(0)` to start at the first row. The original query still returns the requested page:
+
+```go
+page := db.Table("users").OrderBy("id").ForPage(3, 15)
+allUsers := page.WithoutLimit().Offset(0)
+```
+
 <a name="conditional-clauses"></a>
 ## Conditional clauses
 
-Sometimes you may want query clauses to apply only when a condition is met, like filtering by an optional parameter from an incoming request. `When` applies a function's clauses only when its condition is true. For example, this handler searches posts by any of the filters in the query string, and lists every post when the request has none:
+On a search page, visitors may fill in any combination of filters. `WhereContainsIf` and `WhereEqIf` apply their clauses only when the first argument is true.
+
+For example, pass the `Present` field of a [`validation.Sometimes`](validation.md#fields-a-request-may-leave-out) value to distinguish `?votes=0` from a missing filter. The first finds posts without votes, while omitting `votes` lists posts with any number of votes:
 
 ```go
 func Search(r *web.Request) *web.Response {
 	var filters struct {
-		Title  string `json:"title"`
-		Author int    `json:"author"`
+		Title string                    `json:"title"`
+		Votes validation.Sometimes[int] `json:"votes"`
 	}
 	if err := r.QueryInto(&filters); err != nil {
 		return web.Fail(err)
 	}
 
 	posts, err := db.Table("posts").
-		When(filters.Title != "", func(q *db.Query) *db.Query {
-			return q.WhereLike("title", "%"+filters.Title+"%", false)
-		}).
-		When(filters.Author != 0, func(q *db.Query) *db.Query {
-			return q.WhereEq("user_id", filters.Author)
-		}).
-		Latest("created_at").
+		WhereContainsIf(filters.Title != "", "title", filters.Title).
+		WhereEqIf(filters.Votes.Present, "votes", filters.Votes.Value).
+		Latest().
 		Get[Post](r)
 	if err != nil {
 		return web.Fail(err)
@@ -660,6 +672,8 @@ func Search(r *web.Request) *web.Response {
 	return web.JSON(posts)
 }
 ```
+
+If the author dropdown uses `0` for all authors, use `WhereEqIf(authorID != 0, "user_id", authorID)`. To apply several clauses together, use [`When`](models.md#scopes).
 
 When several queries share the same constraints, extract them into a function that accepts and returns a `*db.Query`, and apply it with `Scope`:
 
@@ -837,7 +851,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", id)
+	return web.RedirectRoute("posts.show", id)
 }
 ```
 

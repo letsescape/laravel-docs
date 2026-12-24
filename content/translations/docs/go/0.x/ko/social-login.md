@@ -13,6 +13,7 @@
     - [Linking existing accounts](#linking-existing-accounts)
     - [When the user cancels](#when-the-user-cancels)
     - [Access scopes and optional parameters](#access-scopes-and-optional-parameters)
+    - [Dynamic client credentials](#dynamic-client-credentials)
 - [Retrieving user details](#retrieving-user-details)
     - [Restricting logins to your organization](#restricting-logins-to-your-organization)
 - [Adding providers](#adding-providers)
@@ -297,8 +298,8 @@ func Callback(r *web.Request) *web.Response {
 
 func findOrCreateUser(ctx context.Context, profile *social.Profile) (*models.User, error) {
 	linked, err := model.Query[models.User]().
-		Where("provider", "=", profile.Provider).
-		Where("provider_id", "=", profile.ID).
+		WhereEq("provider", profile.Provider).
+		WhereEq("provider_id", profile.ID).
 		First(ctx)
 	if err == nil {
 		return &linked, nil
@@ -312,7 +313,7 @@ func findOrCreateUser(ctx context.Context, profile *social.Profile) (*models.Use
 		return nil, nil
 	}
 
-	user, err := model.Query[models.User]().Where("email", "=", email).First(ctx)
+	user, err := model.Query[models.User]().WhereEq("email", email).First(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		now := date.Now(ctx)
 		user = models.User{
@@ -412,6 +413,33 @@ return social.RedirectWith(r, social.Google, social.Options{
 
 <!-- Don't put `state`, `scope`, or `redirect_uri` in `Params`. Social login sets them itself, and `RedirectWith` panics on them. Use `Scopes` to ask for scopes. -->
 `Params`에 `state`, `scope`, `redirect_uri`를 넣지 마세요. 소셜 로그인이 직접 설정하며, 이를 넣으면 `RedirectWith`가 패닉을 발생시킵니다. 스코프 요청에는 `Scopes`를 사용하세요.
+
+<a name="dynamic-client-credentials"></a>
+<!-- ### Dynamic client credentials -->
+### Dynamic client credentials
+
+<!-- By default, Laravel reads each provider's OAuth credentials from your `.env` file. If each team in your application stores its own OAuth client in the database, you may load the credentials at runtime. Pass the team's `config.OAuthClient` to both `social.RedirectWith` and `social.UserWith`: -->
+기본적으로 Laravel은 `.env` 파일에서 각 프로바이더의 OAuth 자격 증명을 읽습니다. 애플리케이션의 각 팀이 자체 OAuth 클라이언트를 데이터베이스에 저장한다면, 런타임에 자격 증명을 불러올 수 있습니다. 팀의 `config.OAuthClient`을 `social.RedirectWith`와 `social.UserWith` 모두에 전달합니다:
+
+```go
+options := social.Options{Client: &config.OAuthClient{
+	ClientID:     team.GoogleClientID,
+	ClientSecret: team.GoogleClientSecret,
+	RedirectURI:  fmt.Sprintf("/auth/google/callback?team=%d", team.ID),
+}}
+
+// Redirect...
+return social.RedirectWith(r, social.Google, options)
+
+// Callback...
+profile, err := social.UserWith(r, social.Google, options)
+if err != nil {
+	return web.Fail(err)
+}
+```
+
+<!-- When you supply `Client`, you may leave the provider's client ID, secret, and redirect URI unset in `.env`. Register each callback URL with your OAuth provider, including the query string. -->
+`Client`을 제공하는 경우, `.env`에서 프로바이더의 클라이언트 ID, 시크릿, 리다이렉트 URI를 설정하지 않아도 됩니다. 각 콜백 URL을 쿼리 문자열을 포함하여 OAuth 프로바이더에 등록합니다.
 
 <a name="retrieving-user-details"></a>
 <!-- ## Retrieving user details -->
@@ -525,8 +553,8 @@ func Options() laravel.Options {
 				AuthorizeURL: gitlab + "/oauth/authorize",
 				TokenURL:     gitlab + "/oauth/token",
 				Scopes:       []string{"openid", "profile", "email"},
-				ClientID:     app.Env().String("GITLAB_CLIENT_ID", ""),
-				ClientSecret: app.Env().String("GITLAB_CLIENT_SECRET", ""),
+				ClientID:     app.Env().String("GITLAB_CLIENT_ID"),
+				ClientSecret: app.Env().String("GITLAB_CLIENT_SECRET"),
 				User:         social.UserInfo(gitlab + "/oauth/userinfo"),
 			})
 
@@ -546,8 +574,8 @@ GITLAB_CLIENT_SECRET=
 <!-- `social.UserInfo` reads standard OpenID Connect user info endpoints, which providers like GitLab, Okta, Keycloak, and Auth0 support. It maps `sub` to `ID`, `preferred_username` to `Nickname`, `picture` to `Avatar`, and `name`, `email`, and `email_verified` to their matching fields on `social.Profile`. Every field the endpoint returns is also available in `Raw` (GitLab's `groups`, for example). Include `"openid"` in `Scopes` so the provider returns standard OpenID Connect claims. -->
 `social.UserInfo`는 GitLab, Okta, Keycloak, Auth0 등의 프로바이더가 지원하는 표준 OpenID Connect 사용자 정보 엔드포인트를 읽습니다. `sub`를 `ID`에, `preferred_username`를 `Nickname`에, `picture`를 `Avatar`에 매핑하고, `name`, `email`, `email_verified`를 `social.Profile`의 해당 필드에 매핑합니다. 엔드포인트가 반환하는 모든 필드는 `Raw`에서도 사용할 수 있습니다(예: GitLab의 `groups`). 프로바이더가 표준 OpenID Connect 클레임을 반환하도록 `Scopes`에 `"openid"`를 포함하세요.
 
-<!-- If a provider's `ClientID` is empty, its routes return a `404` response. To request additional scopes for a single login, pass them to [`social.RedirectWith`](#access-scopes-and-optional-parameters). -->
-프로바이더의 `ClientID`가 비어 있으면 해당 라우트는 `404` 응답을 반환합니다. 단일 로그인에 대해 추가 스코프를 요청하려면 [`social.RedirectWith`](#access-scopes-and-optional-parameters)에 전달하세요.
+<!-- If a provider's `ClientID` is empty, its routes return a `404` response unless you supply [dynamic client credentials](#dynamic-client-credentials). To request additional scopes for a single login, pass them to [`social.RedirectWith`](#access-scopes-and-optional-parameters). -->
+프로바이더의 `ClientID`이 비어 있으면 [dynamic client credentials](#dynamic-client-credentials)를 제공하지 않는 한 해당 프로바이더의 라우트는 `404` 응답을 반환합니다. 단일 로그인에 추가 스코프를 요청하려면 해당 스코프를 [`social.RedirectWith`](#access-scopes-and-optional-parameters)에 전달합니다.
 
 <!-- If you're distributing a provider in a [package](packages.md), register it inside the package's `Register` method with `app.SocialProvider("gitlab", provider)`. Providers registered in your application's `Register` function take precedence over both package providers and Laravel's built-in `google`, `github`, and `microsoft` providers. -->
 [package](packages.md)로 프로바이더를 배포한다면 패키지의 `Register` 메서드 안에서 `app.SocialProvider("gitlab", provider)`로 등록합니다. 애플리케이션의 `Register` 함수에 등록한 프로바이더는 패키지 프로바이더와 Laravel 내장 `google`, `github`, `microsoft` 프로바이더보다 우선합니다.
@@ -573,8 +601,8 @@ Register: func(app *laravel.Registrar) error {
 		AuthorizeURL: "https://discord.com/oauth2/authorize",
 		TokenURL:     "https://discord.com/api/oauth2/token",
 		Scopes:       []string{"identify", "email"},
-		ClientID:     app.Env().String("DISCORD_CLIENT_ID", ""),
-		ClientSecret: app.Env().String("DISCORD_CLIENT_SECRET", ""),
+		ClientID:     app.Env().String("DISCORD_CLIENT_ID"),
+		ClientSecret: app.Env().String("DISCORD_CLIENT_SECRET"),
 		User:         sociallogin.DiscordUser,
 	})
 

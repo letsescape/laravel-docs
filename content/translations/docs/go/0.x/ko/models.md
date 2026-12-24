@@ -51,8 +51,8 @@
 <!-- Laravel includes a built-in object-relational mapper (ORM) for working with your database using plain Go structs. Each database table has a corresponding model that lets you query, insert, update, and delete records cleanly without writing boilerplate SQL. -->
 Laravel에는 일반 Go 구조체로 데이터베이스를 다룰 수 있는 객체 관계 매퍼(ORM)가 내장되어 있습니다. 각 데이터베이스 테이블에는 대응하는 모델이 있어 반복적인 SQL을 작성하지 않고도 레코드를 조회, 삽입, 수정, 삭제할 수 있습니다.
 
-<!-- A model is a Go struct where each field maps to a column and each instance represents a row. Models build on the same [query builder](queries.md) used for raw tables and require no base struct or code generation. -->
-모델은 각 필드가 컬럼에 매핑되고 각 인스턴스가 행 하나를 나타내는 Go 구조체입니다. 모델은 일반 테이블에 사용하는 것과 같은 [query builder](queries.md)를 기반으로 하며 기본 구조체나 코드 생성이 필요하지 않습니다.
+<!-- A model is a Go struct that represents a row in a database table. Embed `model.Model` so Laravel tracks which connection returned the row and which [relationships](model-relationships.md#reading-loaded-relationships) you've loaded. You define the columns yourself, including the primary key and timestamps. -->
+모델은 데이터베이스 테이블의 행을 나타내는 Go 구조체입니다. Laravel이 행을 반환한 연결과 로드한 [relationships](model-relationships.md#reading-loaded-relationships)을 추적할 수 있도록 `model.Model`을 임베딩합니다. 기본 키와 타임스탬프를 포함한 컬럼은 직접 정의합니다.
 
 <!-- Before getting started, [configure your database](database.md#configuration) and create the model's table with a [migration](migrations.md). Models live in your application's `models` package, one file per model, alongside the included `User` model: -->
 시작하기 전에 [configure your database](database.md#configuration)에 따라 데이터베이스를 설정하고 [migration](migrations.md)으로 모델의 테이블을 만드세요. 모델은 애플리케이션의 `models` 패키지에 모델별 파일로 두며, 기본으로 포함된 `User` 모델과 함께 배치합니다.
@@ -61,9 +61,15 @@ Laravel에는 일반 Go 구조체로 데이터베이스를 다룰 수 있는 객
 // models/post.go
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 type Post struct {
+	model.Model
+
 	ID          int64      `json:"id"`
 	UserID      int64      `json:"user_id"`
 	Title       string     `json:"title"`
@@ -115,8 +121,11 @@ func Index(r *web.Request) *web.Response {
 <!-- ## Declaring models -->
 ## Declaring models
 
-<!-- A model is a Go struct with an `ID` field and a field for each [column](#defining-fields). Each field's Go type determines how its column is read and written, and nullable columns are pointers (`*T`). -->
-모델은 `ID` 필드와 각 [column](#defining-fields)에 대응하는 필드를 가진 Go 구조체입니다. 각 필드의 Go 타입이 컬럼을 읽고 쓰는 방식을 결정하며, null을 허용하는 컬럼은 포인터(`*T`)입니다.
+<!-- Declare an `ID` field and a field for each additional [column](#defining-fields). Each field's Go type determines how Laravel reads and writes the column. The embedded `model.Model` adds no database columns or JSON fields. -->
+`ID` 필드와 추가 [column](#defining-fields)마다 필드를 하나씩 선언합니다. 각 필드의 Go 타입에 따라 Laravel이 해당 컬럼을 읽고 쓰는 방식이 결정됩니다. 임베딩된 `model.Model`는 데이터베이스 컬럼이나 JSON 필드를 추가하지 않습니다.
+
+<!-- You may also query and save a struct without `model.Model`. In that case, Laravel can only tell a relationship was loaded when its field is non-nil, and `model.Is` compares primary keys alone. -->
+`model.Model` 없이도 구조체를 쿼리하고 저장할 수 있습니다. 이 경우 Laravel은 해당 필드가 nil이 아닐 때만 연관관계가 로드되었는지 알 수 있으며, `model.Is`은 기본 키만 비교합니다.
 
 <!-- Models serialize to JSON using standard `json` struct tags. To control which fields appear in JSON and Inertia responses, check out [Serializing models](#serializing-models). -->
 모델은 표준 `json` 구조체 태그를 사용하여 JSON으로 직렬화합니다. JSON과 Inertia 응답에 표시할 필드를 제어하려면 [Serializing models](#serializing-models)를 확인하세요.
@@ -143,6 +152,8 @@ Laravel은 관례로 테이블과 컬럼 이름을 추론하므로 대부분의 
 
 ```go
 type Person struct {
+	model.Model
+
 	ID    int64  `json:"id"`
 	Admin bool   `json:"admin" db:"is_admin"`
 	Notes string `json:"-" db:"-"`
@@ -184,8 +195,8 @@ Laravel은 `ID` 필드의 타입과 `db` 태그를 바탕으로 새 기본 키�
 <!-- ### Defining fields -->
 ### Defining fields
 
-<!-- Each field on a model struct corresponds to a column in its database table. Use pointers (`*T`) for nullable columns, and tag columns that have a database default value with `db:",default"` so you can omit them when creating records. -->
-모델 구조체의 각 필드는 데이터베이스 테이블의 컬럼에 대응합니다. null을 허용하는 컬럼에는 포인터(`*T`)를 사용하고, 데이터베이스 기본값이 있는 컬럼에는 `db:",default"` 태그를 지정하여 레코드를 만들 때 생략할 수 있게 하세요.
+<!-- Use pointers (`*T`) for nullable columns, and tag columns that have a database default value with `db:",default"` so you can omit them when creating records. -->
+nullable 컬럼에는 포인터(`*T`)를 사용하고, 데이터베이스 기본값이 있는 컬럼에는 `db:",default"` 태그를 지정하여 레코드를 생성할 때 생략할 수 있도록 합니다.
 
 <!-- For example, an `Invoice` model might combine numbers, exact decimals, calendar dates, IP addresses, and timestamps: -->
 예를 들어 `Invoice` 모델은 숫자, 정확한 십진수, 달력 날짜, IP 주소, 타임스탬프를 함께 사용할 수 있습니다.
@@ -200,10 +211,13 @@ import (
 	"uuid"
 
 	"go.laravel.com/date"
+	"go.laravel.com/model"
 	"go.laravel.com/numeric"
 )
 
 type Invoice struct {
+	model.Model
+
 	ID         uuid.UUID       `json:"id"`
 	Number     string          `json:"number"`
 	Subtotal   numeric.Decimal `json:"subtotal"`
@@ -266,6 +280,8 @@ Laravel은 다음 필드 타입을 기본 지원합니다(null을 허용하는 �
 
 ```go
 type Order struct {
+	model.Model
+
 	ID        int64     `json:"id"`
 	Status    string    `json:"status" db:",default"`
 	CreatedAt time.Time `json:"created_at"`
@@ -300,6 +316,8 @@ Go는 명시적인 제로 값과 생략된 필드를 구분할 수 없으므로,
 // models/customer.go
 package models
 
+import "go.laravel.com/model"
+
 type Plan string
 
 const (
@@ -308,6 +326,8 @@ const (
 )
 
 type Customer struct {
+	model.Model
+
 	ID    int64  `json:"id"`
 	Email string `json:"email"`
 	Plan  Plan   `json:"plan"`
@@ -332,14 +352,16 @@ type Preferences struct {
 }
 
 type User struct {
+	model.Model
+
 	ID          int64                `json:"id"`
 	Email       string               `json:"email"`
 	Preferences db.JSON[Preferences] `json:"preferences"`
 }
 ```
 
-<!-- `model.Create` serializes the value as JSON, and reading the model decodes it into `user.Preferences.V`. To update a single nested key in place without replacing the entire JSON document, use arrow notation (`column->key`) in [`model.Update`](#updating-models). Calling `model.Update` writes the change in SQL and reloads the column on the struct, while calling `Update` on a query updates all matching rows in a single statement: -->
-`model.Create`는 값을 JSON으로 직렬화하고, 모델을 읽으면 `user.Preferences.V`에 디코딩합니다. 전체 JSON 문서를 교체하지 않고 중첩된 키 하나를 갱신하려면 [`model.Update`](#updating-models)에서 화살표 표기법(`column->key`)을 사용하세요. `model.Update`는 SQL로 변경 사항을 쓰고 구조체의 컬럼을 다시 불러옵니다. 쿼리에서 `Update`를 호출하면 일치하는 모든 행을 단일 문장으로 갱신합니다.
+<!-- `model.Create` serializes the value as JSON, and reading the model decodes it into `user.Preferences.V`. In `model.Update`, `model.Query[T]().Update`, `model.FirstOrCreate`, and `model.UpdateOrCreate`, you can pass the wrapped value (or a pointer to one, or a `validation.Sometimes` field) directly in `db.Values` without wrapping it in `db.NewJSON`. To update a single nested key in place without replacing the entire JSON document, use arrow notation (`column->key`) in [`model.Update`](#updating-models). Calling `model.Update` writes the change in SQL and reloads the column on the struct, while calling `Update` on a query updates all matching rows in a single statement: -->
+`model.Create`은 값을 JSON으로 직렬화하며, 모델을 읽을 때는 해당 값을 `user.Preferences.V`로 디코딩합니다. `model.Update`, `model.Query[T]().Update`, `model.FirstOrCreate`, `model.UpdateOrCreate`에서는 래핑된 값이나 그 값에 대한 포인터 또는 `validation.Sometimes` 필드를 `db.NewJSON`로 감싸지 않고 `db.Values`에 직접 전달할 수 있습니다. 전체 JSON 문서를 교체하지 않고 중첩된 키 하나를 제자리에서 업데이트하려면 [`model.Update`](#updating-models)에서 화살표 표기법(`column->key`)을 사용합니다. `model.Update`을 호출하면 SQL로 변경 사항을 기록하고 구조체의 컬럼을 다시 로드하는 반면, 쿼리에서 `Update`을 호출하면 일치하는 모든 행을 단일 명령문으로 업데이트합니다:
 
 ```go
 err := model.Update(r, &user, db.Values{"preferences->theme": "dark"})
@@ -376,6 +398,8 @@ type Money struct {
 }
 
 type Order struct {
+	model.Model
+
 	ID       int64 `json:"id"`
 	Total    Money `json:"total" db:",embed"`
 	Refunded Money `json:"refunded" db:"refund,embed"`
@@ -678,13 +702,14 @@ func By(userID int64) func(*model.Builder[Post]) *model.Builder[Post] {
 }
 ```
 
-<!-- To apply a clause conditionally based on runtime input, use `When`: -->
-런타임 입력에 따라 조건부로 절을 적용하려면 `When`을 사용하세요.
+<!-- Use [`WhereContainsIf`](queries.md#conditional-clauses) to search titles only when the visitor enters a search term. Laravel treats `%` and `_` as ordinary characters. To apply several clauses together, use `When`: -->
+방문자가 검색어를 입력한 경우에만 제목을 검색하려면 [`WhereContainsIf`](queries.md#conditional-clauses)을 사용합니다. Laravel은 `%`과 `_`를 일반 문자로 취급합니다. 여러 절을 함께 적용하려면 `When`을 사용합니다:
 
 ```go
 posts, err := model.Query[models.Post]().
-	When(search != "", func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
-		return q.WhereLike("title", "%"+search+"%", false)
+	WhereContainsIf(search != "", "title", search).
+	When(publishedOnly, func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
+		return q.WhereNotNull("published_at").Latest("published_at")
 	}).
 	Get(r)
 ```
@@ -738,11 +763,11 @@ posts, err := model.Query[models.Post]().
 	Get(r)
 ```
 
-<!-- `Latest` and `Oldest` sort by a timestamp column in descending or ascending order: -->
-`Latest`와 `Oldest`는 타임스탬프 컬럼을 각각 내림차순과 오름차순으로 정렬합니다.
+<!-- `Latest()` and `Oldest()` sort by `created_at`, newest or oldest first. To sort by another column, pass its name, as in `Latest("published_at")`: -->
+`Latest()`과 `Oldest()`은 `created_at`를 기준으로 각각 최신순 또는 오래된순으로 정렬합니다. 다른 컬럼을 기준으로 정렬하려면 `Latest("published_at")`처럼 컬럼 이름을 전달합니다:
 
 ```go
-posts, err := model.Query[models.Post]().Latest("created_at").Limit(10).Get(r)
+posts, err := model.Query[models.Post]().Latest().Limit(10).Get(r)
 ```
 
 <!-- To order models by a value from another table (for example, sorting users by their most recent login), pass a scalar [`db.Table`](queries.md) subquery to `OrderBySub` or `OrderBySubDesc`: -->
@@ -766,7 +791,11 @@ users, err := model.Query[models.User]().OrderBySubDesc(lastLogin).Get(r)
 // models/ticket.go
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 type Priority string
 
@@ -778,6 +807,8 @@ const (
 )
 
 type Ticket struct {
+	model.Model
+
 	ID        int64     `json:"id"`
 	Priority  Priority  `json:"priority"`
 	CreatedAt time.Time `json:"created_at"`
@@ -813,15 +844,18 @@ for _, comment := range post.Comments {
 }
 ```
 
-<!-- `model.Is` compares primary keys and ignores in-memory field changes, returning `false` when either pointer is `nil` or either model has a zero ID. To compare field values in tests, use `==` or `cmp.Diff`. -->
-`model.Is`는 기본 키를 비교하고 메모리의 필드 변경 사항은 무시합니다. 어느 포인터든 `nil`이거나 어느 모델이든 ID가 제로 값이면 `false`를 반환합니다. 테스트에서 필드 값을 비교하려면 `==` 또는 `cmp.Diff`를 사용하세요.
+<!-- `model.Is` compares the primary keys and the database connections that returned the records. For example, a user from your archive database and a user from your main database may both have an ID of `1`. Laravel treats them as different users. A transaction and its parent connection count as the same connection. -->
+`model.Is`은 기본 키와 레코드를 반환한 데이터베이스 연결을 비교합니다. 예를 들어 아카이브 데이터베이스의 사용자와 주 데이터베이스의 사용자가 모두 `1`이라는 ID를 가질 수 있습니다. Laravel은 이들을 서로 다른 사용자로 취급합니다. 트랜잭션과 그 부모 연결은 동일한 연결로 간주합니다.
+
+<!-- Changing a field such as `Name` doesn't affect the comparison. `model.Is` returns `false` if either pointer is `nil`, either ID is zero, or only one model has a recorded connection. The connection you pass through the context still determines where subsequent queries run. -->
+`Name`과 같은 필드를 변경해도 비교에는 영향을 주지 않습니다. 포인터 중 하나가 `nil`이거나, ID 중 하나가 0이거나, 한 모델에만 연결이 기록된 경우 `model.Is`은 `false`를 반환합니다. 컨텍스트를 통해 전달한 연결은 이후 쿼리가 실행되는 위치를 계속 결정합니다.
 
 <a name="finding-a-model-from-a-route"></a>
 <!-- ## Finding a model from a route -->
 ## Finding a model from a route
 
-<!-- For routes that reference a model by key (like `/posts/{post}`), `model.FromRoute` parses the route parameter and loads the matching record: -->
-키로 모델을 참조하는 라우트(예: `/posts/{post}`)에서는 `model.FromRoute`이 라우트 매개변수를 파싱하고 일치하는 레코드를 불러옵니다:
+<!-- `model.FromRoute` uses the snake-case name of the model type as the route parameter. For example, `BlogPost` reads `{blog_post}`. Here's how to load a `Post` from `/posts/{post}`: -->
+`model.FromRoute`은 모델 타입의 스네이크 케이스 이름을 라우트 파라미터로 사용합니다. 예를 들어 `BlogPost`은 `{blog_post}`를 읽습니다. 다음은 `/posts/{post}`에서 `Post`을 불러오는 방법입니다.
 
 ```go
 // routes/web.go
@@ -830,7 +864,7 @@ route.Get("/posts/{post}", posts.Show).Name("posts.show")
 
 ```go
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -838,6 +872,9 @@ func Show(r *web.Request) *web.Response {
 	return inertia.Render("Posts/Show", inertia.Props{"post": post})
 }
 ```
+
+<!-- If the parameter has another name, pass it explicitly, as in `model.FromRoute[models.Post](r, "article")` for `/articles/{article}`. -->
+파라미터의 이름이 다르면 `/articles/{article}`에 대해 `model.FromRoute[models.Post](r, "article")`과 같이 명시적으로 전달합니다.
 
 <!-- `FromRoute` parses the parameter into the type of the model's `ID` field and returns `*db.NotFoundError` (a `404` response) when parsing fails or no row matches. When you already have a typed key (like `post.UserID`), call `model.Find` directly: -->
 `FromRoute`는 매개변수를 모델의 `ID` 필드 타입으로 파싱하고, 파싱에 실패하거나 일치하는 행이 없으면 `*db.NotFoundError`(`404` 응답)를 반환합니다. 이미 타입이 지정된 키(예: `post.UserID`)가 있다면 `model.Find`를 직접 호출하세요:
@@ -862,7 +899,7 @@ func (Post) RouteKeyName() string { return "slug" }
 모델을 전달하면 URL 생성에서 `RouteKeyName`을 자동으로 반영합니다.
 
 ```go
-return web.RedirectRoute("posts.show", "post", &post) // /posts/hello-world
+return web.RedirectRoute("posts.show", &post) // /posts/hello-world
 ```
 
 <!-- To bind by another column on a single route while keeping `id` elsewhere, name the column after a colon in the route path: -->
@@ -879,7 +916,7 @@ route.Get("/blog/{post:slug}", posts.Show).Name("blog.show")
 ```go
 post, err := model.FromRouteBy[models.Post](r, "post", "slug")
 
-post, err = model.Query[models.Post]().Scope(models.Published).FromRoute(r, "post")
+post, err = model.Query[models.Post]().Scope(models.Published).FromRoute(r)
 ```
 
 <a name="nested-models"></a>
@@ -891,12 +928,12 @@ post, err = model.Query[models.Post]().Scope(models.Published).FromRoute(r, "pos
 
 ```go
 func Show(r *web.Request) *web.Response {
-	user, err := model.FromRoute[models.User](r, "user")
+	user, err := model.FromRoute[models.User](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	post, err := model.Related[models.Post](&user, "posts").FromRoute(r, "post")
+	post, err := model.Related[models.Post](&user).FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -904,6 +941,9 @@ func Show(r *web.Request) *web.Response {
 	return inertia.Render("Posts/Show", inertia.Props{"user": user, "post": post})
 }
 ```
+
+<!-- If `User` has more than one relationship to `Post`, pass the relationship name to `Related`. You may also name the route parameter explicitly. For example, `model.Related[models.Post](&user, "published_posts").FromRoute(r, "article")` looks up `{article}` among the user's published posts. -->
+`User`에 `Post`에 대한 연관관계가 둘 이상 있으면 연관관계 이름을 `Related`에 전달합니다. 라우트 파라미터의 이름도 명시적으로 지정할 수 있습니다. 예를 들어 `model.Related[models.Post](&user, "published_posts").FromRoute(r, "article")`은 사용자가 게시한 게시물 중에서 `{article}`를 조회합니다.
 
 <!-- This works across `belongs_to_many` relationships too (for example, `/teams/{team}/members/{user}`), matching only members of that team. -->
 이는 `belongs_to_many` 관계에서도 작동하며(예: `/teams/{team}/members/{user}`), 해당 팀의 구성원만 일치하는 대상으로 찾습니다.
@@ -921,7 +961,7 @@ if err := model.Create(r, &post); err != nil {
 	return web.Fail(err)
 }
 
-return web.RedirectRoute("posts.show", "post", &post)
+return web.RedirectRoute("posts.show", &post)
 ```
 
 <!-- When an insert violates a unique constraint (like a duplicate email address), `db.IsUniqueViolation(err)` returns `true` so you can return a friendly validation error instead of failing the request. -->
@@ -969,7 +1009,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", &post)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
@@ -1011,6 +1051,8 @@ if err := model.CreateMany(r, posts); err != nil {
 ```go
 // models/tag.go
 type Tag struct {
+	model.Model
+
 	ID        int64     `json:"id"`
 	Slug      string    `json:"slug"`
 	Name      string    `json:"name"`
@@ -1118,7 +1160,7 @@ import (
 )
 
 func Update(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -1132,7 +1174,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("posts.show", "post", &post)
+	return web.RedirectRoute("posts.show", &post)
 }
 ```
 
@@ -1301,7 +1343,7 @@ stored, err := model.Fresh(r, &post)
 
 ```go
 func Destroy(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -1337,7 +1379,7 @@ deleted, err := model.Query[models.Post]().WhereNull("published_at").Delete(r)
 
 ```go
 func Vote(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -1374,6 +1416,8 @@ func Vote(r *web.Request) *web.Response {
 ```go
 // models/user.go
 type User struct {
+	model.Model
+
 	ID            int64     `json:"id"`
 	Name          string    `json:"name"`
 	Email         string    `json:"email"`
@@ -1397,7 +1441,7 @@ type PublicProfile struct {
 }
 
 func Show(r *web.Request) *web.Response {
-	user, err := model.FromRoute[models.User](r, "user")
+	user, err := model.FromRoute[models.User](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -1424,11 +1468,14 @@ import (
 	"time"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 )
 
 var ErrLocked = errors.New("the article is locked")
 
 type Article struct {
+	model.Model
+
 	ID        int64     `json:"id"`
 	Title     string    `json:"title"`
 	Slug      string    `json:"slug"`
@@ -1609,7 +1656,7 @@ func users(ctx context.Context) error {
 func TestUsersCanDeleteTheirPosts(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
-	post := client.Create(factories.Post.For("user", user))
+	post := client.Create(factories.Post.For(user))
 
 	client.ActingAs(&user).Delete(fmt.Sprintf("/posts/%d", post.ID)).AssertRedirect("/posts")
 

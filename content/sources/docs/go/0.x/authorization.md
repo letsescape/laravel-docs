@@ -231,7 +231,7 @@ func DeletePost(post *models.Post) auth.Ability[models.User] {
 			return auth.Deny("You do not own this post.")
 		}
 
-		commented, err := model.Query[models.Comment]().Where("post_id", "=", post.ID).Exists(ctx)
+		commented, err := model.Query[models.Comment]().WhereEq("post_id", post.ID).Exists(ctx)
 		if err != nil {
 			return err
 		}
@@ -268,7 +268,7 @@ import (
 )
 
 func Edit(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -281,7 +281,7 @@ func Edit(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -356,7 +356,7 @@ type UpdatePost struct {
 }
 
 func (UpdatePost) Authorize(r *web.Request) error {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return err
 	}
@@ -399,7 +399,7 @@ func CreateProject() auth.Ability[models.Team] {
 
 ```go
 func Store(r *web.Request) *web.Response {
-	team, err := model.FromRoute[models.Team](r, "team")
+	team, err := model.FromRoute[models.Team](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -445,28 +445,19 @@ In a server-rendered [view](views.md), pass the ability to the `can` function wh
 <a name="sharing-abilities-with-inertia"></a>
 ### With Inertia
 
-With [Inertia](inertia.md), check the abilities in your handler and pass the results as props:
+To show only the buttons a user may use, pass each ability's `Allowed` method as a [lazy Inertia prop](inertia.md#lazy-deferred-and-other-props). Inertia calls the method only when the page requests the prop, so a partial reload of `post` skips both checks:
 
 ```go
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	canUpdate, err := auth.Can(r, policies.UpdatePost(&post))
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	canDelete, err := auth.Can(r, policies.DeletePost(&post))
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	return inertia.Render("Posts/Show", inertia.Props{
-		"post": post,
-		"can":  map[string]bool{"update": canUpdate, "delete": canDelete},
+		"post":       post,
+		"can.update": policies.UpdatePost(&post).Allowed,
+		"can.delete": policies.DeletePost(&post).Allowed,
 	})
 }
 ```
@@ -475,15 +466,10 @@ For abilities that every page needs, such as whether the user may create posts, 
 
 ```go
 func share(r *web.Request) (inertia.Props, error) {
-	canCreatePosts, err := auth.Can(r, policies.CreatePost())
-	if err != nil {
-		return nil, err
-	}
-
 	return inertia.Props{
 		"name":                         config.From(r).App.Name,
 		"auth.user":                    models.CurrentUser(r),
-		"auth.permissions.post.create": canCreatePosts,
+		"auth.permissions.post.create": policies.CreatePost().Allowed,
 	}, nil
 }
 ```

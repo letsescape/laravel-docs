@@ -18,9 +18,13 @@
     - [Redirecting guests](#redirecting-guests)
     - [Pages for guests only](#pages-for-guests-only)
 - [Logging out](#logging-out)
+    - [Logging out the current device](#logging-out-the-current-device)
     - [Logging out other devices](#logging-out-other-devices)
 - [Changing a password](#changing-a-password)
 - [Stateless authentication](#stateless-authentication)
+    - [Fallback guards](#fallback-guards)
+    - [Optional authentication](#optional-authentication)
+- [Events](#events)
 - [Testing](#testing)
 
 <a name="introduction"></a>
@@ -176,7 +180,7 @@ func (Users) Find(ctx context.Context, id string) (*User, error) {
 }
 
 func (Users) FindForLogin(ctx context.Context, email string) (*User, error) {
-	user, err := model.Query[User]().WhereNull("suspended_at").Where("email", "=", email).First(ctx)
+	user, err := model.Query[User]().WhereNull("suspended_at").WhereEq("email", email).First(ctx)
 
 	return auth.Found(&user, err)
 }
@@ -297,16 +301,13 @@ Laravelはbcryptでパスワードをハッシュ化します。`BCRYPT_ROUNDS`�
 <!-- ### Throttling login attempts -->
 ### Throttling login attempts
 
-<!-- Throttle your login handler so an attacker can't try thousands of passwords a minute. To count only failed attempts and clear the counter once the user signs in, check the [rate limit](rate-limiting.md#counting-only-some-attempts) before calling `auth.Attempt` and call `rate.Hit` only on failure: -->
-攻撃者が1分間に何千ものパスワードを試せないように、ログインハンドラのリクエスト頻度を制限してください。失敗した試行だけを数え、ログイン成功時にカウンタをクリアするには、`auth.Attempt`の前に[rate limit](rate-limiting.md#counting-only-some-attempts)を確認し、失敗時だけ`rate.Hit`を呼び出してください。
+<!-- To limit how often someone can try a password, use `auth.AttemptThrottled` in place of `auth.Attempt`. Pass a [rate limit](rate-limiting.md#limiting-your-own-code) as the last argument. For example, this handler allows five attempts per minute for each email address from the same client network. Laravel counts attempts by IPv4 address or IPv6 `/64` network: -->
+パスワードを試行できる頻度を制限するには、`auth.Attempt`の代わりに`auth.AttemptThrottled`を使用します。最後の引数に[rate limit](rate-limiting.md#limiting-your-own-code)を渡します。たとえば、次のハンドラは、同じクライアントネットワークからの各メールアドレスにつき、1分間に5回の試行を許可します。LaravelはIPv4アドレスまたはIPv6 `/64`ネットワークごとに試行をカウントします。
 
 ```go
 package sessions
 
 import (
-	"errors"
-	"strings"
-
 	"go.laravel.com/auth"
 	"go.laravel.com/rate"
 	"go.laravel.com/web"
@@ -318,28 +319,26 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	limit := rate.PerMinute(5)
-	key := "login:" + strings.ToLower(form.Email) + "|" + r.IP()
-
-	if _, err := rate.Check(r, key, limit); err != nil {
-		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
-			return web.Fail(tooMany.On("email", "Too many login attempts. Please try again later."))
-		}
-
+	err = auth.AttemptThrottled(
+		r,
+		form.Email,
+		form.Password,
+		form.Remember,
+		rate.PerMinute(5),
+	)
+	if err != nil {
 		return web.Fail(err)
 	}
-
-	if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil {
-		_, _ = rate.Hit(r, key, limit)
-
-		return web.Fail(err)
-	}
-
-	_ = rate.Clear(r, key)
 
 	return auth.RedirectIntendedRoute("dashboard")
 }
 ```
+
+<!-- Laravel counts each attempt before checking the password and clears the count when the user signs in. The count ignores capitalization, accents, and surrounding spaces in the login, but your user provider receives the login as you passed it. If the user reaches the limit, the next attempt returns a validation error on the login field telling them how many seconds to wait. -->
+Laravelはパスワードを確認する前に各試行をカウントし、ユーザーがサインインするとカウントをクリアします。カウント時にはログイン情報の大文字と小文字、アクセント、前後の空白は区別されませんが、ユーザープロバイダには渡したままのログイン情報が渡されます。ユーザーが上限に達すると、次の試行では、何秒待つ必要があるかを知らせるバリデーションエラーがログインフィールドに返されます。
+
+<!-- If you'd like to choose your own rate limit key or error message, use `auth.Attempt` with [`rate.Attempt` and `rate.Clear`](rate-limiting.md#clearing-attempts). -->
+独自のレート制限キーやエラーメッセージを指定する場合は、`auth.Attempt`を[`rate.Attempt` and `rate.Clear`](rate-limiting.md#clearing-attempts)と組み合わせて使用します。
 
 <a name="remembering-users"></a>
 <!-- ### Remembering users -->
@@ -357,18 +356,37 @@ if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil 
 <!-- A remembered user gets an encrypted cookie, `remember_web`, that lasts 400 days. After their session expires, the cookie logs them in again on their next visit. -->
 ログイン状態の保持を選択したユーザーには、400日間有効な暗号化された`remember_web`クッキーを発行します。セッションが切れた後は、次の訪問時にこのクッキーで再度ログインします。
 
+<!-- To check whether the remember cookie signed the user in on this request, call `auth.ViaRemember`. Once the browser uses the new session, `auth.ViaRemember` returns `false` even if the browser still sends the cookie: -->
+このリクエストでremember Cookieによってユーザーがサインインしたかどうかを確認するには、`auth.ViaRemember`を呼び出します。ブラウザが新しいセッションを使用し始めると、Cookieを引き続き送信していても、`auth.ViaRemember`は`false`を返します。
+
+```go
+if auth.ViaRemember(r) {
+	// The remember cookie signed the user in...
+}
+```
+
+<!-- If your application needs remembered logins to expire sooner, set `RememberFor` on `auth.Session` in `bootstrap/app.go`: -->
+アプリケーションでログイン状態の保持期間を短くする必要がある場合は、`bootstrap/app.go`の`auth.Session`に`RememberFor`を設定します。
+
+```go
+Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+	m.Web.Append(auth.Session[models.User]{RememberFor: 30 * 24 * time.Hour})
+},
+```
+
 <a name="logging-in-a-user-you-already-have"></a>
 <!-- ### Logging in a user you already have -->
 ### Logging in a user you already have
 
-<!-- To log in a user without checking a password (for example, right after registration), pass them to `auth.Login`. The last argument says whether to remember them: -->
-パスワードを確認せずにユーザーをログインさせるには（たとえば登録直後など）、そのユーザーを `auth.Login` に渡します。最後の引数は、ログイン状態を記憶するかどうかを指定します。
+<!-- To log in a user without checking a password, pass them to `auth.Login`. The last argument says whether to remember them. For example, a registration handler may dispatch the [`Registered` event](#events) after creating the account, then log the new user in: -->
+パスワードを確認せずにユーザーをログインさせるには、そのユーザーを`auth.Login`に渡します。最後の引数は、ログイン状態を保持するかどうかを指定します。たとえば、登録ハンドラはアカウントを作成した後に[`Registered` event](#events)をディスパッチし、新しいユーザーをログインさせることができます。
 
 ```go
 package registrations
 
 import (
 	"go.laravel.com/auth"
+	"go.laravel.com/event"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -408,6 +426,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if err := event.Dispatch(r, auth.Registered[models.User]{User: user}); err != nil {
+		return web.Fail(err)
+	}
+
 	if err := auth.Login(r, &user, false); err != nil {
 		return web.Fail(err)
 	}
@@ -426,8 +448,8 @@ PostgreSQLとSQLiteでは、テキストの比較で大文字と小文字を区�
 <!-- ### Handling a failed login yourself -->
 ### Handling a failed login yourself
 
-<!-- `Attempt` calls `auth.Validate`, then `auth.Login`. When you'd like to decide what a failed login does, call both functions yourself. `Validate` returns the user whose email and password match, without logging them in, or nil. -->
-`Attempt`は`auth.Validate`を呼び出してから`auth.Login`を呼び出します。ログイン失敗時の動作を自分で決めたい場合は、両方の関数を直接呼び出してください。`Validate`はログインせずに、メールアドレスとパスワードが一致するユーザー、またはnilを返します。
+<!-- If you'd like to decide what a failed login does, call `auth.Validate` and `auth.Login` separately. `Validate` returns the user whose email and password match, without logging them in, or nil. Only `auth.Attempt` and `auth.AttemptThrottled` dispatch the `LoginFailed` event. -->
+ログインに失敗したときの処理を自分で決める場合は、`auth.Validate`と`auth.Login`を別々に呼び出します。`Validate`は、メールアドレスとパスワードが一致するユーザーをログインさせずに返すか、nilを返します。`LoginFailed`イベントをディスパッチするのは、`auth.Attempt`と`auth.AttemptThrottled`だけです。
 
 <!-- For example, say your `users` table has a nullable `suspended_at` column, which your `User` holds in a `SuspendedAt *time.Time` field. This handler, for the `Login` form [above](#attempting-a-login), logs failed attempts and tells suspended users why they can't log in: -->
 たとえば、`users`テーブルにNULLを許容する`suspended_at`カラムがあり、`User`がそれを`SuspendedAt *time.Time`フィールドに保持するとします。[above](#attempting-a-login)の`Login`フォーム用の次のハンドラは、失敗した試行をログに記録し、停止中のユーザーにログインできない理由を知らせます。
@@ -664,6 +686,19 @@ m.Web.Append(inertia.Middleware{
 })
 ```
 
+<a name="logging-out-the-current-device"></a>
+<!-- ### Logging out the current device -->
+### Logging out the current device
+
+<!-- To log the user out of the current device only, call `auth.LogoutCurrentDevice`. Like `auth.Logout`, it clears the session, gives the session a new ID and CSRF token, and removes this browser's "remember me" cookie, but the user's "remember me" cookies on their other devices keep working: -->
+現在のデバイスからのみユーザーをログアウトさせるには、`auth.LogoutCurrentDevice`を呼び出します。`auth.Logout`と同様に、セッションをクリアし、セッションに新しいIDとCSRFトークンを付与して、このブラウザのログイン状態を保持するCookieを削除しますが、ユーザーの他のデバイスにあるログイン状態を保持するCookieは引き続き機能します。
+
+```go
+if err := auth.LogoutCurrentDevice(r); err != nil {
+	return web.Fail(err)
+}
+```
+
 <a name="logging-out-other-devices"></a>
 <!-- ### Logging out other devices -->
 ### Logging out other devices
@@ -796,7 +831,7 @@ func User(r *web.Request) (*models.User, error) {
 	}
 	sum := sha256.Sum256([]byte(token))
 
-	user, err := model.Query[models.User]().Where("api_token", "=", hex.EncodeToString(sum[:])).First(r)
+	user, err := model.Query[models.User]().WhereEq("api_token", hex.EncodeToString(sum[:])).First(r)
 
 	return auth.Found(&user, err)
 }
@@ -820,8 +855,113 @@ func Me(r *web.Request) *web.Response {
 }
 ```
 
-<!-- A request guard needs no session, so it works on routes in the `api` group. Because there's no session there, `Attempt`, `Login`, `Logout`, and `UpdatePassword` return an error on those routes. -->
-リクエストガードにはセッションが不要なため、`api`グループのルートで動作します。そこにはセッションがないため、`Attempt`、`Login`、`Logout`、`UpdatePassword`はエラーを返します。
+<!-- A request guard needs no session, so it works on routes in the `api` group. Because there's no session there, `Attempt`, `Login`, `Logout`, `LogoutCurrentDevice`, and `UpdatePassword` return an error on those routes. -->
+リクエストガードはセッションを必要としないため、`api` グループのルートで動作します。これらのルートにはセッションがないため、`Attempt`、`Login`、`Logout`、`LogoutCurrentDevice`、`UpdatePassword` はエラーを返します。
+
+<a name="fallback-guards"></a>
+<!-- ### Fallback guards -->
+### Fallback guards
+
+<!-- To accept more than one request guard on the same route, chain `.Or`. Laravel tries the guards in order and uses the first user found: -->
+同じルートで複数のリクエストガードを受け入れるには、`.Or` をチェーンします。Laravel はガードを順に試し、最初に見つかったユーザーを使用します。
+
+```go
+route.Middleware(auth.Via(apitokens.User).Or(devicetokens.User)).
+	Get("/items", items.Index)
+```
+
+<!-- To fall back to the session guard when no request guard matches, chain `.OrSession()`. Because session fallback reads the session, use it on routes that run `auth.Session`, such as routes in the `web` group. Note that on `web` routes, `ValidateCSRFToken` runs before route middleware, so state-changing (`POST`, `PUT`, `PATCH`, `DELETE`) requests from non-browser token clients need CSRF handling or a separate stateless `api` route: -->
+どのリクエストガードにも一致しない場合にセッションガードにフォールバックするには、`.OrSession()` をチェーンします。セッションへのフォールバックはセッションを読み取るため、`web` グループのルートなど、`auth.Session` を実行するルートで使用してください。`web` ルートでは、`ValidateCSRFToken` がルートミドルウェアより先に実行されるため、ブラウザ以外のトークンクライアントからの状態を変更するリクエスト（`POST`、`PUT`、`PATCH`、`DELETE`）には、CSRF の処理または別のステートレスな `api` ルートが必要です。
+
+```go
+route.Middleware(auth.Via(apitokens.User).OrSession()).
+	Get("/me", users.Me)
+```
+
+<a name="optional-authentication"></a>
+<!-- ### Optional authentication -->
+### Optional authentication
+
+<!-- To allow guests through on a public route that tailors its response when a credential is present, chain `.Optional()`. On stateless routes, `r.User` and `auth.User` then return `nil` for guests instead of panicking for lack of authentication middleware. Without `.OrSession()`, `.Optional()` ignores session cookies even on `web` routes; chain `.OrSession().Optional()` (in either order) to try the request guard, then the session guard, and still allow guests: -->
+認証情報がある場合にレスポンスを調整する公開ルートでゲストのアクセスを許可するには、`.Optional()` をチェーンします。ステートレスなルートでは、`r.User` と `auth.User` は、認証ミドルウェアがないためにパニックを起こす代わりに、ゲストに対して `nil` を返します。`.OrSession()` がない場合、`.Optional()` は `web` ルートでもセッション Cookie を無視します。リクエストガード、セッションガードの順に試し、それでもゲストを許可するには、`.OrSession().Optional()` をチェーンします（順序はどちらでも構いません）。
+
+```go
+// Bearer token or guest (stateless API route)...
+route.Middleware(auth.Via(apitokens.User).Optional()).
+	Get("/posts", posts.Index)
+
+// Bearer token, browser session, or guest (web route)...
+route.Middleware(auth.Via(apitokens.User).OrSession().Optional()).
+	Get("/feed", feed.Index)
+```
+
+<a name="events"></a>
+<!-- ## Events -->
+## Events
+
+<!-- You may want to record when a user logs in or notify them when they reset their password. For example, to log each sign-in without recording every request the user makes, [register a listener](events.md#registering-listeners) for `auth.LoggedIn[models.User]` in `listeners/listeners.go`: -->
+ユーザーがログインした日時を記録したり、パスワードをリセットしたときに通知したりすることができます。例えば、ユーザーが行うすべてのリクエストを記録せずに各サインインをログに記録するには、`listeners/listeners.go` で `auth.LoggedIn[models.User]` に対して [register a listener](events.md#registering-listeners)：
+
+```go
+package listeners
+
+import (
+	"context"
+	"log/slog"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/auth"
+
+	"app/models"
+)
+
+var All = []laravel.Listener{
+	laravel.Listen(func(ctx context.Context, e auth.LoggedIn[models.User]) error {
+		slog.InfoContext(ctx, "User logged in", "user_id", e.User.ID)
+
+		return nil
+	}),
+}
+```
+
+<!-- Laravel provides the following events in the `auth` package. For events that carry a user, replace `U` with your user type: -->
+Laravel は `auth` パッケージで以下のイベントを提供しています。ユーザーを含むイベントでは、`U` を使用するユーザー型に置き換えてください。
+
+<!--
+| Event | When it fires |
+| --- | --- |
+| `Registered[U]` | Your [registration handler](#logging-in-a-user-you-already-have) dispatches this event after creating the account. |
+| `LoginThrottled` | `AttemptThrottled` blocks an attempt before checking the credentials. |
+| `AttemptingLogin` | `Attempt` or `AttemptThrottled` is about to check the credentials. |
+| `CredentialsValidated[U]` | A login attempt or `Validate` accepts the credentials, before login. |
+| `LoginFailed[U]` | A login attempt fails because the credentials are wrong. `User` is nil if no account matches the login. |
+| `LoggedIn[U]` | A login attempt succeeds, you call `Login`, or a remember cookie logs the user back in. |
+| `UserAuthenticated[U]` | A request loads the user from the session, or the user logs in through `Attempt`, `AttemptThrottled`, or `Login`. |
+| `LoggedOut[U]` | `Logout` signs the user out. |
+| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice` signs the user out, or a password change on another device invalidates this session. |
+| `OtherDevicesLoggedOut[U]` | `UpdatePassword` signs the user out of their other devices. |
+| `PasswordResetLinkSent[U]` | Laravel queues the reset email or your custom sender succeeds. |
+| `PasswordReset[U]` | `ResetPassword` changes the password using a valid reset token. |
+| `EmailVerified[U]` | `VerifyEmail` verifies a previously unverified address. |
+-->
+| イベント | 発生するタイミング |
+| --- | --- |
+| `Registered[U]` | [registration handler](#logging-in-a-user-you-already-have)がアカウントの作成後にこのイベントをディスパッチします。 |
+| `LoginThrottled` | `AttemptThrottled`が認証情報を確認する前に試行をブロックします。 |
+| `AttemptingLogin` | `Attempt`または`AttemptThrottled`が認証情報を確認する直前です。 |
+| `CredentialsValidated[U]` | ログインの試行または`Validate`が認証情報を受け入れた後、ログインする前です。 |
+| `LoginFailed[U]` | 認証情報が誤っているため、ログインの試行が失敗します。ログインに一致するアカウントがない場合、`User`はnilです。 |
+| `LoggedIn[U]` | ログインの試行が成功した場合、`Login`を呼び出した場合、またはログインを記憶するCookieによってユーザーが再ログインした場合です。 |
+| `UserAuthenticated[U]` | リクエストがセッションからユーザーを読み込んだ場合、またはユーザーが`Attempt`、`AttemptThrottled`、`Login`を通じてログインした場合です。 |
+| `LoggedOut[U]` | `Logout`がユーザーをログアウトします。 |
+| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice`がユーザーをログアウトするか、別のデバイスでのパスワード変更によりこのセッションが無効になります。 |
+| `OtherDevicesLoggedOut[U]` | `UpdatePassword`がユーザーを他のデバイスからログアウトさせます。 |
+| `PasswordResetLinkSent[U]` | Laravelがリセットメールをキューに追加するか、カスタム送信処理が成功します。 |
+| `PasswordReset[U]` | `ResetPassword`が有効なリセットトークンを使用してパスワードを変更します。 |
+| `EmailVerified[U]` | `VerifyEmail`がそれまで未確認だったアドレスを確認します。 |
+
+<!-- When Laravel dispatches an authentication event automatically, it reports listener errors and panics without interrupting authentication. Events you dispatch yourself, such as `Registered`, follow the usual [error handling rules](events.md#failures). -->
+Laravelが認証イベントを自動的にディスパッチすると、認証を中断せずにリスナのエラーとパニックを報告します。`Registered`のように自分でディスパッチするイベントは、通常の[error handling rules](events.md#failures)に従います。
 
 <a name="testing"></a>
 <!-- ## Testing -->

@@ -4,6 +4,8 @@
 - [Creating a package](#creating-a-package)
 - [The Register method](#the-register-method)
     - [What a package can add](#what-a-package-can-add)
+    - [Registering additional packages](#registering-additional-packages)
+    - [Custom registrar builders](#custom-registrar-builders)
 - [Installing a package](#installing-a-package)
     - [Adding the module](#adding-the-module)
     - [Listing the package](#listing-the-package)
@@ -90,6 +92,7 @@ Inside `Register`, the `*laravel.Registrar` has a method for each of the options
 | Method | Adds | Counterpart in `laravel.Options` |
 | --- | --- | --- |
 | `Env()`, `Config()` | Nothing. They return the environment to read [your settings](#configuration) from, and the application's final configuration. | `Env`, `Config` |
+| `Packages` | [Additional packages](#registering-additional-packages) bundled with your package | `Packages` |
 | `Services` | The package's [services](#services), which its jobs and the application's handlers find through the context | `Services` |
 | `Web`, `API`, `Bare` | [Routes](#routes) in the web or API group, or bare routes without a prefix or group middleware | `Routes.Web`, `Routes.API`, `Routes.Bare` |
 | `Channels` | Who may subscribe to the package's [broadcast channels](#routes) | `Routes.Channels` |
@@ -109,6 +112,125 @@ Inside `Register`, the `*laravel.Registrar` has a method for each of the options
 | `SearchEngine` | A [search engine](search.md#custom-engines) that `SEARCH_ENGINE` selects | `SearchEngines` |
 
 When your package adds a store, give it a name of its own, like `vault`. An application then selects it with the same setting used for Laravel's built-in stores (for example, `CACHE_STORE=vault`).
+
+<a name="registering-additional-packages"></a>
+### Registering additional packages
+
+Large packages are often split into smaller packages by feature, or bundle supporting packages that an application shouldn't have to wire up one by one. For example, a monitoring package might split its health checks and uptime tracking into separate packages while exposing a single entry point for applications to install. You may register those child packages from your package's `Register` method with `app.Packages`:
+
+```go
+package monitoring
+
+import (
+	laravel "go.laravel.com"
+
+	"github.com/example/monitoring/health"
+	"github.com/example/monitoring/uptime"
+)
+
+type Monitoring struct{}
+
+func New() *Monitoring {
+	return &Monitoring{}
+}
+
+func (m *Monitoring) Register(app *laravel.Registrar) error {
+	app.Packages(health.New(), uptime.New())
+
+	return nil
+}
+```
+
+Consuming applications only need to list `monitoring.New()` in `bootstrap/app.go`. Laravel runs each added package's `Register` method right after its parent's, in the order listed, and attributes any startup errors to the failing child package. Child packages may register additional packages too. Each added package type runs at most once, so if two packages bundle the same shared package, or if the application already lists that package in `Options.Packages`, Laravel skips the duplicate.
+
+<a name="custom-registrar-builders"></a>
+### Custom registrar builders
+
+Sometimes you're building a package that other packages or the consuming application need to extend during startup. For example, a health-check package might let the application and other packages register their own checks, as Laravel lets packages add routes through `app.Web` or commands through `app.Commands`.
+
+Inside `Register` or `Options.Register`, calling `laravel.Builder[T](app)` returns a mutable `*T`, allocating `new(T)` on the first call. Wrap `laravel.Builder` in a helper function alongside your package's `From` helper so callers have a clean API:
+
+```go
+package health
+
+import (
+	"context"
+
+	laravel "go.laravel.com"
+)
+
+type Check struct {
+	Name string
+	Run  func() bool
+}
+
+type Checks struct {
+	checks []Check
+}
+
+func (c *Checks) Add(name string, run func() bool) *Checks {
+	c.checks = append(c.checks, Check{Name: name, Run: run})
+
+	return c
+}
+
+func (c *Checks) Failing() []string {
+	var failed []string
+	for _, check := range c.checks {
+		if !check.Run() {
+			failed = append(failed, check.Name)
+		}
+	}
+
+	return failed
+}
+
+// For returns the application's Checks builder during startup registration...
+func For(app *laravel.Registrar) *Checks {
+	return laravel.Builder[Checks](app)
+}
+
+// From returns the registered Checks from ctx...
+func From(ctx context.Context) *Checks {
+	return laravel.ServicesOf[*Checks](ctx)
+}
+```
+
+Other packages and consuming applications can call `health.For(app)` inside their `Register` method or `Options.Register` callback:
+
+```go
+func (q *QueuePackage) Register(app *laravel.Registrar) error {
+	health.For(app).Add("queue", func() bool { return true })
+
+	return nil
+}
+```
+
+```go
+// bootstrap/app.go (in the consuming application)
+laravel.Options{
+	Register: func(app *laravel.Registrar) error {
+		health.For(app).Add("disk", func() bool { return true })
+
+		return nil
+	},
+}
+```
+
+Once every package and `Options.Register` callback has finished running, Laravel registers each builder as a service of type `*T` (unless `Options.Register` explicitly replaced `*T` with `app.Services`). Handlers, jobs, and commands can then retrieve it through your `From` helper:
+
+```go
+func Show(r *web.Request) *web.Response {
+	if len(health.From(r).Failing()) > 0 {
+		return web.Abort(http.StatusServiceUnavailable)
+	}
+
+	return web.Text("OK")
+}
+```
+
+> [!NOTE]
+> Laravel only registers a builder as a service if something calls `laravel.Builder[T](app)` during registration. Call `health.For(app)` inside your package's own `Register` method so `health.From(r)` still works when an application hasn't registered any checks.
 
 <a name="installing-a-package"></a>
 ## Installing a package
@@ -175,7 +297,7 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 	env := app.Env()
 	cfg := Config{
 		Header: env.Bool("INSPIRE_HEADER", true),
-		Quotes: strings.FieldsFunc(env.String("INSPIRE_QUOTES", ""), func(c rune) bool {
+		Quotes: strings.FieldsFunc(env.String("INSPIRE_QUOTES"), func(c rune) bool {
 			return c == '|'
 		}),
 	}

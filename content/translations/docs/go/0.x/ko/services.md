@@ -122,7 +122,7 @@ type Services struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		Billing: billing.NewClient(
-			env.String("STRIPE_KEY", ""),
+			env.String("STRIPE_KEY"),
 			env.String("BILLING_CURRENCY", "usd"),
 		),
 	}
@@ -136,8 +136,12 @@ func From(ctx context.Context) *Services {
 <!-- If an environment variable holds an invalid value, such as text where `env.Int` expects a number, Laravel stops at startup and lists the problem. To learn more about reading typed variables from `env`, check out the configuration guide's section on [your own settings](configuration.md#your-own-settings). -->
 `env.Int`가 숫자를 기대하는데 텍스트가 있는 등 환경 변수 값이 유효하지 않으면 Laravel은 시작을 중단하고 문제를 표시합니다. `env`에서 타입이 있는 변수를 읽는 방법은 설정 가이드의 [your own settings](configuration.md#your-own-settings)를 참조하세요.
 
+<!--
 > [!NOTE]
-> `STRIPE_KEY` 같은 비밀 값은 `services.New`에서 빈 대체값을 주고 키 없이 실제로 클라이언트를 호출할 때 오류를 반환합니다. Laravel은 모든 콘솔 명령어에서 서비스를 구성하므로 `services.New`에서 실패하면 아직 `.env`가 없는 새 복제본에서 `laravel key:generate` 같은 명령어도 실행할 수 없습니다.
+> Read secrets with `env.String` in `services.New` and return an error when the client is called without a key. Laravel builds your services for every console command, so failing during `services.New` would stop commands such as `laravel key:generate` from running on a fresh clone with no `.env` file yet.
+-->
+> [!NOTE]
+> `services.New`에서 `env.String`로 시크릿을 읽고, 키 없이 클라이언트가 호출되면 오류를 반환합니다. Laravel은 모든 콘솔 명령어에 대해 서비스를 빌드하므로 `services.New` 중에 실패하면 아직 `.env` 파일이 없는 새 클론에서 `laravel key:generate` 같은 명령어를 실행할 수 없습니다.
 
 <a name="depending-on-other-services"></a>
 <!-- ### Depending on other services -->
@@ -149,10 +153,10 @@ func From(ctx context.Context) *Services {
 ```go
 // services/services.go
 func New(env *config.Env, app *laravel.App) Services {
-	taxCalculator := tax.NewCalculator(env.String("TAX_API_KEY", ""))
+	taxCalculator := tax.NewCalculator(env.String("TAX_API_KEY"))
 
 	billingClient := billing.NewClient(
-		env.String("STRIPE_KEY", ""),
+		env.String("STRIPE_KEY"),
 		env.String("BILLING_CURRENCY", "usd"),
 		taxCalculator,
 	)
@@ -206,10 +210,10 @@ type Services struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		Billing: billing.NewClient(
-			env.String("STRIPE_KEY", ""),
+			env.String("STRIPE_KEY"),
 			env.String("BILLING_CURRENCY", "usd"),
 		),
-		Geocoder: geo.NewMapbox(env.String("MAPBOX_TOKEN", "")),
+		Geocoder: geo.NewMapbox(env.String("MAPBOX_TOKEN")),
 	}
 }
 ```
@@ -230,7 +234,7 @@ type Services struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		GitHub: httpclient.BaseURL("https://api.github.com").
-			Token(env.String("GITHUB_TOKEN", "")).
+			Token(env.String("GITHUB_TOKEN")).
 			AcceptJSON().
 			EnsureSuccessful(),
 	}

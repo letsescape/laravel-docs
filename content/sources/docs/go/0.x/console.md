@@ -4,6 +4,7 @@
 - [Writing commands](#writing-commands)
     - [Arguments and options](#arguments-and-options)
     - [Exit status](#exit-status)
+    - [Isolatable commands](#isolatable-commands)
 - [Registering commands](#registering-commands)
 - [Writing output](#writing-output)
     - [Styled text](#styled-text)
@@ -11,6 +12,7 @@
 - [Prompting for input](#prompting-for-input)
     - [Validating answers](#validating-answers)
     - [Menus](#menus)
+    - [Searching](#searching)
     - [Suggestions and multiline answers](#suggestions-and-multiline-answers)
     - [Running unattended](#running-unattended)
 - [Showing progress](#showing-progress)
@@ -173,6 +175,81 @@ if len(problems) > 0 {
 	c.Errorf("%d posts have broken links.", len(problems))
 
 	return console.Exit(3)
+}
+```
+
+<a name="isolatable-commands"></a>
+### Isolatable commands
+
+Sometimes you may want to ensure that only one instance of a command can run at a time. For example, if your nightly cleanup is still running, you may want to skip a second cleanup. To let callers run `posts:prune` in isolation, add an `Isolation` method to `PrunePosts`:
+
+```go
+func (*PrunePosts) Isolation([]string) console.Isolation {
+	return console.Isolation{}
+}
+```
+
+Laravel automatically adds an `--isolated` option to the command. You don't need to declare it in `Flags`. When you run the command with `--isolated`, Laravel tries to acquire an [atomic lock](cache.md#atomic-locks) using your application's default cache store:
+
+```shell
+laravel posts:prune --isolated
+```
+
+If another instance holds the lock, Laravel prints `The [posts:prune] command is already running.` and skips `Run`. Without `--isolated`, the command runs normally without checking or acquiring the lock.
+
+> [!WARNING]
+> To coordinate locks across processes or servers, configure each instance to use the same [cache store](cache.md#configuration) and prefix. New applications use the `database` store. You may also use `redis`. The `memory` store only coordinates runs within a single process.
+
+If you'd like the command to acquire the lock on every run without callers needing to pass `--isolated`, set `Always` to `true`:
+
+```go
+func (*PrunePosts) Isolation([]string) console.Isolation {
+	return console.Isolation{Always: true}
+}
+```
+
+<a name="customizing-the-exit-code"></a>
+#### Customizing the exit code
+
+By default, a command that Laravel skips because another instance holds the lock exits with status `0` (success). If a script or monitoring job needs to know that Laravel skipped the command, pass a custom exit code between `0` and `255`:
+
+```shell
+laravel posts:prune --isolated=12
+```
+
+<a name="lock-id"></a>
+#### Lock ID
+
+By default, Laravel uses the command's name for the lock, regardless of its arguments. Sometimes you may want to allow concurrent runs for different inputs. For example, you might let two teams import users at the same time while preventing duplicate imports for the same team.
+
+Laravel calls `Isolation` after parsing your flags and checking the required arguments. You may use the command's fields or the positional arguments passed to `Isolation` to choose the lock ID. For example, on a `users:import` command, use the required team ID as the lock ID:
+
+```go
+func (*ImportUsers) Arguments() []laravel.Argument {
+	return []laravel.Argument{
+		{Name: "TEAM", Description: "The team to import", Required: true},
+	}
+}
+
+func (*ImportUsers) Isolation(args []string) console.Isolation {
+	return console.Isolation{Always: true, ID: args[0]}
+}
+```
+
+<a name="lock-expiration"></a>
+#### Lock expiration
+
+Laravel releases the lock as soon as your command finishes, even if it returns an error. If the process stops before it can release the lock, the lock expires automatically after one hour.
+
+To change the expiration, set `ExpiresAfter` to a `time.Duration`. Choose a duration longer than the command's expected runtime, since another instance can start once the lock expires:
+
+```go
+func (*ImportUsers) Isolation(args []string) console.Isolation {
+	return console.Isolation{
+		Always:       true,
+		ID:           args[0],
+		ExpiresAfter: 15 * time.Minute,
+	}
 }
 ```
 
@@ -381,6 +458,18 @@ queue, err := c.Ask(ctx, "Which queue?", console.Default("default"))
 
 Each prompt takes the command's context, so if the person presses Ctrl+C during a prompt, the prompt returns the context's error. Returning that error exits the command with status 130 without reporting an error.
 
+For destructive commands that should pause before running in production, call `ConfirmToProceed` with your command's `--force` flag. When `APP_ENV` is `production` and `force` is `false`, Laravel warns that the application is in production and asks for confirmation with a default of no, returning `false` after printing `"Command cancelled."` if the user declines:
+
+```go
+ok, err := c.ConfirmToProceed(ctx, p.force)
+if err != nil {
+	return err
+}
+if !ok {
+	return console.Exit(1)
+}
+```
+
 <a name="validating-answers"></a>
 ### Validating answers
 
@@ -445,6 +534,47 @@ env, err := c.Select(ctx, "Which environment?", []console.Item[Environment]{
 ```
 
 `c.MultiSelect` does the same for several choices and returns their values. Defaults and validation functions take the items' values (like `Staging`) rather than their labels.
+
+<a name="searching"></a>
+### Searching
+
+A searchable menu filters choices that are already in memory, so picking one user from thousands would mean loading every user first. Use `c.Search` to query the options as the person types instead. Laravel calls your function with the current query, starting with an empty string when the prompt opens, and lists the `console.Item` results it returns. Like `c.Select`, `c.Search` returns the chosen item's `Value`:
+
+```go
+userID, err := c.Search(ctx, "Which user?", func(ctx context.Context, query string) ([]console.Item[int64], error) {
+	users, err := model.Query[models.User]().
+		WhereContains("name", query).
+		Limit(10).
+		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	items := make([]console.Item[int64], len(users))
+	for i, user := range users {
+		items[i] = console.Item[int64]{Value: user.ID, Label: user.Name, Hint: user.Email}
+	}
+
+	return items, nil
+}, console.Placeholder("Search by name..."))
+```
+
+Laravel waits for each search to finish before redrawing the prompt, so limit the result count and keep the query fast. If your search function returns an error, `c.Search` closes the prompt and returns that error. You may also pass `console.Hint` and `console.Validate` to guide the user or check the selected value before accepting it:
+
+```go
+userID, err := c.Search(ctx, "Which user?", findUsers,
+	console.Hint("Search by name or email."),
+	console.Validate(func(id int64) error {
+		if id == 1 {
+			return errors.New("That user is protected.")
+		}
+
+		return nil
+	}),
+)
+```
+
+Search prompts don't accept `console.Default`, so they fail when the command [runs unattended](#running-unattended). Accept the value as a flag or positional argument as well, and prompt only when it's omitted.
 
 <a name="suggestions-and-multiline-answers"></a>
 ### Suggestions and multiline answers
@@ -821,7 +951,16 @@ client.Command("user:create",
 ).AssertSuccessful()
 ```
 
-Answer a `MultiChoice` with the choices separated by commas (like `"admin, editor"`), a `Select` or `MultiSelect` with the items' labels (like `"Staging"`), and a multiline prompt with the lines joined by `\n`. The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`.
+Answer a `MultiChoice` with the choices separated by commas (like `"admin, editor"`), a `Select` or `MultiSelect` with the items' labels (like `"Staging"`), and a multiline prompt with the lines joined by `\n`. For `c.Search` prompts, pass `laraveltest.AnswerSearch` with the query to run and the label or 1-based position of the result to pick:
+
+```go
+client.Command("users:ban",
+	laraveltest.AnswerSearch("Which user?", "tay", "Taylor Otwell"),
+	laraveltest.Answer("Ban this user?", "yes"),
+).AssertSuccessful()
+```
+
+The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`.
 
 To test signal traps, send a simulated signal with `laraveltest.Signal`:
 

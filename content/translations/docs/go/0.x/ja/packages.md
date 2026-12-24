@@ -5,6 +5,8 @@
 - [Creating a package](#creating-a-package)
 - [The Register method](#the-register-method)
     - [What a package can add](#what-a-package-can-add)
+    - [Registering additional packages](#registering-additional-packages)
+    - [Custom registrar builders](#custom-registrar-builders)
 - [Installing a package](#installing-a-package)
     - [Adding the module](#adding-the-module)
     - [Listing the package](#listing-the-package)
@@ -103,6 +105,7 @@ Laravel はアプリケーションの起動中、リクエストの処理やコ
 | Method | Adds | Counterpart in `laravel.Options` |
 | --- | --- | --- |
 | `Env()`, `Config()` | Nothing. They return the environment to read [your settings](#configuration) from, and the application's final configuration. | `Env`, `Config` |
+| `Packages` | [Additional packages](#registering-additional-packages) bundled with your package | `Packages` |
 | `Services` | The package's [services](#services), which its jobs and the application's handlers find through the context | `Services` |
 | `Web`, `API`, `Bare` | [Routes](#routes) in the web or API group, or bare routes without a prefix or group middleware | `Routes.Web`, `Routes.API`, `Routes.Bare` |
 | `Channels` | Who may subscribe to the package's [broadcast channels](#routes) | `Routes.Channels` |
@@ -121,29 +124,161 @@ Laravel はアプリケーションの起動中、リクエストの処理やコ
 | `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | A [mailer](mail.md#writing-a-transport), a [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels), or [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
 | `SearchEngine` | A [search engine](search.md#custom-engines) that `SEARCH_ENGINE` selects | `SearchEngines` |
 -->
-| メソッド | 追加するもの | `laravel.Options` 内の対応する項目 |
+| メソッド | 追加するもの | `laravel.Options`の対応項目 |
 | --- | --- | --- |
-| `Env()`, `Config()` | 何も追加しません。[your settings](#configuration) の読み取り元となる環境と、アプリケーションの最終的な設定を返します。 | `Env`, `Config` |
-| `Services` | パッケージの[services](#services)。パッケージのジョブとアプリケーションのハンドラーがコンテキストを通じて取得します | `Services` |
-| `Web`, `API`, `Bare` | web グループまたは API グループ内の [Routes](#routes)、またはプレフィックスもグループミドルウェアもないルート | `Routes.Web`, `Routes.API`, `Routes.Bare` |
-| `Channels` | パッケージの[broadcast channels](#routes)をサブスクライブできるユーザー | `Routes.Channels` |
-| `Middleware` | グローバル、Web、API の [middleware](#middleware) | `Middleware` |
-| `Views`, `ViewFuncs` | [View](#views) 名前空間、およびすべてのビューから呼び出せる [functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
-| `Assets` | `/vendor/<namespace>/` で配信される埋め込みの [assets](#assets) | なし |
-| `Migrations`, `Seeders` | `migrate` が実行する [Migrations](#migrations) と、`db:seed` が実行する [seeders](#seeders) | `Migrations`, `Seeders` |
+| `Env()`, `Config()` | 何も追加しません。[your settings](#configuration)の読み取り元となる環境と、アプリケーションの最終的な設定を返します。 | `Env`, `Config` |
+| `Packages` | パッケージに同梱された[Additional packages](#registering-additional-packages) | `Packages` |
+| `Services` | パッケージの[services](#services)。パッケージのジョブとアプリケーションのハンドラはコンテキストを通じてこれを取得します | `Services` |
+| `Web`, `API`, `Bare` | webまたはAPIグループの[Routes](#routes)、またはプレフィックスやグループミドルウェアのないルート | `Routes.Web`, `Routes.API`, `Routes.Bare` |
+| `Channels` | パッケージの[broadcast channels](#routes)を購読できるユーザー | `Routes.Channels` |
+| `Middleware` | グローバル、web、APIの[middleware](#middleware) | `Middleware` |
+| `Views`, `ViewFuncs` | [View](#views)の名前空間と、すべてのビューから呼び出せる[functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
+| `Assets` | `/vendor/<namespace>/`で配信される埋め込み[assets](#assets) | なし |
+| `Migrations`, `Seeders` | `migrate`が実行する[Migrations](#migrations)と、`db:seed`が実行する[seeders](#seeders) | `Migrations`, `Seeders` |
 | `Commands` | [Console commands](#commands) | `Commands` |
-| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands)、および永続的な[workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
+| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands)と、永続的な[workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
 | `Listeners` | [Event listeners](events.md#listeners-from-packages) | `Listeners` |
 | `Ticks` | 各サーバープロセス内で繰り返される[Ticks](tasks.md#ticks) | `Ticks` |
 | `Features` | [Feature flags](#feature-flags) | `Features` |
-| `Errors` | カスタムの [error](#errors) レポートとレンダリング | `Errors` |
-| `LogHandler` | すべてのレコードを参照する [log handler](#logging) | `LogHandler` |
+| `Errors` | [error](#errors)のカスタム報告とレンダリング | `Errors` |
+| `LogHandler` | すべてのレコードを確認する[log handler](#logging) | `LogHandler` |
 | `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | アプリケーションが名前で選択するカスタムストア（[cache store](cache.md#cache-stores-of-your-own)や[session store](session.md#session-stores-of-your-own)など） | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
 | `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport)、[queue connection](queues.md#writing-a-driver)、[notification channels](notifications.md#package-channels)、または[Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
-| `SearchEngine` | `SEARCH_ENGINE` が選択する [search engine](search.md#custom-engines) | `SearchEngines` |
+| `SearchEngine` | `SEARCH_ENGINE`が選択する[search engine](search.md#custom-engines) | `SearchEngines` |
 
 <!-- When your package adds a store, give it a name of its own, like `vault`. An application then selects it with the same setting used for Laravel's built-in stores (for example, `CACHE_STORE=vault`). -->
 パッケージがストアを追加する場合は、`vault` のような独自の名前を付けてください。アプリケーションは、Laravel の組み込みストアと同じ設定（たとえば `CACHE_STORE=vault`）を使って、そのストアを選択します。
+
+<a name="registering-additional-packages"></a>
+<!-- ### Registering additional packages -->
+### Registering additional packages
+
+<!-- Large packages are often split into smaller packages by feature, or bundle supporting packages that an application shouldn't have to wire up one by one. For example, a monitoring package might split its health checks and uptime tracking into separate packages while exposing a single entry point for applications to install. You may register those child packages from your package's `Register` method with `app.Packages`: -->
+大きなパッケージは、機能ごとに小さなパッケージに分割されたり、アプリケーションが個別に組み込む必要のない補助パッケージをまとめたりすることがよくあります。例えば、監視パッケージでは、ヘルスチェックと稼働時間の追跡を別々のパッケージに分けながら、アプリケーションがインストールするための単一のエントリポイントを公開できます。パッケージの`Register`メソッドから、`app.Packages`を使ってこれらの子パッケージを登録できます。
+
+```go
+package monitoring
+
+import (
+	laravel "go.laravel.com"
+
+	"github.com/example/monitoring/health"
+	"github.com/example/monitoring/uptime"
+)
+
+type Monitoring struct{}
+
+func New() *Monitoring {
+	return &Monitoring{}
+}
+
+func (m *Monitoring) Register(app *laravel.Registrar) error {
+	app.Packages(health.New(), uptime.New())
+
+	return nil
+}
+```
+
+<!-- Consuming applications only need to list `monitoring.New()` in `bootstrap/app.go`. Laravel runs each added package's `Register` method right after its parent's, in the order listed, and attributes any startup errors to the failing child package. Child packages may register additional packages too. Each added package type runs at most once, so if two packages bundle the same shared package, or if the application already lists that package in `Options.Packages`, Laravel skips the duplicate. -->
+利用するアプリケーションは、`bootstrap/app.go`に`monitoring.New()`を列挙するだけで済みます。Laravelは、追加された各パッケージの`Register`メソッドを、親のメソッドの直後に、列挙された順序で実行し、起動時のエラーを失敗した子パッケージに帰属させます。子パッケージも追加のパッケージを登録できます。追加された各パッケージの型は最大で1回しか実行されないため、2つのパッケージが同じ共有パッケージを含む場合や、アプリケーションがそのパッケージをすでに`Options.Packages`に列挙している場合、Laravelは重複をスキップします。
+
+<a name="custom-registrar-builders"></a>
+<!-- ### Custom registrar builders -->
+### Custom registrar builders
+
+<!-- Sometimes you're building a package that other packages or the consuming application need to extend during startup. For example, a health-check package might let the application and other packages register their own checks, as Laravel lets packages add routes through `app.Web` or commands through `app.Commands`. -->
+起動時に他のパッケージや利用するアプリケーションが拡張する必要のあるパッケージを作成することがあります。例えば、Laravelがパッケージに`app.Web`を通じてルートを、`app.Commands`を通じてコマンドを追加できるようにしているのと同様に、ヘルスチェックパッケージはアプリケーションや他のパッケージが独自のチェックを登録できるようにすることがあります。
+
+<!-- Inside `Register` or `Options.Register`, calling `laravel.Builder[T](app)` returns a mutable `*T`, allocating `new(T)` on the first call. Wrap `laravel.Builder` in a helper function alongside your package's `From` helper so callers have a clean API: -->
+`Register`または`Options.Register`の中で`laravel.Builder[T](app)`を呼び出すと、変更可能な`*T`が返され、初回の呼び出し時に`new(T)`が割り当てられます。呼び出し元がシンプルなAPIを利用できるように、パッケージの`From`ヘルパと並べて、`laravel.Builder`をヘルパ関数でラップします。
+
+```go
+package health
+
+import (
+	"context"
+
+	laravel "go.laravel.com"
+)
+
+type Check struct {
+	Name string
+	Run  func() bool
+}
+
+type Checks struct {
+	checks []Check
+}
+
+func (c *Checks) Add(name string, run func() bool) *Checks {
+	c.checks = append(c.checks, Check{Name: name, Run: run})
+
+	return c
+}
+
+func (c *Checks) Failing() []string {
+	var failed []string
+	for _, check := range c.checks {
+		if !check.Run() {
+			failed = append(failed, check.Name)
+		}
+	}
+
+	return failed
+}
+
+// For returns the application's Checks builder during startup registration...
+func For(app *laravel.Registrar) *Checks {
+	return laravel.Builder[Checks](app)
+}
+
+// From returns the registered Checks from ctx...
+func From(ctx context.Context) *Checks {
+	return laravel.ServicesOf[*Checks](ctx)
+}
+```
+
+<!-- Other packages and consuming applications can call `health.For(app)` inside their `Register` method or `Options.Register` callback: -->
+他のパッケージや利用するアプリケーションは、それぞれの`Register`メソッドまたは`Options.Register`コールバックの中で`health.For(app)`を呼び出せます。
+
+```go
+func (q *QueuePackage) Register(app *laravel.Registrar) error {
+	health.For(app).Add("queue", func() bool { return true })
+
+	return nil
+}
+```
+
+```go
+// bootstrap/app.go (in the consuming application)
+laravel.Options{
+	Register: func(app *laravel.Registrar) error {
+		health.For(app).Add("disk", func() bool { return true })
+
+		return nil
+	},
+}
+```
+
+<!-- Once every package and `Options.Register` callback has finished running, Laravel registers each builder as a service of type `*T` (unless `Options.Register` explicitly replaced `*T` with `app.Services`). Handlers, jobs, and commands can then retrieve it through your `From` helper: -->
+すべてのパッケージと`Options.Register`コールバックの実行が完了すると、Laravelは各ビルダを`*T`型のサービスとして登録します。ただし、`Options.Register`が`*T`を`app.Services`に明示的に置き換えた場合は除きます。その後、ハンドラ、ジョブ、コマンドは、`From`ヘルパを通じてビルダを取得できます。
+
+```go
+func Show(r *web.Request) *web.Response {
+	if len(health.From(r).Failing()) > 0 {
+		return web.Abort(http.StatusServiceUnavailable)
+	}
+
+	return web.Text("OK")
+}
+```
+
+<!--
+> [!NOTE]
+> Laravel only registers a builder as a service if something calls `laravel.Builder[T](app)` during registration. Call `health.For(app)` inside your package's own `Register` method so `health.From(r)` still works when an application hasn't registered any checks.
+-->
+> [!NOTE]
+> Laravelは、登録中に何かが`laravel.Builder[T](app)`を呼び出した場合にのみ、ビルダをサービスとして登録します。アプリケーションがチェックを何も登録していない場合でも`health.From(r)`が動作するように、パッケージ自身の`Register`メソッドの中で`health.For(app)`を呼び出してください。
 
 <a name="installing-a-package"></a>
 <!-- ## Installing a package -->
@@ -221,7 +356,7 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 	env := app.Env()
 	cfg := Config{
 		Header: env.Bool("INSPIRE_HEADER", true),
-		Quotes: strings.FieldsFunc(env.String("INSPIRE_QUOTES", ""), func(c rune) bool {
+		Quotes: strings.FieldsFunc(env.String("INSPIRE_QUOTES"), func(c rune) bool {
 			return c == '|'
 		}),
 	}

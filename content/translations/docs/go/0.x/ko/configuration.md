@@ -178,7 +178,7 @@ func Options() laravel.Options {
 
 func configure(cfg *config.Config, env *config.Env) {
 	cfg.Database.Connections = map[string]config.Connection{
-		"reporting": {URL: env.String("REPORTING_DATABASE_URL", "")},
+		"reporting": {URL: env.String("REPORTING_DATABASE_URL")},
 	}
 }
 ```
@@ -193,18 +193,31 @@ Laravel은 테스트에서도 [test configuration](#configuration-in-tests)에 �
 <!-- ### Reading environment variables -->
 ### Reading environment variables
 
-<!-- The `configure` function reads variables through its `env` argument. The `String`, `Int`, and `Bool` methods return the fallback you give them when the variable isn't set, or when it's empty (`REPORTING_DATABASE_URL=`). `List` splits a comma-separated value into a slice of strings: -->
-`configure` 함수는 `env` 인수를 통해 변수를 읽습니다. `String`, `Int`, `Bool` 메서드는 변수가 설정되지 않았거나 비어 있을 때(`REPORTING_DATABASE_URL=`) 지정한 대체 값을 반환합니다. `List`는 쉼표로 구분된 값을 문자열 슬라이스로 나눕니다:
+<!-- The `configure` function reads variables through its `env` argument. If a variable is missing or empty (`SESSION_DOMAIN=`), `String` returns `""`, `Int` returns `0`, and `Bool` returns `false`: -->
+`configure` 함수는 `env` 인수를 통해 변수를 읽습니다. 변수가 없거나 비어 있으면(`SESSION_DOMAIN=`) `String`는 `""`를, `Int`는 `0`을, `Bool`은 `false`을 반환합니다:
 
 ```go
+domain := env.String("SESSION_DOMAIN")
+retries := env.Int("IMPORT_RETRIES")
+debug := env.Bool("APP_DEBUG")
+```
+
+<!-- You may pass a different default as the second argument: -->
+두 번째 인수로 다른 기본값을 전달할 수 있습니다:
+
+```go
+name := env.String("APP_NAME", "Laravel")
 lifetime := env.Int("SESSION_LIFETIME", 120)
-domain := env.String("SESSION_DOMAIN", "")
+secure := env.Bool("SESSION_SECURE_COOKIE", true)
+```
+
+<!-- Use `Require` for a variable your application can't start without. If it's missing, Laravel reports it alongside any other invalid variables at startup. To read a comma-separated value as a slice of strings, use `List`: -->
+애플리케이션을 시작하는 데 반드시 필요한 변수에는 `Require`을 사용합니다. 해당 변수가 없으면 Laravel은 시작 시 다른 유효하지 않은 변수와 함께 이를 보고합니다. 쉼표로 구분된 값을 문자열 슬라이스로 읽으려면 `List`을 사용합니다:
+
+```go
 key := env.Require("STRIPE_KEY")
 roles := env.List("ADMIN_ROLES") // ADMIN_ROLES=admin,editor gives ["admin", "editor"]
 ```
-
-<!-- Use `Require` for a variable your application can't start without; if it isn't set, Laravel reports it alongside any other invalid variables at startup. -->
-변수가 없으면 애플리케이션을 시작할 수 없는 경우 `Require`를 사용합니다. 변수가 설정되지 않으면 Laravel이 시작 시 다른 잘못된 변수와 함께 보고합니다.
 
 <!-- For a setting with a type of its own, such as a length of time, `env.Value` takes a function that parses the variable's text: -->
 시간 길이처럼 별도 타입이 있는 설정에는 변수 텍스트를 파싱하는 함수를 `env.Value`에 전달합니다.
@@ -297,7 +310,7 @@ type Stripe struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		Stripe: Stripe{
-			Key:     env.String("STRIPE_KEY", ""),
+			Key:     env.String("STRIPE_KEY"),
 			Timeout: time.Duration(env.Int("STRIPE_TIMEOUT", 10)) * time.Second,
 		},
 	}
@@ -353,10 +366,10 @@ key := services.From(ctx).Stripe.Key
 
 <!--
 > [!NOTE]
-> Give a secret such as `STRIPE_KEY` an empty fallback, and have the code that uses it return an error naming the variable when it's empty. Don't make `services.New` fail when a secret is missing: Laravel builds your services for every command, so on a fresh clone with no `.env` file yet, `key:generate` would fail before it could create one.
+> Read a secret such as `STRIPE_KEY` with `env.String("STRIPE_KEY")` and return an error naming the variable when the code that needs it finds it empty. Laravel builds your services for every command, so failing in `services.New` would prevent `key:generate` from running on a fresh clone with no `.env` file yet.
 -->
 > [!NOTE]
-> `STRIPE_KEY` 같은 비밀 값에는 빈 대체 값을 지정하고, 이를 사용하는 코드에서 값이 비어 있으면 변수 이름을 명시한 오류를 반환하도록 하세요. 비밀 값이 없다고 `services.New`가 실패하게 하지 마세요. Laravel은 모든 명령에서 서비스를 빌드하므로, 새로 복제하여 아직 `.env` 파일이 없는 상태에서는 `key:generate`가 파일을 생성하기도 전에 실패하게 됩니다.
+> `STRIPE_KEY`과 같은 비밀값은 `env.String("STRIPE_KEY")`로 읽고, 이를 필요로 하는 코드가 값이 비어 있음을 발견하면 변수 이름을 명시하는 오류를 반환합니다. Laravel은 모든 명령어에 대해 서비스를 빌드하므로, `services.New`에서 실패하면 아직 `.env` 파일이 없는 새 클론에서 `key:generate`를 실행할 수 없게 됩니다.
 
 <a name="debug-mode"></a>
 <!-- ## Debug mode -->
