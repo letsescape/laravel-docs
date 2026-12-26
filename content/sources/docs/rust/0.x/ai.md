@@ -1048,6 +1048,8 @@ Laravel verifies that the stored conversation's `(participant_type, participant_
 
 Laravel saves each message as soon as its step finishes rather than waiting until the entire turn completes. If a multi-step run fails partway through or the client disconnects, the user's prompt and any completed tool calls remain in the database.
 
+When a message has [attachments](#attachments) from a storage disk or a local path, Laravel stores a reference to each file and reads it again on later turns, so keep the files for as long as the conversation may continue. If a file has been deleted, Laravel tells the model that the attachment is no longer available and continues the conversation. Uploaded files are saved in the database with the message, so for large uploads, [store the file](filesystem.md) first and attach it with `Attachment::from_storage`.
+
 <a name="limiting-loaded-messages"></a>
 #### Limiting loaded messages
 
@@ -1134,7 +1136,7 @@ The `laravel::ai::tables!()` migration creates two tables that you can also quer
 
 Free-form text works well for chat replies, but many workflows need structured data your application can branch on or store in a database, like summarizing an incoming support ticket with a confidence score and an optional assignee. Parsing those values out of prose is brittle, so Laravel lets you ask the model for a typed Rust struct instead.
 
-Derive `ai::Schema` on a `Serialize` and `Deserialize` struct and pass it to `output` in `#[ai::agent]`. Laravel generates a strict JSON Schema from your struct, sends it to the model, and parses the reply into your type:
+Derive `ai::Schema` on a `Serialize` and `Deserialize` struct and pass it to `output` in `#[ai::agent]`. Laravel generates a JSON Schema from your struct, sends it to the model, and parses the reply into your type:
 
 ```rust
 use laravel::ai::{self, Schema};

@@ -1171,17 +1171,17 @@ if user.OnboardingRunID != nil {
 | `workflow:show ID` | Shows a run's input, status, attributes, and output or error, and each step's tries, time, and error. |
 | `workflow:retry ID` | Continues a failed run from the step that failed. The steps before it keep their results, and the failed step gets its tries back. |
 | `workflow:cancel ID` | Cancels unfinished runs. Pass `--reason` to say why. |
-| `workflow:recover` | Queues runs whose sleep, timeout, retry, or resume is due but have no wake-up queued. |
+| `workflow:recover` | Queues runs whose start, sleep, timeout, or retry was due at least 15 minutes ago, and resumed runs that haven't continued. |
 | `workflow:prune` | Deletes runs that finished more than 24 hours ago, with their steps and resume values. Change the age with `--hours 72`. |
 -->
 | 명령어 | 설명 |
 | --- | --- |
-| `workflow:list` | 실행 목록을 최신순으로 나열합니다. `--status failed`, `--name orders.checkout`, `--attribute tenant=acme`을 사용하여 실행을 선택합니다. |
+| `workflow:list` | 실행을 최신순으로 나열합니다. `--status failed`, `--name orders.checkout`, `--attribute tenant=acme`으로 실행을 선택합니다. |
 | `workflow:show ID` | 실행의 입력, 상태, 속성, 출력 또는 오류와 각 단계의 시도 횟수, 시간, 오류를 표시합니다. |
-| `workflow:retry ID` | 실패한 실행을 실패한 단계부터 계속합니다. 이전 단계의 결과는 유지되며, 실패한 단계의 시도 횟수는 복원됩니다. |
-| `workflow:cancel ID` | 완료되지 않은 실행을 취소합니다. 이유를 명시하려면 `--reason`을 전달하세요. |
-| `workflow:recover` | 절전, 시간 초과, 재시도 또는 재개 시점이 되었지만 깨우기가 대기열에 등록되지 않은 실행을 대기열에 추가합니다. |
-| `workflow:prune` | 완료된 지 24시간이 넘은 실행을 해당 단계 및 재개 값과 함께 삭제합니다. `--hours 72`로 경과 시간 기준을 변경합니다. |
+| `workflow:retry ID` | 실패한 실행을 실패한 단계부터 계속합니다. 이전 단계는 결과를 유지하며, 실패한 단계는 시도 횟수를 돌려받습니다. |
+| `workflow:cancel ID` | 완료되지 않은 실행을 취소합니다. 이유를 지정하려면 `--reason`을 전달합니다. |
+| `workflow:recover` | 시작, 대기, 타임아웃 또는 재시도 예정 시각이 최소 15분 지난 실행과 재개되었지만 계속 진행되지 않은 실행을 큐에 넣습니다. |
+| `workflow:prune` | 완료된 지 24시간이 넘은 실행을 해당 단계 및 재개 값과 함께 삭제합니다. `--hours 72`로 경과 시간 기준을 변경할 수 있습니다. |
 
 <!-- Pass `--json` to `workflow:list` or `workflow:show` to print one line of JSON, for scripts and dashboards. -->
 스크립트와 대시보드를 위한 한 줄 JSON을 출력하려면 `workflow:list` 또는 `workflow:show`에 `--json`을 전달하세요.

@@ -81,15 +81,13 @@
 | `resources/js/pages/` | Your [Inertia](inertia.md) page components. A handler renders one by name, so `inertia::render("Welcome", ...)` renders `Welcome.tsx`. `Error.tsx` renders your application's [error pages](inertia.md#error-pages). |
 | `resources/views/app.html` | The [root view](inertia.md#the-root-view), the HTML document that every page renders in. Your other [views](views.md) live in `resources/views` too. |
 | `resources/css/app.css` | Your styles, which import Tailwind. |
-| `resources/images/` | Images your pages import. Vite bundles them with your other assets. |
 -->
-| パス | 格納される内容 |
+| パス | 内容 |
 | --- | --- |
-| `resources/js/app.tsx` | Inertia を起動するフロントエンドのエントリーポイント。 |
-| `resources/js/pages/` | [Inertia](inertia.md)のページコンポーネント。ハンドラーは名前を指定してコンポーネントをレンダリングするため、`inertia::render("Welcome", ...)`は`Welcome.tsx`をレンダリングします。`Error.tsx`はアプリケーションの[error pages](inertia.md#error-pages)をレンダリングします。 |
-| `resources/views/app.html` | すべてのページがその中にレンダリングされる HTML ドキュメント、[root view](inertia.md#the-root-view)。その他の [views](views.md) も `resources/views` にあります。 |
-| `resources/css/app.css` | Tailwind をインポートするスタイル。 |
-| `resources/images/` | ページがインポートする画像。Vite が他のアセットとともにバンドルします。 |
+| `resources/js/app.tsx` | Inertia を起動するフロントエンドのエントリポイントです。 |
+| `resources/js/pages/` | [Inertia](inertia.md) のページコンポーネントです。ハンドラは名前を指定してコンポーネントをレンダリングするため、`inertia::render("Welcome", ...)` は `Welcome.tsx` をレンダリングします。`Error.tsx` はアプリケーションの [error pages](inertia.md#error-pages) をレンダリングします。 |
+| `resources/views/app.html` | [root view](inertia.md#the-root-view) です。すべてのページがその中でレンダリングされる HTML ドキュメントです。その他の [views](views.md) も `resources/views` にあります。 |
+| `resources/css/app.css` | Tailwind をインポートするスタイルです。 |
 
 <a name="the-storage-directory"></a>
 <!-- ### The `storage` directory -->

@@ -276,13 +276,13 @@ Loading decrypts with your current key, then with each key in `APP_PREVIOUS_KEYS
 <a name="encrypted-lists-and-structs"></a>
 ### Lists and structs
 
-To encrypt a list or a map, declare the field as an `Encrypted` of a slice or a map, such as `crypt.Encrypted[[]string]` or `crypt.Encrypted[map[string]string]`, and Laravel encrypts its JSON. This field holds a user's two-factor recovery codes:
+To encrypt a list or a map, declare the field as an `Encrypted` of a slice or a map, such as `crypt.Encrypted[[]string]` or `crypt.Encrypted[map[string]string]`, and Laravel encrypts its JSON. For example, your `User` model might store a list of emergency phone numbers:
 
 ```go
-RecoveryCodes *crypt.Encrypted[[]string] `json:"-"`
+EmergencyNumbers *crypt.Encrypted[[]string] `json:"-"`
 ```
 
-A create or an update takes the plain slice, as in `db.Values{"recovery_codes": codes}`, and the loaded field holds it in `Value`, so `len(user.RecoveryCodes.Value)` counts the codes.
+A create or an update takes the plain slice, as in `db.Values{"emergency_numbers": numbers}`, and the loaded field holds it in `Value`, so `len(user.EmergencyNumbers.Value)` counts the numbers.
 
 To encrypt a struct of your own, give its fields `json` tags, as you would for a JSON column. Here, a project stores the URL and signing secret of a webhook it calls after each deployment:
 

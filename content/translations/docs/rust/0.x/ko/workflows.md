@@ -1070,17 +1070,17 @@ if let Some(run_id) = user.onboarding_run_id {
 | `workflow:show {id}` | Displays a run's input, status, attributes, output or error, and each step's attempts, timing, and errors |
 | `workflow:retry {id}` | Resumes a failed run from the failing step while keeping earlier recorded steps intact and resetting the step's retries |
 | `workflow:cancel {id}` | Cancels active runs. Pass `--reason="..."` to record why |
-| `workflow:recover` | Requeues runs whose sleep, timeout, retry, or resume is due without a pending wake-up job |
+| `workflow:recover` | Requeues runs whose start, sleep, timeout, or retry was due at least 15 minutes ago, and resumed runs that haven't continued |
 | `workflow:prune` | Removes runs finished more than 24 hours ago, with their steps and resume values. Customize retention with `--hours=72` |
 -->
 | 명령어 | 설명 |
 | --- | --- |
-| `workflow:list` | 실행 목록을 최신순으로 표시합니다. `--status=failed`, `--name=users.onboard`, `--attribute tenant=acme`으로 필터링합니다 |
-| `workflow:show {id}` | 실행의 입력, 상태, 속성, 출력 또는 오류와 각 단계의 시도, 시간 정보 및 오류를 표시합니다 |
-| `workflow:retry {id}` | 이전에 기록된 단계는 그대로 유지하고 해당 단계의 재시도 횟수를 초기화하면서 실패한 단계를 시작으로 실패한 실행을 재개합니다 |
-| `workflow:cancel {id}` | 활성 실행을 취소합니다. 이유를 기록하려면 `--reason="..."`을 전달하세요 |
-| `workflow:recover` | 대기 중인 깨우기 작업 없이 절전, 시간 초과, 재시도 또는 재개 시점이 도래한 실행을 큐에 다시 추가합니다 |
-| `workflow:prune` | 완료된 지 24시간이 지난 실행을 해당 단계 및 재개 값과 함께 삭제합니다. `--hours=72`로 보존 기간을 사용자 지정합니다 |
+| `workflow:list` | 실행 목록을 최신순으로 표시합니다. `--status=failed`, `--name=users.onboard`, `--attribute tenant=acme`으로 필터링할 수 있습니다 |
+| `workflow:show {id}` | 실행의 입력, 상태, 속성, 출력 또는 오류와 각 단계의 시도 횟수, 소요 시간, 오류를 표시합니다 |
+| `workflow:retry {id}` | 이전에 기록된 단계는 그대로 유지하고 해당 단계의 재시도 횟수를 초기화하면서 실패한 단계부터 실행을 재개합니다 |
+| `workflow:cancel {id}` | 활성 실행을 취소합니다. 이유를 기록하려면 `--reason="..."`을 전달합니다 |
+| `workflow:recover` | 시작, 대기, 타임아웃 또는 재시도 예정 시각이 최소 15분 지난 실행과 재개되었지만 계속 진행되지 않은 실행을 다시 큐에 넣습니다 |
+| `workflow:prune` | 완료된 지 24시간이 넘은 실행을 해당 단계 및 재개 값과 함께 삭제합니다. `--hours=72`로 보존 기간을 조정할 수 있습니다 |
 
 <!-- Pass `--json` to `workflow:list` or `workflow:show {id}` for single-line JSON output suitable for scripts and dashboards. -->
 스크립트와 대시보드에 적합한 한 줄 JSON 출력을 얻으려면 `workflow:list` 또는 `workflow:show {id}`에 `--json`을 전달하세요.

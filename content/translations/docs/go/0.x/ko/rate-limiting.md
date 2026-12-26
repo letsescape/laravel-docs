@@ -291,74 +291,14 @@ _, err := rate.Attempt(r, fmt.Sprintf("messages:%d", user.ID), rate.PerMinute(5)
 <!-- ### Clearing attempts -->
 ### Clearing attempts
 
-<!-- Sometimes a successful action should reset a client's rate limit. For example, [`auth.AttemptThrottled`](authentication.md#throttling-login-attempts) clears the count for the login and client network as soon as the user signs in. -->
-성공한 작업이 클라이언트의 요청 제한을 초기화해야 할 때가 있습니다. 예를 들어 [`auth.AttemptThrottled`](authentication.md#throttling-login-attempts)는 사용자가 로그인하는 즉시 해당 로그인 및 클라이언트 네트워크의 집계를 초기화합니다.
-
-<!-- If you'd like to write your own message for users who reach the limit, call `rate.Attempt` before `auth.Attempt` so concurrent requests count while Laravel checks the passwords. Then call `rate.Clear` after login succeeds: -->
-제한에 도달한 사용자에게 표시할 메시지를 직접 작성하려면 `auth.Attempt`보다 먼저 `rate.Attempt`를 호출하여 Laravel이 비밀번호를 확인하는 동안 동시 요청이 집계되도록 합니다. 그런 다음 로그인이 성공하면 `rate.Clear`를 호출합니다:
+<!-- Sometimes a successful action should reset a client's rate limit. For instance, Laravel [limits login attempts](authentication.md#throttling-login-attempts) and clears the count when the password matches. To reset a limit of your own, pass the same key to `rate.Clear` after the action succeeds: -->
+때로는 작업이 성공하면 클라이언트의 속도 제한을 초기화해야 합니다. 예를 들어 Laravel은 로그인 시도를 제한하고([limits login attempts](authentication.md#throttling-login-attempts)) 비밀번호가 일치하면 횟수를 초기화합니다. 직접 설정한 제한을 초기화하려면 작업이 성공한 후 동일한 키를 `rate.Clear`에 전달합니다:
 
 ```go
-package sessions
-
-import (
-	"errors"
-	"strings"
-
-	"go.laravel.com/auth"
-	"go.laravel.com/rate"
-	"go.laravel.com/str"
-	"go.laravel.com/validation"
-	"go.laravel.com/validation/rule"
-	"go.laravel.com/web"
-)
-
-type Login struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
-}
-
-func (f *Login) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.Email, rule.Required, rule.Email),
-		rule.Field(&f.Password, rule.Required),
-	)
-}
-
-func Store(r *web.Request) *web.Response {
-	form, err := r.Validate[Login]()
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	limit := rate.PerMinute(5)
-
-	key := "login:" + strings.ToLower(str.ASCII(strings.TrimSpace(form.Email))) + "|" + r.IPNetwork()
-
-	if _, err := rate.Attempt(r, key, limit); err != nil {
-		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
-			return web.Fail(tooMany.On(
-				"email",
-				"Please wait :seconds seconds before signing in again.",
-			))
-		}
-
-		return web.Fail(err)
-	}
-
-	if err := auth.Attempt(r, form.Email, form.Password, false); err != nil {
-		return web.Fail(err)
-	}
-
-	if err := rate.Clear(r, key); err != nil {
-		return web.Fail(err)
-	}
-
-	return auth.RedirectIntended("/dashboard")
+if err := rate.Clear(r, fmt.Sprintf("invitations:%d", user.ID)); err != nil {
+	return web.Fail(err)
 }
 ```
-
-<!-- On a form, a `429` page would replace the login page, and the user would lose what they typed. So the handler calls the error's `On` method, which turns it into a validation error on the `email` field. Laravel sends the user back to the form with their input and shows the message, with `:seconds` replaced by the wait, rounded up to whole seconds. -->
-폼에서 `429` 페이지를 표시하면 로그인 페이지가 대체되어 입력값을 잃습니다. 따라서 핸들러는 오류의 `On` 메서드를 호출해 `email` 필드의 유효성 검증 오류로 바꿉니다. Laravel은 입력값과 함께 폼으로 돌려보내고, `:seconds`를 초 단위로 올림한 대기 시간으로 바꾼 메시지를 표시합니다.
 
 <a name="counting-only-some-attempts"></a>
 <!-- ### Counting only some attempts -->

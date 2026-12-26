@@ -1217,6 +1217,9 @@ Laravel은 메시지를 로드하기 전에 저장된 대화의 `(participant_ty
 <!-- Laravel saves each message as soon as its step finishes rather than waiting until the entire turn completes. If a multi-step run fails partway through or the client disconnects, the user's prompt and any completed tool calls remain in the database. -->
 Laravel은 전체 턴이 완료될 때까지 기다리지 않고 각 단계가 끝나는 즉시 메시지를 저장합니다. 여러 단계로 이루어진 실행이 도중에 실패하거나 클라이언트 연결이 끊어져도 사용자의 프롬프트와 완료된 툴 호출은 데이터베이스에 남습니다.
 
+<!-- When a message has [attachments](#attachments) from a storage disk or a local path, Laravel stores a reference to each file and reads it again on later turns, so keep the files for as long as the conversation may continue. If a file has been deleted, Laravel tells the model that the attachment is no longer available and continues the conversation. Uploaded files are saved in the database with the message, so for large uploads, [store the file](filesystem.md) first and attach it with `Attachment::from_storage`. -->
+메시지에 스토리지 디스크나 로컬 경로의 첨부 파일([attachments](#attachments))이 있으면 Laravel은 각 파일에 대한 참조를 저장하고 이후 대화 턴에서 파일을 다시 읽으므로, 대화가 계속될 수 있는 동안 파일을 유지해야 합니다. 파일이 삭제된 경우 Laravel은 첨부 파일을 더 이상 사용할 수 없다고 모델에 알리고 대화를 계속합니다. 업로드된 파일은 메시지와 함께 데이터베이스에 저장되므로, 큰 파일을 업로드할 때는 먼저 파일을 저장하고([store the file](filesystem.md)) `Attachment::from_storage`로 첨부합니다.
+
 <a name="limiting-loaded-messages"></a>
 <!-- #### Limiting loaded messages -->
 #### Limiting loaded messages
@@ -1339,8 +1342,8 @@ let reply = SupportAgent
 <!-- Free-form text works well for chat replies, but many workflows need structured data your application can branch on or store in a database, like summarizing an incoming support ticket with a confidence score and an optional assignee. Parsing those values out of prose is brittle, so Laravel lets you ask the model for a typed Rust struct instead. -->
 자유 형식 텍스트는 채팅 답변에 적합하지만, 많은 워크플로에는 애플리케이션에서 분기 처리하거나 데이터베이스에 저장할 수 있는 구조화된 데이터가 필요합니다. 예를 들어 접수된 지원 티켓을 신뢰도 점수 및 선택적인 담당자와 함께 요약하는 경우가 있습니다. 일반 텍스트에서 이러한 값을 파싱하는 방식은 취약하므로, Laravel에서는 대신 모델에 타입이 지정된 Rust 구조체를 요청할 수 있습니다.
 
-<!-- Derive `ai::Schema` on a `Serialize` and `Deserialize` struct and pass it to `output` in `#[ai::agent]`. Laravel generates a strict JSON Schema from your struct, sends it to the model, and parses the reply into your type: -->
-`Serialize`와 `Deserialize`를 구현하는 구조체에 `ai::Schema`를 파생하고, `#[ai::agent]`의 `output`에 전달합니다. Laravel은 구조체에서 엄격한 JSON Schema를 생성해 모델에 전송하고, 응답을 해당 타입으로 파싱합니다:
+<!-- Derive `ai::Schema` on a `Serialize` and `Deserialize` struct and pass it to `output` in `#[ai::agent]`. Laravel generates a JSON Schema from your struct, sends it to the model, and parses the reply into your type: -->
+`Serialize`와 `Deserialize`를 구현한 구조체에 `ai::Schema`를 derive하고, 해당 구조체를 `#[ai::agent]`의 `output`에 전달합니다. Laravel은 구조체에서 JSON Schema를 생성해 모델에 전송하고, 응답을 해당 타입으로 파싱합니다:
 
 ```rust
 use laravel::ai::{self, Schema};

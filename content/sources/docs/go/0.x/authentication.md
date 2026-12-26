@@ -19,11 +19,14 @@
 - [Logging out](#logging-out)
     - [Logging out the current device](#logging-out-the-current-device)
     - [Logging out other devices](#logging-out-other-devices)
+- [Password confirmation](#password-confirmation)
 - [Changing a password](#changing-a-password)
 - [Stateless authentication](#stateless-authentication)
     - [Fallback guards](#fallback-guards)
     - [Optional authentication](#optional-authentication)
 - [Events](#events)
+    - [Dispatching the `Registered` event](#dispatching-the-registered-event)
+    - [Event payloads and listener behavior](#event-payloads-and-listener-behavior)
 - [Testing](#testing)
 
 <a name="introduction"></a>
@@ -189,7 +192,9 @@ Laravel needs to know which routes serve a few core authentication pages, so it 
 | --- | --- | --- |
 | `login` | The login page | [`Authenticate`](#redirecting-guests), for guests |
 | `dashboard`, or else `home` | The logged-in user's home | [`RedirectIfAuthenticated`](#pages-for-guests-only), for logged-in users |
+| `password.confirm` | The form that confirms the user's current password | [`RequirePassword`](#password-confirmation) |
 | `password.reset` | The form that sets a new password | The link in [password reset emails](passwords.md#sending-reset-links) |
+| `two-factor.challenge` | The form that asks for a two-factor code | [`Attempt`](#attempting-a-login) and [`LoginWithTwoFactor`](two-factor-authentication.md#challenging-users-at-login) |
 | `verification.notice` | The page that asks the user to verify their email | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
 | `verification.verify` | The handler that verifies the email | The link in [verification emails](verification.md#sending-verification-links) |
 
@@ -259,7 +264,7 @@ Laravel hashes passwords with bcrypt. When you raise `BCRYPT_ROUNDS`, `Attempt` 
 <a name="throttling-login-attempts"></a>
 ### Throttling login attempts
 
-To limit how often someone can try a password, use `auth.AttemptThrottled` in place of `auth.Attempt`. Pass a [rate limit](rate-limiting.md#limiting-your-own-code) as the last argument. For example, this handler allows five attempts per minute for each email address from the same client network. Laravel counts attempts by IPv4 address or IPv6 `/64` network:
+To slow down password guessing, `auth.Attempt` and `auth.Validate` allow five attempts per minute for each login from the same [client network](middleware.md#trusting-proxies). Laravel counts attempts by IPv4 address or IPv6 `/64` network. To change the limit on your login form, call `auth.AttemptThrottled`:
 
 ```go
 package sessions
@@ -281,7 +286,7 @@ func Store(r *web.Request) *web.Response {
 		form.Email,
 		form.Password,
 		form.Remember,
-		rate.PerMinute(5),
+		rate.PerMinute(3),
 	)
 	if err != nil {
 		return web.Fail(err)
@@ -291,9 +296,11 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-Laravel counts each attempt before checking the password and clears the count when the user signs in. The count ignores capitalization, accents, and surrounding spaces in the login, but your user provider receives the login as you passed it. If the user reaches the limit, the next attempt returns a validation error on the login field telling them how many seconds to wait.
+Laravel counts each attempt before checking the password and clears the count when the password matches. Once the user reaches the limit, Laravel sends them back to the form with a message on the login field telling them how many seconds to wait. JSON clients receive the same message with a `429` status. In this example, the user gets one attempt back every 20 seconds.
 
-If you'd like to choose your own rate limit key or error message, use `auth.Attempt` with [`rate.Attempt` and `rate.Clear`](rate-limiting.md#clearing-attempts).
+The limit ignores case, accents, and surrounding whitespace in the email address or username. If you run several servers, use a [shared cache](rate-limiting.md#cache-configuration) so they all enforce the same limit.
+
+If the user has enabled [two-factor authentication](two-factor-authentication.md), Laravel redirects them to your challenge page before signing them in using the same login handler. Two-factor codes have their own rate limit, so starting a new login doesn't give an attacker additional guesses.
 
 <a name="remembering-users"></a>
 ### Remembering users
@@ -327,7 +334,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 <a name="logging-in-a-user-you-already-have"></a>
 ### Logging in a user you already have
 
-To log in a user without checking a password, pass them to `auth.Login`. The last argument says whether to remember them. For example, a registration handler may dispatch the [`Registered` event](#events) after creating the account, then log the new user in:
+If you've just registered a user, you may want to sign them in right away. Pass the user to `auth.Login` to sign them in without asking for a password or a two-factor code. The last argument says whether to remember them. For example, a registration handler may dispatch the [`Registered` event](#events) after creating the account, then log the new user in:
 
 ```go
 package registrations
@@ -393,9 +400,11 @@ On PostgreSQL and SQLite, text comparisons are case-sensitive, so `Taylor@exampl
 <a name="handling-a-failed-login-yourself"></a>
 ### Handling a failed login yourself
 
-If you'd like to decide what a failed login does, call `auth.Validate` and `auth.Login` separately. `Validate` returns the user whose email and password match, without logging them in, or nil. Only `auth.Attempt` and `auth.AttemptThrottled` dispatch the `LoginFailed` event.
+If you want to handle a failed login yourself, call `auth.Validate` before logging the user in. `Validate` returns the user if the email and password match, or `nil` if they don't. It doesn't sign the user in. Only `auth.Attempt` and `auth.AttemptThrottled` dispatch the `LoginFailed` event.
 
-For example, say your `users` table has a nullable `suspended_at` column, which your `User` holds in a `SuspendedAt *time.Time` field. This handler, for the `Login` form [above](#attempting-a-login), logs failed attempts and tells suspended users why they can't log in:
+Since `auth.Login` signs the user in immediately, call `auth.LoginWithTwoFactor` to ask for a code if they've enabled [two-factor authentication](two-factor-authentication.md).
+
+For example, suppose your `users` table has a nullable `suspended_at` column, which your `User` holds in a `SuspendedAt *time.Time` field. This handler for the `Login` form [above](#attempting-a-login) logs failed attempts and informs suspended users why their account is locked:
 
 ```go
 import (
@@ -426,7 +435,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("email", "This account has been suspended.")
 	}
 
-	if err := auth.Login(r, user, form.Remember); err != nil {
+	if err := auth.LoginWithTwoFactor(r, user, form.Remember); err != nil {
 		return web.Fail(err)
 	}
 
@@ -623,7 +632,7 @@ if err := auth.LogoutCurrentDevice(r); err != nil {
 <a name="logging-out-other-devices"></a>
 ### Logging out other devices
 
-A user who stayed logged in on a shared computer may want to log out there from their own device. To log the user out of their other sessions without logging out the device they're on, confirm their current password and pass it to `auth.UpdatePassword`:
+If a user forgets to sign out on a shared computer, they can sign out of their other sessions from the device they're using. Ask for their current password and pass it to `auth.LogoutOtherDevices`:
 
 ```go
 import (
@@ -638,8 +647,12 @@ type LogoutOtherDevices struct {
 	Password string `json:"password"`
 }
 
+func (LogoutOtherDevices) Authorize(r *web.Request) error {
+	return auth.Authenticated(r)
+}
+
 func (f *LogoutOtherDevices) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Password, rule.Required, auth.CurrentPassword))
+	return validation.For(f, rule.Field(&f.Password, rule.Required))
 }
 
 func LogoutOthers(r *web.Request) *web.Response {
@@ -648,7 +661,7 @@ func LogoutOthers(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.UpdatePassword(r, form.Password); err != nil {
+	if err := auth.LogoutOtherDevices(r, form.Password); err != nil {
 		return web.Fail(err)
 	}
 
@@ -658,9 +671,76 @@ func LogoutOthers(r *web.Request) *web.Response {
 }
 ```
 
-The [`auth.CurrentPassword`](validation.md#current-password) rule rejects the form when the field doesn't match the logged-in user's password.
+If the password is incorrect, Laravel returns a validation error on `password`. Otherwise, Laravel invalidates the user's other sessions and "remember me" cookies. This doesn't revoke [personal access tokens](api-authentication.md).
 
-Under the hood, Laravel stores a signed fingerprint of the user's password hash in each session and "remember me" cookie, and checks it on every request. Bcrypt makes a new random salt each time it hashes a password, so `UpdatePassword` stores a different hash even for the same password. Laravel gives the current device the new fingerprint, so it stays logged in, while every other device's session and "remember me" cookie fails the check on its next request and is logged out.
+<a name="password-confirmation"></a>
+## Password confirmation
+
+While building your application, you may have sensitive actions that require the user to confirm their password before continuing, such as viewing recovery codes, updating billing settings, or deleting their account. To protect those routes, attach `auth.RequirePassword` to them in `routes/web.go`, keeping the confirmation form itself outside that group:
+
+```go
+route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+	route.Get("/confirm-password", password.Show).Name("password.confirm")
+	route.Post("/confirm-password", password.Confirm).Middleware(middleware.ThrottlePerMinute(5))
+})
+
+route.Get("/settings/security", security.Show).Middleware(auth.RequirePassword{})
+```
+
+`auth.RequirePassword` sends guests to the login page. If a signed-in user hasn't confirmed their password in the last three hours, Laravel redirects them to the route named `password.confirm`. Requests expecting JSON receive a `423` response instead.
+
+In `http/handlers/password/password.go`, display a form with a `password` field. When the user submits it, call `auth.ConfirmPassword` and redirect them to the page they originally requested:
+
+```go
+package password
+
+import (
+	"go.laravel.com/auth"
+	"go.laravel.com/inertia"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+)
+
+func Show(r *web.Request) *web.Response {
+	return inertia.Render("Auth/ConfirmPassword", inertia.Props{})
+}
+
+type ConfirmPassword struct {
+	Password string `json:"password"`
+}
+
+func (ConfirmPassword) Authorize(r *web.Request) error {
+	return auth.Authenticated(r)
+}
+
+func (f *ConfirmPassword) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Password, rule.Required))
+}
+
+func Confirm(r *web.Request) *web.Response {
+	form, err := r.Validate[ConfirmPassword]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := auth.ConfirmPassword(r, form.Password); err != nil {
+		return web.Fail(err)
+	}
+
+	return auth.RedirectIntendedRoute("dashboard")
+}
+```
+
+If the password is incorrect, Laravel returns a validation error on `password`; otherwise, it remembers the confirmation in the session. To require confirmation more often than the default three hours, pass a duration such as `auth.RequirePassword{Within: 15 * time.Minute}`.
+
+If the confirmation expires while a user is filling out a form, `auth.RedirectIntended` sends them back to the form when the browser includes a `Referer` from your site, or falls back to the route you provide. Laravel doesn't replay the original form submission, so the user will need to submit the form again.
+
+In a test, chain `PasswordConfirmed` onto `ActingAs` to visit a protected route without submitting the confirmation form first:
+
+```go
+client.ActingAs(&user).PasswordConfirmed().Get("/settings/security").AssertOK()
+```
 
 <a name="changing-a-password"></a>
 ## Changing a password
@@ -826,23 +906,51 @@ var All = []laravel.Listener{
 
 Laravel provides the following events in the `auth` package. For events that carry a user, replace `U` with your user type:
 
-| Event | When it fires |
+| Event | Dispatched when |
 | --- | --- |
-| `Registered[U]` | Your [registration handler](#logging-in-a-user-you-already-have) dispatches this event after creating the account. |
-| `LoginThrottled` | `AttemptThrottled` blocks an attempt before checking the credentials. |
 | `AttemptingLogin` | `Attempt` or `AttemptThrottled` is about to check the credentials. |
-| `CredentialsValidated[U]` | A login attempt or `Validate` accepts the credentials, before login. |
-| `LoginFailed[U]` | A login attempt fails because the credentials are wrong. `User` is nil if no account matches the login. |
-| `LoggedIn[U]` | A login attempt succeeds, you call `Login`, or a remember cookie logs the user back in. |
-| `UserAuthenticated[U]` | A request loads its user from a session or personal access token, or `Login`, `Attempt`, or `AttemptThrottled` logs a user in. |
-| `LoggedOut[U]` | `Logout` signs the user out. |
-| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice` signs the user out, or a password change on another device invalidates this session. |
-| `OtherDevicesLoggedOut[U]` | `UpdatePassword` signs the user out of their other devices. |
-| `PasswordResetLinkSent[U]` | Laravel queues the reset email or your custom sender succeeds. |
-| `PasswordReset[U]` | `ResetPassword` changes the password using a valid reset token. |
+| `CredentialsValidated[U]` | `Attempt`, `AttemptThrottled`, or `Validate` finds the credentials valid, before the user is logged in. |
+| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice` logs a user out. |
 | `EmailVerified[U]` | `VerifyEmail` verifies a previously unverified address. |
+| `LoggedIn[U]` | `Login`, `LoginWithTwoFactor`, `Attempt`, or `AttemptThrottled` logs a user in, or a "remember me" cookie logs them back in. |
+| `LoggedOut[U]` | `Logout` logs a user out. |
+| `LoginFailed[U]` | `Attempt` or `AttemptThrottled` fails because the credentials are wrong. |
+| `LoginThrottled` | A password check exceeds the login limit. |
+| `OtherDevicesLoggedOut[U]` | `LogoutOtherDevices` or `UpdatePassword` signs the user out on other devices. |
+| `PasswordReset[U]` | `ResetPassword` resets a password using a valid token. |
+| `PasswordResetLinkSent[U]` | Laravel queues the reset email or your custom sender succeeds. |
+| `PasswordUpdated[U]` | `UpdatePassword` changes the password. |
+| `RecoveryCodesGenerated[U]` | Laravel generates recovery codes during setup or replaces the set. |
+| `RecoveryCodeUsed[U]` | A recovery code completes a login. `Remaining` tells you how many codes are left. |
+| `Registered[U]` | Your registration handler dispatches this event after creating an account. |
+| `TwoFactorChallenged[U]` | A login requires a second factor. |
+| `TwoFactorDisabled[U]` | The user removes their authenticator. |
+| `TwoFactorEnabled[U]` | The user confirms two-factor setup. |
+| `TwoFactorFailed[U]` | Laravel rejects an invalid or already used code during login. |
+| `TwoFactorThrottled[U]` | The user exceeds the code attempt limit during login or setup. |
+| `UserAuthenticated[U]` | A request loads its user from a session or personal access token, or `Login`, `Attempt`, or `AttemptThrottled` logs a user in. |
 
-When Laravel dispatches an authentication event automatically, it reports listener errors and panics without interrupting authentication. Events you dispatch yourself, such as `Registered`, follow the usual [error handling rules](events.md#failures).
+<a name="dispatching-the-registered-event"></a>
+### Dispatching the `Registered` event
+
+Your application decides when a user has registered. In your [sign-up handler](#logging-in-a-user-you-already-have), dispatch `Registered` after creating the user and before calling `auth.Login`. Unlike events Laravel dispatches during authentication, errors from listeners on events you [dispatch yourself](events.md) are returned to your handler:
+
+```go
+if err := event.Dispatch(r, auth.Registered[models.User]{User: user}); err != nil {
+	return web.Fail(err)
+}
+```
+
+<a name="event-payloads-and-listener-behavior"></a>
+### Event payloads and listener behavior
+
+For login and security audit listeners, several events carry additional fields alongside the user:
+
+- `LoggedIn` includes `e.Remember`, which is `true` both when a user checks "remember me" at login and when a remember cookie signs them back in. To tell those cases apart, check [`auth.ViaRemember`](#remembering-users) on the request. When a user has [two-factor authentication](two-factor-authentication.md) enabled, `CredentialsValidated` fires after their password matches, so wait for `LoggedIn` before recording a completed sign-in.
+- `AttemptingLogin`, `LoginFailed`, and `LoginThrottled` include `e.Login` (the email address or username submitted, never the password). `LoginFailed` also includes `e.User` (`nil` if no matching user was found), and a throttled attempt fires `LoginThrottled` with `e.IP` and `e.RetryAfter` instead of `AttemptingLogin` and `LoginFailed`.
+- `TwoFactorThrottled` includes `e.User` and `e.RetryAfter`, which tells you how long the user must wait before trying again. Laravel doesn't check the code or dispatch `TwoFactorFailed` when it throttles an attempt.
+
+Laravel [reports](errors.md#reporting-errors) listener errors without interrupting authentication, even when listeners run [after a transaction commits](events.md#database-transactions), and discards pending events if the transaction rolls back. Authenticating a user with a [request guard](#stateless-authentication) or `ActingAs` in a test doesn't dispatch login events.
 
 <a name="testing"></a>
 ## Testing
@@ -890,3 +998,14 @@ func TestUsersCanLogIn(t *testing.T) {
 
 > [!NOTE]
 > The authentication assertions read the session, and `ActingAs` logs its user in without it. A request sent with `ActingAs` counts as a guest in these assertions unless the handler logs a user in.
+
+To test a route protected by [`auth.RequirePassword`](#password-confirmation) without submitting the confirmation form first, chain `PasswordConfirmed` onto `ActingAs`:
+
+```go
+func TestUsersCanViewSecuritySettings(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.ActingAs(&user).PasswordConfirmed().Get("/settings/security").AssertOK()
+}
+```

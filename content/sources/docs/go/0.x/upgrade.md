@@ -6,6 +6,89 @@ When upgrading across multiple versions, apply each version section between your
 
 ---
 
+<a name="v0-6-0"></a>
+## v0.6.0
+
+### Breaking API changes
+
+#### Some table names and route parameters have changed
+
+Laravel has new rules for forming English plurals and singulars. Most names stay the same, but a few models now read from a different table by default, and a few [resource routes](routing.md#resource-routes) have a different parameter name. Your code still compiles, so check these names before you deploy:
+
+| Model | Table before | Table after |
+| --- | --- | --- |
+| `Feedback` | `feedbacks` | `feedback` |
+| `Medium` | `mediums` | `media` |
+| `Schema` | `schemata` | `schemas` |
+| `CameraLens` | `camera_lens` | `camera_lenses` |
+| `Travel` | `travels` | `travel` |
+| `Energy` | `energy` | `energies` |
+
+| Resource | Parameter before | Parameter after |
+| --- | --- | --- |
+| `caches` | `{cach}` | `{cache}` |
+| `media` | `{media}` | `{medium}` |
+| `data` | `{datum}` | `{data}` |
+| `lenses` | `{lense}` | `{lens}` |
+
+These are examples, so also check your other models whose names are uncountable or irregular. If a table name changed, keep the existing table by naming it on the model:
+
+```go
+func (Feedback) TableName() string {
+	return "feedbacks"
+}
+```
+
+The `Constrained` method in migrations follows the same rules. If a migration calls `table.ForeignID("feedback_id").Constrained()`, name the table with `table.ForeignID("feedback_id").References("feedbacks")` instead. To keep a route parameter's name, set the resource's `Parameter` field. The `str.Plural` and `str.Singular` helpers also return the new spellings.
+
+**What to search for:** models without a `TableName` method, `.Constrained()`, `route.Resource(`, `str.Plural(`, and `str.Singular(`.
+
+#### `Middleware.Proxies` is now `TrustedProxies`
+
+If you list your load balancer's addresses in `bootstrap/app.go`, rename the field. Its value doesn't change:
+
+| Before | After |
+| --- | --- |
+| `m.Proxies = []string{"10.0.0.0/8"}` | `m.TrustedProxies = []string{"10.0.0.0/8"}` |
+
+You may also set the new `m.TrustedHeaders` field to choose [which forwarded headers](middleware.md#trusting-proxies) Laravel accepts from those proxies.
+
+**What to search for:** `m.Proxies` in `bootstrap/`.
+
+#### Laravel rejects optional methods it can't call
+
+Commands, jobs, workflows, and broadcast events may define optional methods, such as `Aliases`, `JobOptions`, or `BroadcastAs`. Earlier versions ignored some of these methods when they had the wrong signature, or when they had a pointer receiver but you registered the type by value. Laravel now returns an error that names the method and tells you how to fix it. A command, job, or workflow stops your application from starting, and a broadcast event fails when you dispatch it.
+
+A command that defines `WithTicks` must also define `LongRunning`.
+
+To find these methods, run your application's tests and dispatch each broadcast event in a test.
+
+#### `laravel.BuildServices` stores pointers as they are
+
+New applications return a `Services` value from `services.New`, and nothing changes for them. If your constructor returns a pointer or an interface, Laravel now stores it as returned instead of a pointer to it. Read it with the type the constructor returns. For example, change `laravel.ServicesOf[**Services](ctx)` to `laravel.ServicesOf[*Services](ctx)`.
+
+**What to search for:** `laravel.BuildServices(` and `laravel.ServicesOf[`.
+
+#### Two structs can't be compared with `==`
+
+`ai.StreamChunk` and `mail.QueuedEmail` now hold slices, so code that compares two of them with `==` or uses one as a map key no longer compiles. Compare the fields you need instead.
+
+<a name="v0-6-0-behavioral-changes"></a>
+### Behavioral changes and optional cleanups
+
+- **Login throttling.** `auth.Attempt` and `auth.Validate` now allow [five attempts per minute](authentication.md#throttling-login-attempts) for each login and client network. If you count attempts yourself with `rate.Attempt`, remove that code. To allow a different number, call `auth.AttemptThrottled`. When a login is throttled, JSON clients now receive a `429` response instead of a `422`.
+- **Skipped unique jobs.** Dispatching a [unique job](queues.md#unique-jobs) that is already waiting or running now returns an empty `queue.JobID`. If you store the ID, check for `""` first.
+- **Upserts on MySQL and MariaDB.** If a row passed to [`Upsert`](queries.md#upserts) conflicts with an existing row on a unique index other than the columns you named, the upsert now fails with a unique violation. Earlier versions updated the other row.
+- **Limits in relationship filters.** A `Limit` or `Offset` in the function you pass to `HasWhere`, `DoesntHaveWhere`, `HasCountWhere`, `WithRequiredWhere`, or `WithCountWhere` now applies to each parent's related rows. Earlier versions applied it once across every parent, so these queries may return different results.
+- **Route constraints.** When a value doesn't fit a route's `Where` constraint, Laravel now tries your other routes, public files, and fallback before it responds with a `404`.
+- **Encoded slashes.** `r.Is` now treats `%2F` as part of a path segment, as routing does. The paths you exclude from CSRF protection and the paths you allow for CORS follow the same rule.
+- **Workflow URLs.** `workflow.Expires` with a zero or negative duration now creates a URL that has already expired. Earlier versions created a URL that never expired. To create a URL without an expiration date, leave the option out.
+- **Multipart bodies.** `Limits.Uploads` now applies only when Laravel reads the request as a form. If a handler reads a multipart body itself, `Limits.Body` applies.
+- **Large numbers.** Request fields of type `big.Int`, `big.Rat`, and `big.Float` accept up to 1,000 significant digits.
+- **Traditional Chinese.** Visitors whose language is `zh_TW` or `zh_HK` no longer see translations from `lang/zh.json`, because `zh` is Simplified Chinese. To translate your application for them, add `lang/zh_Hant.json`.
+
+---
+
 <a name="v0-5-0"></a>
 ## v0.5.0
 

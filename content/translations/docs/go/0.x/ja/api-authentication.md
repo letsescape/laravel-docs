@@ -278,8 +278,11 @@ route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 })
 ```
 
-<!-- If the token lacks a required scope, Laravel returns a `403` response. You may also check an individual scope for the authenticated user with `auth.TokenCan(r, ...)` (or for a specific user with `auth.TokenCanFor(ctx, user, ...)`), and inspect the current token with `auth.CurrentToken(r)`: -->
-トークンに必要なスコープがない場合、Laravel は `403` レスポンスを返します。また、`auth.TokenCan(r, ...)` を使用して認証済みユーザの個々のスコープを確認し（または `auth.TokenCanFor(ctx, user, ...)` を使用して特定のユーザのスコープを確認し）、`auth.CurrentToken(r)` で現在のトークンを調べることもできます。
+<!-- If the token lacks a required scope, Laravel returns a `403` response whose `WWW-Authenticate` header tells the client which scopes the route needs, such as `Bearer error="insufficient_scope", scope="orders:read"`. Guests hitting a scoped route receive a `401` response whose `WWW-Authenticate` header names those same scopes. -->
+トークンに必要なスコープがない場合、Laravelは`403`レスポンスを返します。その`WWW-Authenticate`ヘッダは、`Bearer error="insufficient_scope", scope="orders:read"`のように、ルートが必要とするスコープをクライアントに伝えます。スコープが設定されたルートにアクセスしたゲストには、同じスコープを`WWW-Authenticate`ヘッダに含む`401`レスポンスが返されます。
+
+<!-- You may also check an individual scope for the authenticated user with `auth.TokenCan(r, ...)` (or for a specific user with `auth.TokenCanFor(ctx, user, ...)`), and inspect the current token with `auth.CurrentToken(r)`: -->
+また、`auth.TokenCan(r, ...)`を使用して認証済みユーザーの個々のスコープを確認し（特定のユーザーの場合は`auth.TokenCanFor(ctx, user, ...)`を使用）、`auth.CurrentToken(r)`で現在のトークンを確認することもできます。
 
 ```go
 if auth.TokenCan(r, "orders:create") {
@@ -371,21 +374,25 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 <!-- ## Authenticating mobile apps -->
 ## Authenticating mobile apps
 
-<!-- Instead of asking users to copy a token to their phone, you may let them sign in with their email address and password. First, register a [rate-limited](rate-limiting.md) login route in `routes/api.go`, outside the routes protected by `auth.Authenticate`: -->
-ユーザーにトークンを携帯電話へコピーしてもらう代わりに、メールアドレスとパスワードでサインインできるようにすることもできます。まず、`routes/api.go`で、`auth.Authenticate`によって保護されたルートの外側に[rate-limited](rate-limiting.md)ログインルートを登録します。
+<!-- Instead of asking users to copy a token to their phone, you may let them sign in with their email address and password. Register a login route in `routes/api.go`, outside the routes protected by `auth.Authenticate`; Laravel [limits password attempts](authentication.md#throttling-login-attempts) for you: -->
+ユーザーにトークンをスマートフォンにコピーするよう求める代わりに、メールアドレスとパスワードでサインインできるようにすることもできます。`auth.Authenticate`で保護されたルートの外側で、`routes/api.go`にログインルートを登録します。Laravelがパスワードの試行回数を制限します（[limits password attempts](authentication.md#throttling-login-attempts)）。
 
 ```go
-route.Post("/tokens", tokens.Store).Middleware(middleware.ThrottlePerMinute(5))
+route.Post("/tokens", tokens.Store)
 ```
 
-<!-- In your `tokens.Store` handler, use `auth.Validate` to check the credentials without starting a session. The app should also send a name the user will recognize on their settings page, such as "Taylor's iPhone": -->
-`tokens.Store`ハンドラでは、`auth.Validate`を使ってセッションを開始せずに認証情報を確認します。アプリは、設定ページでユーザーが識別できる名前も送信するようにします。例えば、「Taylor's iPhone」です。
+<!-- The app should also send a name the user will recognize on their settings page, such as "Taylor's iPhone". -->
+アプリは、"Taylor's iPhone"のように、ユーザーが設定ページで見て分かる名前も送信する必要があります。
+
+<!-- Because `auth.Validate` only checks the email address and password, include an optional `Code` field when your application supports [two-factor authentication](two-factor-authentication.md). If the user has enabled two-factor authentication and the request didn't include a code, respond with `{"two_factor": true}` so the app can prompt for an authenticator or recovery code and re-submit the request with `code`, which you verify using `auth.VerifyTwoFactor(r, user, form.Code)`: -->
+`auth.Validate`はメールアドレスとパスワードのみを確認するため、アプリケーションが[two-factor authentication](two-factor-authentication.md)をサポートしている場合は、オプションの`Code`フィールドを含めます。ユーザーが二要素認証を有効にしていて、リクエストにコードが含まれていなかった場合は、`{"two_factor": true}`を返します。これにより、アプリは認証コードまたはリカバリコードの入力を求め、`code`を含めてリクエストを再送信できます。このコードは`auth.VerifyTwoFactor(r, user, form.Code)`を使用して検証します。
 
 ```go
 type Login struct {
-	Email      string `json:"email"`
+	Email      string `json:"email" transform:"lowercase"`
 	Password   string `json:"password"`
 	DeviceName string `json:"device_name"`
+	Code       string `json:"code"`
 }
 
 func (f *Login) Rules() validation.Rules {
@@ -410,6 +417,16 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("email", "These credentials do not match our records.")
 	}
 
+	if auth.HasTwoFactor(user) {
+		if form.Code == "" {
+			return web.JSON(map[string]bool{"two_factor": true})
+		}
+
+		if _, err := auth.VerifyTwoFactor(r, user, form.Code); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	token, err := auth.CreateToken(r, user, form.DeviceName)
 	if err != nil {
 		return web.Fail(err)
@@ -419,8 +436,8 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- If the credentials are incorrect, Laravel returns a `422` response with the validation error. Otherwise, the app should save the token in the device's secure storage and send it as a [bearer token](#protecting-routes) on subsequent requests. -->
-認証情報が正しくない場合、Laravel はバリデーションエラーを含む`422`レスポンスを返します。それ以外の場合、アプリはトークンをデバイスのセキュアストレージに保存し、以降のリクエストで[bearer token](#protecting-routes)として送信するようにします。
+<!-- `auth.VerifyTwoFactor` checks both authenticator and recovery codes, marks the code as used, and enforces the same five-attempts-per-minute limit as web challenges. Invalid credentials or codes return a `422` validation error, and too many attempts return a `429`. Once the app receives a token, save it in the device's secure storage and send it as a [bearer token](#protecting-routes) on subsequent requests. -->
+`auth.VerifyTwoFactor`は認証コードとリカバリコードの両方を確認し、コードを使用済みとしてマークし、Webチャレンジと同じ1分あたり5回の試行制限を適用します。認証情報またはコードが無効な場合は`422`バリデーションエラーが返され、試行回数が多すぎる場合は`429`が返されます。アプリがトークンを受け取ったら、デバイスのセキュアストレージに保存し、以降のリクエストで[bearer token](#protecting-routes)として送信します。
 
 <a name="logging-out"></a>
 <!-- ### Logging out -->

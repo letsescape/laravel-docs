@@ -24,6 +24,8 @@
 - [Inserts](#inserts)
     - [Upserts](#upserts)
 - [Updates](#updates)
+    - [Update or insert](#update-or-insert)
+    - [Updating from another source](#updating-from-another-source)
 - [Deletes](#deletes)
 - [Connections and transactions](#connections-and-transactions)
     - [Pessimistic locking](#pessimistic-locking)
@@ -1031,6 +1033,13 @@ inserted, err := db.Table("users").InsertOrIgnore(ctx,
 )
 ```
 
+<!--
+> [!WARNING]
+> `InsertOrIgnore` may also hide errors other than duplicates. For example, MySQL and MariaDB may shorten a string that's too long for its column and insert the row anyway. Use `Insert` when invalid data must return an error.
+-->
+> [!WARNING]
+> `InsertOrIgnore`는 중복 외의 오류도 숨길 수 있습니다. 예를 들어 MySQL과 MariaDB는 컬럼에 비해 너무 긴 문자열을 줄이고 행을 그대로 삽입할 수 있습니다. 유효하지 않은 데이터에 대해 오류를 반환해야 한다면 `Insert`를 사용합니다.
+
 <!-- To insert rows directly from the results of another query, use `InsertUsing`. It fills the columns you name in the same order as the subquery's selected columns, and returns how many rows it inserted: -->
 다른 쿼리 결과에서 직접 행을 삽입하려면 `InsertUsing`을 사용하세요. 지정한 컬럼을 서브쿼리가 선택한 컬럼 순서대로 채우고 삽입한 행 수를 반환합니다.
 
@@ -1101,6 +1110,13 @@ JSON 문서의 나머지를 덮어쓰지 않고 컬럼 내부의 필드 하나�
 _, err := db.Table("users").WhereEq("id", 1).Update(ctx, db.Values{"options->theme": "dark"})
 ```
 
+<!-- Table-level updates and deletes can't include joins, groups, ordering, or limits, and return an error if they do. If you need to constrain a write using those clauses, filter by a subquery like `WhereIn("id", db.Table(...))` instead. -->
+테이블 수준의 업데이트와 삭제에는 조인, 그룹화, 정렬 또는 제한을 포함할 수 없으며, 포함하면 오류를 반환합니다. 이러한 절을 사용하여 쓰기 대상을 제한해야 한다면 대신 `WhereIn("id", db.Table(...))`와 같은 서브쿼리로 필터링하세요.
+
+<a name="update-or-insert"></a>
+<!-- ### Update or insert -->
+### Update or insert
+
 <!-- If you want to update an existing record or insert it if no matching record exists, use `UpdateOrInsert`. The first `db.Values` argument defines the attributes used to locate an existing row, and the second provides the values to update or insert: -->
 기존 레코드를 갱신하고, 일치하는 레코드가 없으면 삽입하려면 `UpdateOrInsert`를 사용하세요. 첫 번째 `db.Values` 인수는 기존 행을 찾는 속성을 정의하고 두 번째 인수는 갱신하거나 삽입할 값을 제공합니다.
 
@@ -1114,8 +1130,46 @@ err := db.Table("users").UpdateOrInsert(ctx,
 <!-- Because `UpdateOrInsert` checks for a matching row before writing, two concurrent requests may both insert. Prefer [`Upsert`](#upserts) when you need atomic conflict handling. -->
 `UpdateOrInsert`는 쓰기 전에 일치하는 행이 있는지 확인하므로, 두 개의 동시 요청이 모두 삽입을 수행할 수 있습니다. 원자적 충돌 처리가 필요할 때는 [`Upsert`](#upserts)를 우선 사용하세요.
 
-<!-- Table-level updates and deletes can't include joins, groups, ordering, or limits, and return an error if they do. If you need to constrain a write using those clauses, filter by a subquery like `WhereIn("id", db.Table(...))` instead. -->
-테이블 수준의 업데이트와 삭제에는 조인, 그룹화, 정렬 또는 제한을 포함할 수 없으며, 포함하면 오류를 반환합니다. 이러한 절을 사용하여 쓰기 대상을 제한해야 한다면 대신 `WhereIn("id", db.Table(...))`와 같은 서브쿼리로 필터링하세요.
+<a name="updating-from-another-source"></a>
+<!-- ### Updating from another source -->
+### Updating from another source
+
+<!-- Sometimes each row needs a different new value, and those values come from another table or query. For example, a store that processes a day of returns at once needs to add a different quantity to each product's stock. Use `UpdateFrom` to update every product in one statement. Pass it the source of the values, a function that pairs its rows with the table's rows, and the values to set: -->
+각 행에 서로 다른 새 값이 필요하고, 그 값이 다른 테이블이나 쿼리에서 오는 경우가 있습니다. 예를 들어 하루 동안의 반품을 한꺼번에 처리하는 상점에서는 각 상품의 재고에 서로 다른 수량을 더해야 합니다. `UpdateFrom`를 사용하면 하나의 구문으로 모든 상품을 업데이트할 수 있습니다. 값의 소스, 소스의 행과 테이블의 행을 연결하는 함수, 설정할 값을 전달합니다:
+
+```go
+returned := db.Table("returns as r").
+	Select("product_id").
+	SelectRaw("sum(quantity) as quantity").
+	WhereNull("processed_at").
+	GroupBy("product_id")
+
+updated, err := db.Table("products").UpdateFrom(ctx, returned,
+	func(q *db.Query) *db.Query {
+		return q.WhereColumn("r.product_id", "=", "products.id")
+	},
+	db.Values{"stock": db.Raw("products.stock + r.quantity")},
+)
+```
+
+<!-- The source may be a query, whose rows you read under its table's name or alias, or the name of a table. Products without a matching row keep their stock. Because the statement reads two sources, qualify each column you read with its table, as in `products.stock`. The source should have at most one row for each row you update, so group it first when it could have more. Model queries provide `UpdateFrom` too, and it sets the model's `updated_at` column. -->
+소스는 쿼리이거나 테이블 이름일 수 있습니다. 쿼리인 경우 해당 테이블의 이름이나 별칭으로 행을 읽습니다. 일치하는 행이 없는 상품의 재고는 그대로 유지됩니다. 이 구문은 두 소스를 읽으므로 `products.stock`처럼 읽는 각 컬럼에 테이블을 명시해야 합니다. 소스에는 업데이트할 각 행에 대해 최대 하나의 행이 있어야 하므로, 행이 더 있을 수 있다면 먼저 그룹화합니다. 모델 쿼리도 `UpdateFrom`를 제공하며, 이 메서드는 모델의 `updated_at` 컬럼을 설정합니다.
+
+<!-- If the new values are already in your application, such as the counts from a warehouse scan, you may pass them as a `db.Raw` source instead. On PostgreSQL, `unnest` turns slices into rows: -->
+창고 스캔에서 얻은 수량처럼 새 값이 이미 애플리케이션에 있다면 대신 `db.Raw` 소스로 전달할 수 있습니다. PostgreSQL에서는 `unnest`이 슬라이스를 행으로 변환합니다:
+
+```go
+ids := []int64{1, 2, 3}
+counts := []int64{40, 12, 0}
+
+_, err := db.Table("products").UpdateFrom(ctx,
+	db.Raw("unnest(?::bigint[], ?::bigint[]) as counted (id, stock)", ids, counts),
+	func(q *db.Query) *db.Query {
+		return q.WhereColumn("counted.id", "=", "products.id")
+	},
+	db.Values{"stock": db.Raw("counted.stock")},
+)
+```
 
 <a name="deletes"></a>
 <!-- ## Deletes -->
@@ -1215,6 +1269,10 @@ func Withdraw(ctx context.Context, id, amount int64) error {
 <!-- Locking queries always run against the writer. SQLite doesn't support row-level locks, so both methods do nothing there, but because it permits only one writer at a time, you can safely retry contested transactions with [`db.TransactionWithAttempts`](database.md#handling-deadlocks). -->
 잠금 쿼리는 항상 쓰기 연결에서 실행됩니다. SQLite는 행 수준 잠금을 지원하지 않으므로 두 메서드 모두 아무 작업도 하지 않습니다. 하지만 한 번에 쓰기 작업 하나만 허용하므로 [`db.TransactionWithAttempts`](database.md#handling-deadlocks)로 충돌한 트랜잭션을 안전하게 재시도할 수 있습니다.
 
+<a name="skipping-or-failing-on-locked-rows"></a>
+<!-- #### Skipping or failing on locked rows -->
+#### Skipping or failing on locked rows
+
 <!-- By default, a locking query waits until conflicting locks are released. Call `SkipLocked` to omit rows locked by other transactions, which is useful when multiple workers claim jobs from a shared table, or `NoWait` to fail immediately when a row is locked. For that error, `db.FailureOf` returns `db.LockTimeout`. Both methods lock the rows for update when the query has no lock of its own. On MySQL, both methods require MySQL 8.0 or later, and on MariaDB, they require MariaDB 10.6 or later: -->
 기본적으로 잠금 쿼리는 충돌하는 잠금이 해제될 때까지 기다립니다. 다른 트랜잭션이 잠근 행을 제외하려면 `SkipLocked`를 호출하세요. 여러 워커가 공유 테이블에서 잡을 가져올 때 유용합니다. 행이 잠겨 있으면 즉시 실패하게 하려면 `NoWait`를 호출하세요. 이 오류에 대해 `db.FailureOf`는 `db.LockTimeout`을 반환합니다. 쿼리에 자체 잠금이 없으면 두 메서드는 갱신용으로 행을 잠급니다. MySQL에서는 두 메서드 모두 MySQL 8.0 이상, MariaDB에서는 MariaDB 10.6 이상이 필요합니다.
 
@@ -1224,6 +1282,37 @@ id, err := db.Table("exports").
 	OrderBy("id").
 	SkipLocked().
 	Value[int64](ctx, "id")
+```
+
+<a name="locking-specific-tables"></a>
+<!-- #### Locking specific tables -->
+#### Locking specific tables
+
+<!-- When a query joins other tables, a lock covers the rows of every table it reads. If you only intend to change one of them, call `LockOnly` with that table's name or alias, so other transactions may still lock the rest. For example, this query locks an order but not its customer. On MySQL, `LockOnly` requires MySQL 8.0 or later, and MariaDB locks the rows of every table regardless: -->
+쿼리가 다른 테이블을 조인하면 읽는 모든 테이블의 행에 잠금이 적용됩니다. 그중 하나만 변경하려는 경우 해당 테이블의 이름이나 별칭을 지정해 `LockOnly`를 호출하면 다른 트랜잭션이 나머지 테이블을 잠글 수 있습니다. 예를 들어 다음 쿼리는 주문을 잠그지만 해당 고객은 잠그지 않습니다. MySQL에서 `LockOnly`를 사용하려면 MySQL 8.0 이상이 필요하며, MariaDB는 이와 관계없이 모든 테이블의 행을 잠급니다:
+
+```go
+status, err := db.Table("orders as o").
+	Join("customers as c", "c.id", "=", "o.customer_id").
+	WhereEq("o.id", 42).
+	WhereEq("c.active", true).
+	LockForUpdate().
+	LockOnly("o").
+	Value[string](ctx, "o.status")
+```
+
+<a name="non-key-updates"></a>
+<!-- #### Non-key updates -->
+#### Non-key updates
+
+<!-- On PostgreSQL, `LockForUpdate` also makes other transactions wait before they insert a row whose foreign key references the locked row, such as a new order for a locked customer. If you won't change the locked row's key or delete the row, use `LockForNoKeyUpdate` to let those inserts through. MySQL and MariaDB have no such lock, so there it works like `LockForUpdate`: -->
+PostgreSQL에서 `LockForUpdate`는 잠긴 고객의 새 주문처럼 외래 키가 잠긴 행을 참조하는 행을 다른 트랜잭션이 삽입하기 전에 해당 트랜잭션을 대기시키기도 합니다. 잠긴 행의 키를 변경하거나 행을 삭제하지 않을 예정이라면 `LockForNoKeyUpdate`를 사용하여 그런 삽입을 허용합니다. MySQL과 MariaDB에는 이러한 잠금이 없으므로 해당 데이터베이스에서는 `LockForUpdate`처럼 동작합니다:
+
+```go
+credit, err := db.Table("customers").
+	WhereEq("id", 7).
+	LockForNoKeyUpdate().
+	Value[int64](ctx, "credit")
 ```
 
 <a name="debugging"></a>

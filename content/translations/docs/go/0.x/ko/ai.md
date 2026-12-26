@@ -31,6 +31,7 @@
     - [Broadcasting streams](#broadcasting-streams)
 - [Storing conversations](#storing-conversations)
     - [Managing conversations](#managing-conversations)
+    - [Attachments in stored conversations](#attachments-in-stored-conversations)
     - [Limiting loaded messages](#limiting-loaded-messages)
     - [Pruning old conversations](#pruning-old-conversations)
     - [Attaching metadata](#attaching-metadata)
@@ -674,6 +675,36 @@ cached := res.Usage.CacheReadTokens
 uncached := res.Usage.UncachedInputTokens()
 ```
 
+<!-- Some providers also report details that affect what a request costs but aren't token counts, such as Anthropic's `speed` and web search count. Each step's `RawUsage` holds the provider's own `usage` object as raw JSON, so you can decode any field the provider sends: -->
+일부 프로바이더는 Anthropic의 `speed`와 웹 검색 횟수처럼 토큰 수는 아니지만 요청 비용에 영향을 미치는 세부 정보도 보고합니다. 각 단계의 `RawUsage`에는 프로바이더 자체의 `usage` 객체가 원시 JSON으로 저장되므로, 프로바이더가 보내는 모든 필드를 디코딩할 수 있습니다:
+
+```go
+for _, step := range res.Steps {
+	if step.RawUsage == nil {
+		continue
+	}
+
+	var usage struct {
+		Speed         string `json:"speed"`
+		ServerToolUse struct {
+			WebSearchRequests int `json:"web_search_requests"`
+		} `json:"server_tool_use"`
+	}
+	if err := json.Unmarshal(step.RawUsage, &usage); err != nil {
+		return web.Fail(err)
+	}
+
+	slog.InfoContext(r, "Step finished",
+		"step", step.Number,
+		"speed", usage.Speed,
+		"searches", usage.ServerToolUse.WebSearchRequests,
+	)
+}
+```
+
+<!-- `RawUsage` is `nil` when the provider reports no usage, and the keys inside it differ between providers. -->
+프로바이더가 사용량을 보고하지 않으면 `RawUsage`는 `nil`이며, 내부 키는 프로바이더마다 다릅니다.
+
 <!-- `res.Steps` records every completed model turn in order, while `res.StoppedBy` tells you why the loop ended (for example, `ai.StoppedNatural`, `ai.StoppedMaxSteps`, or `ai.StoppedAwaitingApproval`). -->
 `res.Steps`는 완료된 모든 모델 턴을 순서대로 기록하고, `res.StoppedBy`는 루프가 종료된 이유를 알려줍니다(예: `ai.StoppedNatural`, `ai.StoppedMaxSteps` 또는 `ai.StoppedAwaitingApproval`).
 
@@ -910,13 +941,13 @@ for ev, err := range stream.Events() {
 - **Lifecycle**: `StreamEventStart`, `StreamEventStepStart`, `StreamEventStepFinish`, `StreamEventFinish`
 - **Text**: `StreamEventTextStart`, `StreamEventTextDelta`, `StreamEventTextEnd`
 - **Reasoning**: `StreamEventReasoningStart`, `StreamEventReasoningDelta`, `StreamEventReasoningEnd`
-- **Tools**: `StreamEventToolInputDelta`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
+- **Tools**: `StreamEventToolInputDelta`, `StreamEventToolInputError`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
 - **Provider metadata**: `StreamEventCitation`
 -->
 - **생명주기**: `StreamEventStart`, `StreamEventStepStart`, `StreamEventStepFinish`, `StreamEventFinish`
 - **텍스트**: `StreamEventTextStart`, `StreamEventTextDelta`, `StreamEventTextEnd`
 - **추론**: `StreamEventReasoningStart`, `StreamEventReasoningDelta`, `StreamEventReasoningEnd`
-- **툴**: `StreamEventToolInputDelta`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
+- **툴**: `StreamEventToolInputDelta`, `StreamEventToolInputError`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
 - **프로바이더 메타데이터**: `StreamEventCitation`
 
 <!-- If you only need the final response after draining the stream, call `res, err := stream.Finish()`. -->
@@ -1014,6 +1045,13 @@ err = ai.Conversations().Delete(r, convID, owner)
 
 <!-- The `owner` argument on `Find`, `Messages`, `RecentMessages`, and `Delete` is optional. Passing an `ai.Owner` enforces ownership and returns `*ai.ConversationNotFoundError` (`404 Not Found`) if another user owns the conversation; omitting it lets admin tools or background jobs look up or delete a conversation by ID alone. -->
 `Find`, `Messages`, `RecentMessages`, `Delete`의 `owner` 인수는 선택 사항입니다. `ai.Owner`를 전달하면 소유권을 확인하며, 다른 사용자가 대화를 소유한 경우 `*ai.ConversationNotFoundError`(`404 Not Found`)를 반환합니다. 이를 생략하면 관리자 툴이나 백그라운드 잡이 ID만으로 대화를 조회하거나 삭제할 수 있습니다.
+
+<a name="attachments-in-stored-conversations"></a>
+<!-- ### Attachments in stored conversations -->
+### Attachments in stored conversations
+
+<!-- When a message has [attachments](#attachments) from a storage disk or a local path, Laravel stores a reference to each file and reads it again on later turns, so keep the files for as long as the conversation may continue. If a file has been deleted, Laravel tells the model that the attachment is no longer available and continues the conversation. Uploaded files are saved in the database with the message, so for large uploads, [store the file](filesystem.md) first and attach it with `ai.FromStorage`. -->
+메시지에 스토리지 디스크나 로컬 경로의 첨부 파일([attachments](#attachments))이 있으면 Laravel은 각 파일에 대한 참조를 저장하고 이후 턴에서 다시 읽습니다. 따라서 대화가 계속될 수 있는 동안 파일을 유지해야 합니다. 파일이 삭제된 경우 Laravel은 첨부 파일을 더 이상 사용할 수 없다고 모델에 알리고 대화를 계속합니다. 업로드한 파일은 메시지와 함께 데이터베이스에 저장되므로, 큰 파일을 업로드할 때는 먼저 파일을 저장하고([store the file](filesystem.md)) `ai.FromStorage`로 첨부합니다.
 
 <a name="limiting-loaded-messages"></a>
 <!-- ### Limiting loaded messages -->
@@ -1130,8 +1168,8 @@ res, err := agents.SupportCoach.Prompt(question).
 <!-- ## Structured output -->
 ## Structured output
 
-<!-- When your application needs typed data instead of prose, call `.Output[T]()` on an agent definition or prompt. Laravel derives a JSON Schema from `T`'s struct tags, sends strict schema constraints to the provider, validates the raw JSON response against every constraint, and decodes it into `res.Output`: -->
-애플리케이션에 서술형 텍스트 대신 타입이 지정된 데이터가 필요하면 에이전트 정의나 프롬프트에서 `.Output[T]()`를 호출합니다. Laravel은 `T`의 구조체 태그에서 JSON Schema를 도출하고, 엄격한 스키마 제약 조건을 프로바이더에 전송하며, 원시 JSON 응답이 모든 제약 조건을 충족하는지 검증한 다음 `res.Output`으로 디코딩합니다:
+<!-- When your application needs typed data instead of prose, call `.Output[T]()` on an agent definition or prompt. Laravel derives a JSON Schema from `T`'s struct tags and sends it to the provider. Laravel validates the JSON response against the schema before decoding it into `res.Output`: -->
+애플리케이션에 일반 텍스트 대신 타입이 지정된 데이터가 필요하면 에이전트 정의 또는 프롬프트에서 `.Output[T]()`를 호출합니다. Laravel은 `T`의 구조체 태그에서 JSON Schema를 생성하여 프로바이더에 보냅니다. Laravel은 JSON 응답을 `res.Output`로 디코딩하기 전에 스키마에 대해 유효성을 검증합니다:
 
 ```go
 type TicketTriage struct {
@@ -1571,6 +1609,14 @@ type RefundInput struct {
 
 var IssueRefund = ai.Function("issue_refund", "Issue a refund for an order.",
 	func(ctx context.Context, in RefundInput) (map[string]any, error) {
+		order, err := model.Find[models.Order](ctx, in.OrderID)
+		if err != nil {
+			return nil, err
+		}
+		if err := auth.Authorize(ctx, policies.RefundOrder(&order)); err != nil {
+			return nil, err
+		}
+
 		return processRefund(ctx, in.OrderID, in.Amount)
 	},
 ).NeedsApprovalWhen(func(ctx context.Context, in RefundInput) (bool, error) {
@@ -1580,6 +1626,9 @@ var IssueRefund = ai.Function("issue_refund", "Issue a refund for an order.",
 
 <!-- Laravel re-evaluates approval predicates after `RepairToolCall` runs, so repaired arguments can never bypass a conditional approval check. -->
 Laravel은 `RepairToolCall`이 실행된 후 승인 조건을 다시 평가하므로 수정된 인수가 조건부 승인 검사를 우회할 수 없습니다.
+
+<!-- Approving a tool call doesn't check that the user is allowed to perform the action, so authorize the action inside the tool, as you would in a route handler. In this example, the `RefundOrder` policy decides whether the user may refund the order. To learn more about writing policies, check out the [authorization guide](authorization.md#writing-policies). -->
+툴 호출을 승인해도 사용자에게 해당 작업을 수행할 권한이 있는지는 확인하지 않으므로, 라우트 핸들러에서처럼 툴 내부에서 작업을 인가해야 합니다. 이 예제에서는 `RefundOrder` 폴리시가 사용자의 주문 환불 가능 여부를 결정합니다. 폴리시 작성에 대한 자세한 내용은 인가 가이드([authorization guide](authorization.md#writing-policies))를 참고하세요.
 
 <a name="inspecting-and-resuming-approvals"></a>
 <!-- ### Inspecting and resuming approvals -->
@@ -1603,8 +1652,8 @@ if res.AwaitingApproval() {
 }
 ```
 
-<!-- Build decisions with `ai.Approve(callID)`, `ai.ApproveWith(callID, editedArgs)`, `ai.Deny(callID, reason)`, and `ai.AlwaysApprove(callID)`, or bind `ai.Decisions` directly from request JSON (accepting a single decision object or an array of `ai.ApprovalDecision`): -->
-`ai.Approve(callID)`, `ai.ApproveWith(callID, editedArgs)`, `ai.Deny(callID, reason)`, `ai.AlwaysApprove(callID)`로 결정 집합을 만들거나 요청 JSON에서 `ai.Decisions`를 직접 바인딩합니다(단일 결정 객체 또는 `ai.ApprovalDecision` 배열을 허용합니다):
+<!-- Build decisions with `ai.Approve(callID)`, `ai.ApproveWith(callID, editedArgs)`, `ai.Deny(callID, reason)`, and `ai.AlwaysApprove(callID)`: -->
+`ai.Approve(callID)`, `ai.ApproveWith(callID, editedArgs)`, `ai.Deny(callID, reason)`, `ai.AlwaysApprove(callID)`으로 결정 사항을 구성합니다:
 
 ```go
 decisions := ai.Approve(callID)
@@ -1657,12 +1706,12 @@ func StartRefundChat(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Next, add a second route that accepts the user's decisions for the paused conversation. Because `ai.Decisions` implements JSON unmarshaling, you can validate it directly from the request body and pass it to `agent.Resume(conversationID, decisions, owner)` to execute approved tools and continue the agent loop: -->
-다음으로 일시 중지된 대화에 대한 사용자의 결정을 받는 두 번째 라우트를 추가합니다. `ai.Decisions`는 JSON 언마샬링을 구현하므로 요청 본문에서 직접 유효성을 검증하고 `agent.Resume(conversationID, decisions, owner)`에 전달하여 승인된 툴을 실행하고 에이전트 루프를 계속할 수 있습니다:
+<!-- Next, add a second route that accepts the user's decisions for the paused conversation. Read whether the user approved each call, build the `ai.Decisions`, and pass them to `agent.Resume(conversationID, decisions, owner)` to execute approved tools and continue the agent loop: -->
+다음으로 일시 중지된 대화에 대한 사용자의 결정 사항을 받는 두 번째 라우트를 추가합니다. 사용자가 각 호출을 승인했는지 확인하고 `ai.Decisions`를 구성한 다음, 이를 `agent.Resume(conversationID, decisions, owner)`에 전달하여 승인된 툴을 실행하고 에이전트 루프를 계속합니다:
 
 ```go
 type DecideRefundInput struct {
-	Decisions ai.Decisions `json:"decisions"`
+	Decisions map[string]bool `json:"decisions"`
 }
 
 func (f *DecideRefundInput) Rules() validation.Rules {
@@ -1677,11 +1726,20 @@ func DecideRefund(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	decisions := ai.NewDecisions()
+	for callID, approved := range in.Decisions {
+		if approved {
+			decisions = decisions.Approve(callID)
+		} else {
+			decisions = decisions.Deny(callID, "The user declined.")
+		}
+	}
+
 	convID := ai.ConversationID(r.PathValue("conversation"))
 
 	res, err := BillingAgent.Resume(
 		convID,
-		in.Decisions,
+		decisions,
 		ai.OwnerFromContext(r),
 	).Run(r)
 	if err != nil {
@@ -1692,22 +1750,15 @@ func DecideRefund(r *web.Request) *web.Response {
 }
 ```
 
-<!-- When `res.Response()` returns `awaiting_approval`, your frontend renders the pending calls and posts the user's choices back to the decision endpoint: -->
-`res.Response()`가 `awaiting_approval`을 반환하면 프런트엔드에서 대기 중인 호출을 표시하고 사용자의 선택을 결정 엔드포인트로 전송합니다:
+<!-- When `res.Response()` returns `awaiting_approval`, your frontend renders the pending calls and posts the user's choices back to the decision endpoint, with `true` or `false` for each tool call ID: -->
+`res.Response()`가 `awaiting_approval`을 반환하면 프런트엔드는 대기 중인 호출을 표시하고, 각 툴 호출 ID에 대해 `true` 또는 `false`를 담아 사용자의 선택을 결정 엔드포인트로 다시 전송합니다:
 
 ```json
 {
-	"decisions": [
-		{
-			"call_id": "call_abc",
-			"action": "approve"
-		},
-		{
-			"call_id": "call_def",
-			"action": "deny",
-			"reason": "Order is past the 30-day refund window."
-		}
-	]
+	"decisions": {
+		"call_abc": true,
+		"call_def": false
+	}
 }
 ```
 
@@ -1715,7 +1766,7 @@ func DecideRefund(r *web.Request) *web.Response {
 대화 테이블을 사용하지 않는 상태 비저장 흐름에서는 `approval_token`을 `ai.ApprovalToken` 필드에 바인딩하거나 `ai.ParseApprovalToken(raw)`을 호출한 다음, `agent.ContinueWith(token, decisions).Run(r)`으로 재개합니다:
 
 ```go
-res, err := BillingAgent.ContinueWith(in.ApprovalToken, in.Decisions).Run(r)
+res, err := BillingAgent.ContinueWith(in.ApprovalToken, decisions).Run(r)
 ```
 
 <a name="combining-approvals-with-workflows"></a>
@@ -1791,8 +1842,8 @@ func ApproveRefund(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Because a wait token is an identifier rather than a secret, protect the approval route with [authorization](authorization.md) or a [signed URL](urls.md#signed-urls). Once `workflow.Resume` delivers the decision, Laravel wakes the workflow, replays the stored `"propose"` result without calling the model again, and runs `"complete"` to finish the agent turn. If your tools read `auth.ID(ctx)`, store the user's ID on the workflow struct and attach it inside each step with `auth.WithUser`. -->
-대기 토큰은 비밀값이 아니라 식별자이므로 [authorization](authorization.md) 또는 [signed URL](urls.md#signed-urls)로 승인 라우트를 보호합니다. `workflow.Resume`이 결정을 전달하면 Laravel은 워크플로를 깨우고, 모델을 다시 호출하지 않고 저장된 `"propose"` 결과를 재생한 다음, `"complete"`를 실행하여 에이전트 턴을 완료합니다. 툴이 `auth.ID(ctx)`를 읽는다면 워크플로 구조체에 사용자 ID를 저장하고 각 단계에서 `auth.WithUser`로 컨텍스트에 사용자를 연결합니다.
+<!-- Because a wait token is an identifier rather than a secret, protect the approval route with [authorization](authorization.md) or a [signed URL](urls.md#signed-urls). Once `workflow.Resume` delivers the decision, Laravel wakes the workflow, replays the stored `"propose"` result without calling the model again, and runs `"complete"` to finish the agent turn. Because `issue_refund` authorizes the logged-in user, store the user's ID on the workflow struct and attach it inside each step with `auth.WithUser`. -->
+대기 토큰은 비밀값이 아닌 식별자이므로 [authorization](authorization.md) 또는 [signed URL](urls.md#signed-urls)로 승인 라우트를 보호합니다. `workflow.Resume`가 결정을 전달하면 Laravel은 워크플로를 깨우고, 모델을 다시 호출하지 않고 저장된 `"propose"` 결과를 재생한 다음 `"complete"`를 실행하여 에이전트 턴을 완료합니다. `issue_refund`가 로그인한 사용자를 인가하므로 사용자의 ID를 워크플로 구조체에 저장하고 각 단계에서 `auth.WithUser`로 연결합니다.
 
 <a name="images"></a>
 <!-- ## Images -->
@@ -2015,8 +2066,8 @@ OpenAI와 ElevenLabs는 기본적으로 MP3 오디오(`audio/mpeg`)를 반환합
 <!-- ### Storing audio -->
 ### Storing audio
 
-<!-- Store generated audio on your application's [storage disks](filesystem.md) with `.Store(ctx, directory, opts...)` or `.StoreAs(ctx, directory, name, opts...)`. Pass `ai.Disk(...)` to write to a named disk such as `public` or `s3`. If `name` omits a file extension, Laravel appends `.mp3` or `.wav` from the audio's MIME type automatically (or inspect `audio.Extension()`): -->
-`.Store(ctx, directory, opts...)` 또는 `.StoreAs(ctx, directory, name, opts...)`로 생성된 오디오를 애플리케이션의 [storage disks](filesystem.md)에 저장합니다. `public` 또는 `s3`와 같이 이름이 지정된 디스크에 저장하려면 `ai.Disk(...)`를 전달합니다. `name`에 파일 확장자가 없으면 Laravel이 오디오의 MIME 타입에 따라 `.mp3` 또는 `.wav` 확장자를 자동으로 추가합니다. 이 확장자는 `audio.Extension()`에서도 확인할 수 있습니다:
+<!-- Store generated audio on your application's [storage disks](filesystem.md) with `.Store(ctx, directory, opts...)` or `.StoreAs(ctx, directory, name, opts...)`. Pass `ai.Disk(...)` to write to a named disk such as `public` or `s3`. If `name` omits a file extension, Laravel uses the audio's MIME type to choose one. You may check the extension with `audio.Extension()`: -->
+`.Store(ctx, directory, opts...)` 또는 `.StoreAs(ctx, directory, name, opts...)`로 생성된 오디오를 애플리케이션의 [storage disks](filesystem.md)에 저장합니다. `public` 또는 `s3`와 같이 이름이 지정된 디스크에 쓰려면 `ai.Disk(...)`을 전달합니다. `name`에 파일 확장자가 없으면 Laravel은 오디오의 MIME 타입을 사용하여 확장자를 선택합니다. `audio.Extension()`로 확장자를 확인할 수 있습니다:
 
 ```go
 audio, err := ai.Audio("Thanks for subscribing.").Female().Run(r)

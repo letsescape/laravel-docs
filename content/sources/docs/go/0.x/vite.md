@@ -6,6 +6,7 @@
 - [Processing static assets](#processing-static-assets)
     - [In JavaScript and CSS](#in-javascript-and-css)
     - [In views](#in-views)
+- [Serving assets from a CDN](#serving-assets-from-a-cdn)
 - [Environment variables](#environment-variables)
 - [Content Security Policy](#content-security-policy)
     - [Subresource integrity](#subresource-integrity)
@@ -104,6 +105,23 @@ The next `npm run build` versions those files. In a view, `viteAsset` returns a 
 ```
 
 While the development server runs, `viteAsset` returns the server's URL for the file. If the build doesn't have the file, such as a file outside `assets` or one you added since your last build, the render fails with an error that names the file. `viteAsset` doesn't need a request, so it also works in [mail views](mail.md#mail-views) and in views that jobs render.
+
+<a name="serving-assets-from-a-cdn"></a>
+## Serving assets from a CDN
+
+To serve your Vite build from a CDN, set `ASSET_URL` both where you run `npm run build` and where your application runs:
+
+```ini
+ASSET_URL=https://cdn.example.com
+```
+
+Then upload `public/build` to the CDN as `/build`, and keep the manifest on your server too. Your pages load each file from the CDN:
+
+```text
+https://cdn.example.com/build/assets/app-4f2a.js
+```
+
+The CDN must allow cross-origin requests from your application, or browsers won't run your scripts.
 
 <a name="environment-variables"></a>
 ## Environment variables

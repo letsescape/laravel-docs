@@ -205,7 +205,7 @@ cfg.Queue.Connections["redis"] = redisQueue
 <!--
 | Variable | Description | Default |
 | --- | --- | --- |
-| `AWS_DEFAULT_REGION` | The AWS region | The [region AWS finds](filesystem.md#aws-credentials) (`AWS_REGION`, for example) |
+| `SQS_REGION` | The AWS region for your queues | `AWS_DEFAULT_REGION`, then the [region AWS finds](filesystem.md#aws-credentials) (`AWS_REGION`, for example) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS credentials | The [default credential chain](filesystem.md#aws-credentials) (like a container's IAM role) |
 | `SQS_PREFIX` | Base URL for your queues (`https://sqs.us-east-1.amazonaws.com/123456789012`) | Look up each queue's URL by name |
 | `SQS_SUFFIX` | Suffix appended to every queue name (`-production`) | None |
@@ -215,13 +215,13 @@ cfg.Queue.Connections["redis"] = redisQueue
 -->
 | 変数 | 説明 | デフォルト |
 | --- | --- | --- |
-| `AWS_DEFAULT_REGION` | AWS リージョン | [region AWS finds](filesystem.md#aws-credentials)（例：`AWS_REGION`） |
+| `SQS_REGION` | キューの AWS リージョン | `AWS_DEFAULT_REGION`、次に [region AWS finds](filesystem.md#aws-credentials)（例：`AWS_REGION`） |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS 認証情報 | [default credential chain](filesystem.md#aws-credentials)（コンテナの IAM ロールなど） |
-| `SQS_PREFIX` | キューのベースURL（`https://sqs.us-east-1.amazonaws.com/123456789012`） | 名前で各キューのURLを検索 |
-| `SQS_SUFFIX` | すべてのキュー名に付加されるサフィックス（`-production`） | なし |
+| `SQS_PREFIX` | キューのベース URL（`https://sqs.us-east-1.amazonaws.com/123456789012`） | 各キューの URL を名前で検索 |
+| `SQS_SUFFIX` | すべてのキュー名に追加されるサフィックス（`-production`） | なし |
 | `SQS_QUEUE` | 接続のデフォルトキュー | `default` |
-| `AWS_ENDPOINT_URL_SQS` | カスタム SQS エンドポイント（ローカルエミュレーターなど） | リージョンの AWS エンドポイント |
-| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | SQS の制限を超えるペイロードをキャッシュストアに保存します | オフ、デフォルトのキャッシュストアを使用 |
+| `AWS_ENDPOINT_URL_SQS` | カスタム SQS エンドポイント（ローカルエミュレータなど） | リージョンの AWS エンドポイント |
+| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | SQS の制限を超えるペイロードをキャッシュストアに保存 | オフ、デフォルトのキャッシュストアを使用 |
 
 <!-- Each queue name maps directly to an SQS queue. With the prefix and suffix above, the `emails` queue resolves to `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production`. Because Laravel doesn't create SQS queues, create them in AWS first. To enable long polling so idle workers wait for new jobs efficiently, set each queue's receive message wait time in AWS, up to 20 seconds. -->
 各キュー名は SQS キューに直接対応します。上記のプレフィックスとサフィックスを使用すると、`emails` キューは `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production` に解決されます。Laravel は SQS キューを作成しないため、まず AWS で作成してください。アイドル状態のワーカーが新しいジョブを効率よく待機できるようにロングポーリングを有効にするには、AWS で各キューのメッセージ受信待機時間を最大 20 秒に設定してください。

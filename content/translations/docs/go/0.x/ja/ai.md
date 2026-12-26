@@ -31,6 +31,7 @@
     - [Broadcasting streams](#broadcasting-streams)
 - [Storing conversations](#storing-conversations)
     - [Managing conversations](#managing-conversations)
+    - [Attachments in stored conversations](#attachments-in-stored-conversations)
     - [Limiting loaded messages](#limiting-loaded-messages)
     - [Pruning old conversations](#pruning-old-conversations)
     - [Attaching metadata](#attaching-metadata)
@@ -674,6 +675,36 @@ cached := res.Usage.CacheReadTokens
 uncached := res.Usage.UncachedInputTokens()
 ```
 
+<!-- Some providers also report details that affect what a request costs but aren't token counts, such as Anthropic's `speed` and web search count. Each step's `RawUsage` holds the provider's own `usage` object as raw JSON, so you can decode any field the provider sends: -->
+一部のプロバイダは、Anthropicの`speed`やWeb検索回数など、リクエストのコストに影響しますがトークン数ではない詳細も報告します。各ステップの`RawUsage`には、プロバイダ固有の`usage`オブジェクトが生のJSONとして格納されるため、プロバイダが送信する任意のフィールドをデコードできます。
+
+```go
+for _, step := range res.Steps {
+	if step.RawUsage == nil {
+		continue
+	}
+
+	var usage struct {
+		Speed         string `json:"speed"`
+		ServerToolUse struct {
+			WebSearchRequests int `json:"web_search_requests"`
+		} `json:"server_tool_use"`
+	}
+	if err := json.Unmarshal(step.RawUsage, &usage); err != nil {
+		return web.Fail(err)
+	}
+
+	slog.InfoContext(r, "Step finished",
+		"step", step.Number,
+		"speed", usage.Speed,
+		"searches", usage.ServerToolUse.WebSearchRequests,
+	)
+}
+```
+
+<!-- `RawUsage` is `nil` when the provider reports no usage, and the keys inside it differ between providers. -->
+プロバイダが使用量を報告しない場合、`RawUsage`は`nil`になります。また、その中のキーはプロバイダによって異なります。
+
 <!-- `res.Steps` records every completed model turn in order, while `res.StoppedBy` tells you why the loop ended (for example, `ai.StoppedNatural`, `ai.StoppedMaxSteps`, or `ai.StoppedAwaitingApproval`). -->
 `res.Steps`は完了したすべてのモデルターンを順番に記録し、`res.StoppedBy`はループが終了した理由（例えば`ai.StoppedNatural`、`ai.StoppedMaxSteps`、`ai.StoppedAwaitingApproval`）を示します。
 
@@ -910,13 +941,13 @@ for ev, err := range stream.Events() {
 - **Lifecycle**: `StreamEventStart`, `StreamEventStepStart`, `StreamEventStepFinish`, `StreamEventFinish`
 - **Text**: `StreamEventTextStart`, `StreamEventTextDelta`, `StreamEventTextEnd`
 - **Reasoning**: `StreamEventReasoningStart`, `StreamEventReasoningDelta`, `StreamEventReasoningEnd`
-- **Tools**: `StreamEventToolInputDelta`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
+- **Tools**: `StreamEventToolInputDelta`, `StreamEventToolInputError`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
 - **Provider metadata**: `StreamEventCitation`
 -->
 - **ライフサイクル**: `StreamEventStart`, `StreamEventStepStart`, `StreamEventStepFinish`, `StreamEventFinish`
 - **テキスト**: `StreamEventTextStart`, `StreamEventTextDelta`, `StreamEventTextEnd`
 - **推論**: `StreamEventReasoningStart`, `StreamEventReasoningDelta`, `StreamEventReasoningEnd`
-- **ツール**: `StreamEventToolInputDelta`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
+- **ツール**: `StreamEventToolInputDelta`, `StreamEventToolInputError`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
 - **プロバイダのメタデータ**: `StreamEventCitation`
 
 <!-- If you only need the final response after draining the stream, call `res, err := stream.Finish()`. -->
@@ -1014,6 +1045,13 @@ err = ai.Conversations().Delete(r, convID, owner)
 
 <!-- The `owner` argument on `Find`, `Messages`, `RecentMessages`, and `Delete` is optional. Passing an `ai.Owner` enforces ownership and returns `*ai.ConversationNotFoundError` (`404 Not Found`) if another user owns the conversation; omitting it lets admin tools or background jobs look up or delete a conversation by ID alone. -->
 `Find`、`Messages`、`RecentMessages`、`Delete`の`owner`引数は省略可能です。`ai.Owner`を渡すと所有権が検証され、会話の所有者が別のユーザーである場合は`*ai.ConversationNotFoundError`（`404 Not Found`）が返されます。省略すると、管理ツールやバックグラウンドジョブはIDだけで会話を検索または削除できます。
+
+<a name="attachments-in-stored-conversations"></a>
+<!-- ### Attachments in stored conversations -->
+### Attachments in stored conversations
+
+<!-- When a message has [attachments](#attachments) from a storage disk or a local path, Laravel stores a reference to each file and reads it again on later turns, so keep the files for as long as the conversation may continue. If a file has been deleted, Laravel tells the model that the attachment is no longer available and continues the conversation. Uploaded files are saved in the database with the message, so for large uploads, [store the file](filesystem.md) first and attach it with `ai.FromStorage`. -->
+メッセージにストレージディスクまたはローカルパスからの添付ファイル（[attachments](#attachments)）がある場合、Laravelは各ファイルへの参照を保存し、後続のターンで再度読み込みます。そのため、会話が続く可能性がある間はファイルを保持してください。ファイルが削除されている場合、Laravelは添付ファイルが利用できなくなったことをモデルに伝え、会話を続行します。アップロードされたファイルはメッセージとともにデータベースに保存されるため、大きなファイルをアップロードする場合は、まずファイルを保存し（[store the file](filesystem.md)）、`ai.FromStorage`で添付してください。
 
 <a name="limiting-loaded-messages"></a>
 <!-- ### Limiting loaded messages -->
@@ -1130,8 +1168,8 @@ res, err := agents.SupportCoach.Prompt(question).
 <!-- ## Structured output -->
 ## Structured output
 
-<!-- When your application needs typed data instead of prose, call `.Output[T]()` on an agent definition or prompt. Laravel derives a JSON Schema from `T`'s struct tags, sends strict schema constraints to the provider, validates the raw JSON response against every constraint, and decodes it into `res.Output`: -->
-アプリケーションで文章ではなく型付きデータが必要な場合は、エージェント定義またはプロンプトで `.Output[T]()` を呼び出します。Laravel は `T` の構造体タグから JSON Schema を生成し、厳密なスキーマ制約をプロバイダに送信し、生の JSON レスポンスをすべての制約に照らして検証したうえで、`res.Output` にデコードします。
+<!-- When your application needs typed data instead of prose, call `.Output[T]()` on an agent definition or prompt. Laravel derives a JSON Schema from `T`'s struct tags and sends it to the provider. Laravel validates the JSON response against the schema before decoding it into `res.Output`: -->
+アプリケーションで文章ではなく型付きデータが必要な場合は、エージェント定義またはプロンプトで`.Output[T]()`を呼び出します。Laravelは`T`の構造体タグからJSON Schemaを生成し、プロバイダに送信します。LaravelはJSONレスポンスを`res.Output`にデコードする前に、スキーマに対してバリデーションを行います。
 
 ```go
 type TicketTriage struct {
@@ -1571,6 +1609,14 @@ type RefundInput struct {
 
 var IssueRefund = ai.Function("issue_refund", "Issue a refund for an order.",
 	func(ctx context.Context, in RefundInput) (map[string]any, error) {
+		order, err := model.Find[models.Order](ctx, in.OrderID)
+		if err != nil {
+			return nil, err
+		}
+		if err := auth.Authorize(ctx, policies.RefundOrder(&order)); err != nil {
+			return nil, err
+		}
+
 		return processRefund(ctx, in.OrderID, in.Amount)
 	},
 ).NeedsApprovalWhen(func(ctx context.Context, in RefundInput) (bool, error) {
@@ -1580,6 +1626,9 @@ var IssueRefund = ai.Function("issue_refund", "Issue a refund for an order.",
 
 <!-- Laravel re-evaluates approval predicates after `RepairToolCall` runs, so repaired arguments can never bypass a conditional approval check. -->
 Laravelは`RepairToolCall`の実行後に承認の判定条件を再評価するため、修正された引数が条件付きの承認チェックを回避することはありません。
+
+<!-- Approving a tool call doesn't check that the user is allowed to perform the action, so authorize the action inside the tool, as you would in a route handler. In this example, the `RefundOrder` policy decides whether the user may refund the order. To learn more about writing policies, check out the [authorization guide](authorization.md#writing-policies). -->
+ツール呼び出しの承認時には、ユーザーがそのアクションを実行する権限を持っているかは確認されません。そのため、ルートハンドラと同様に、ツール内でアクションを認可してください。この例では、`RefundOrder`ポリシーがユーザーに注文を返金する権限があるかどうかを判断します。ポリシーの作成方法について詳しくは、認可ガイド（[authorization guide](authorization.md#writing-policies)）を確認してください。
 
 <a name="inspecting-and-resuming-approvals"></a>
 <!-- ### Inspecting and resuming approvals -->
@@ -1603,8 +1652,8 @@ if res.AwaitingApproval() {
 }
 ```
 
-<!-- Build decisions with `ai.Approve(callID)`, `ai.ApproveWith(callID, editedArgs)`, `ai.Deny(callID, reason)`, and `ai.AlwaysApprove(callID)`, or bind `ai.Decisions` directly from request JSON (accepting a single decision object or an array of `ai.ApprovalDecision`): -->
-`ai.Approve(callID)`、`ai.ApproveWith(callID, editedArgs)`、`ai.Deny(callID, reason)`、`ai.AlwaysApprove(callID)`で決定を作成するか、リクエストのJSONから`ai.Decisions`を直接バインドします。単一の決定オブジェクトまたは`ai.ApprovalDecision`の配列を受け付けます。
+<!-- Build decisions with `ai.Approve(callID)`, `ai.ApproveWith(callID, editedArgs)`, `ai.Deny(callID, reason)`, and `ai.AlwaysApprove(callID)`: -->
+`ai.Approve(callID)`、`ai.ApproveWith(callID, editedArgs)`、`ai.Deny(callID, reason)`、`ai.AlwaysApprove(callID)`を使って決定を構築します。
 
 ```go
 decisions := ai.Approve(callID)
@@ -1657,12 +1706,12 @@ func StartRefundChat(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Next, add a second route that accepts the user's decisions for the paused conversation. Because `ai.Decisions` implements JSON unmarshaling, you can validate it directly from the request body and pass it to `agent.Resume(conversationID, decisions, owner)` to execute approved tools and continue the agent loop: -->
-次に、一時停止した会話に対するユーザーの決定を受け付ける2つ目のルートを追加します。`ai.Decisions`はJSONのアンマーシャリングを実装しているため、リクエストボディから直接バリデーションし、`agent.Resume(conversationID, decisions, owner)`に渡して承認されたツールを実行し、エージェントループを続行できます。
+<!-- Next, add a second route that accepts the user's decisions for the paused conversation. Read whether the user approved each call, build the `ai.Decisions`, and pass them to `agent.Resume(conversationID, decisions, owner)` to execute approved tools and continue the agent loop: -->
+次に、一時停止した会話に対するユーザーの決定を受け取る2つ目のルートを追加します。ユーザーが各呼び出しを承認したかどうかを読み取り、`ai.Decisions`を構築して`agent.Resume(conversationID, decisions, owner)`に渡すことで、承認されたツールを実行し、エージェントのループを続行します。
 
 ```go
 type DecideRefundInput struct {
-	Decisions ai.Decisions `json:"decisions"`
+	Decisions map[string]bool `json:"decisions"`
 }
 
 func (f *DecideRefundInput) Rules() validation.Rules {
@@ -1677,11 +1726,20 @@ func DecideRefund(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	decisions := ai.NewDecisions()
+	for callID, approved := range in.Decisions {
+		if approved {
+			decisions = decisions.Approve(callID)
+		} else {
+			decisions = decisions.Deny(callID, "The user declined.")
+		}
+	}
+
 	convID := ai.ConversationID(r.PathValue("conversation"))
 
 	res, err := BillingAgent.Resume(
 		convID,
-		in.Decisions,
+		decisions,
 		ai.OwnerFromContext(r),
 	).Run(r)
 	if err != nil {
@@ -1692,22 +1750,15 @@ func DecideRefund(r *web.Request) *web.Response {
 }
 ```
 
-<!-- When `res.Response()` returns `awaiting_approval`, your frontend renders the pending calls and posts the user's choices back to the decision endpoint: -->
-`res.Response()`が`awaiting_approval`を返すと、フロントエンドは保留中の呼び出しを表示し、ユーザーの選択を判定用エンドポイントにポストします。
+<!-- When `res.Response()` returns `awaiting_approval`, your frontend renders the pending calls and posts the user's choices back to the decision endpoint, with `true` or `false` for each tool call ID: -->
+`res.Response()`が`awaiting_approval`を返すと、フロントエンドは保留中の呼び出しを表示し、ユーザーの選択を判定エンドポイントにPOSTします。その際、各ツール呼び出しIDに対して`true`または`false`を指定します。
 
 ```json
 {
-	"decisions": [
-		{
-			"call_id": "call_abc",
-			"action": "approve"
-		},
-		{
-			"call_id": "call_def",
-			"action": "deny",
-			"reason": "Order is past the 30-day refund window."
-		}
-	]
+	"decisions": {
+		"call_abc": true,
+		"call_def": false
+	}
 }
 ```
 
@@ -1715,7 +1766,7 @@ func DecideRefund(r *web.Request) *web.Response {
 会話テーブルを使用しないステートレスなフローでは、`approval_token`を`ai.ApprovalToken`フィールドにバインドするか、`ai.ParseApprovalToken(raw)`を呼び出して、`agent.ContinueWith(token, decisions).Run(r)`で再開します。
 
 ```go
-res, err := BillingAgent.ContinueWith(in.ApprovalToken, in.Decisions).Run(r)
+res, err := BillingAgent.ContinueWith(in.ApprovalToken, decisions).Run(r)
 ```
 
 <a name="combining-approvals-with-workflows"></a>
@@ -1791,8 +1842,8 @@ func ApproveRefund(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Because a wait token is an identifier rather than a secret, protect the approval route with [authorization](authorization.md) or a [signed URL](urls.md#signed-urls). Once `workflow.Resume` delivers the decision, Laravel wakes the workflow, replays the stored `"propose"` result without calling the model again, and runs `"complete"` to finish the agent turn. If your tools read `auth.ID(ctx)`, store the user's ID on the workflow struct and attach it inside each step with `auth.WithUser`. -->
-待機トークンは秘密情報ではなく識別子であるため、[authorization](authorization.md)または[signed URL](urls.md#signed-urls)で承認ルートを保護してください。`workflow.Resume`が判定を渡すと、Laravelはワークフローを再開し、モデルを再び呼び出すことなく保存された`"propose"`の結果を再生して、`"complete"`を実行してエージェントのターンを完了します。ツールが`auth.ID(ctx)`を読み取る場合は、ワークフローの構造体にユーザーのIDを保存し、各ステップ内で`auth.WithUser`を使用して付加してください。
+<!-- Because a wait token is an identifier rather than a secret, protect the approval route with [authorization](authorization.md) or a [signed URL](urls.md#signed-urls). Once `workflow.Resume` delivers the decision, Laravel wakes the workflow, replays the stored `"propose"` result without calling the model again, and runs `"complete"` to finish the agent turn. Because `issue_refund` authorizes the logged-in user, store the user's ID on the workflow struct and attach it inside each step with `auth.WithUser`. -->
+待機トークンは秘密情報ではなく識別子であるため、承認ルートを[authorization](authorization.md)または[signed URL](urls.md#signed-urls)で保護してください。`workflow.Resume`が判定を届けると、Laravelはワークフローを再開し、モデルを再び呼び出すことなく保存済みの`"propose"`の結果を再生してから、`"complete"`を実行してエージェントのターンを完了します。`issue_refund`はログイン中のユーザーを認可するため、ユーザーのIDをワークフローの構造体に保存し、各ステップ内で`auth.WithUser`を使って付与してください。
 
 <a name="images"></a>
 <!-- ## Images -->
@@ -2015,8 +2066,8 @@ OpenAIとElevenLabsはデフォルトでMP3音声（`audio/mpeg`）を返しま�
 <!-- ### Storing audio -->
 ### Storing audio
 
-<!-- Store generated audio on your application's [storage disks](filesystem.md) with `.Store(ctx, directory, opts...)` or `.StoreAs(ctx, directory, name, opts...)`. Pass `ai.Disk(...)` to write to a named disk such as `public` or `s3`. If `name` omits a file extension, Laravel appends `.mp3` or `.wav` from the audio's MIME type automatically (or inspect `audio.Extension()`): -->
-`.Store(ctx, directory, opts...)`または`.StoreAs(ctx, directory, name, opts...)`を使用して、生成された音声をアプリケーションの[storage disks](filesystem.md)に保存します。`ai.Disk(...)`を渡すと、`public`や`s3`などの名前付きディスクに書き込めます。`name`にファイル拡張子がない場合、Laravelは音声のMIMEタイプに基づいて`.mp3`または`.wav`を自動的に追加します。この拡張子は`audio.Extension()`でも確認できます。
+<!-- Store generated audio on your application's [storage disks](filesystem.md) with `.Store(ctx, directory, opts...)` or `.StoreAs(ctx, directory, name, opts...)`. Pass `ai.Disk(...)` to write to a named disk such as `public` or `s3`. If `name` omits a file extension, Laravel uses the audio's MIME type to choose one. You may check the extension with `audio.Extension()`: -->
+生成された音声を`.Store(ctx, directory, opts...)`または`.StoreAs(ctx, directory, name, opts...)`でアプリケーションの[storage disks](filesystem.md)に保存します。`ai.Disk(...)`を渡すと、`public`や`s3`などの名前付きディスクに書き込めます。`name`にファイル拡張子が含まれていない場合、Laravelは音声のMIMEタイプを使って拡張子を選択します。拡張子は`audio.Extension()`で確認できます。
 
 ```go
 audio, err := ai.Audio("Thanks for subscribing.").Female().Run(r)

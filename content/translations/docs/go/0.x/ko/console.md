@@ -701,8 +701,8 @@ description, err := c.Ask(ctx, "Describe your project", console.Multiline())
 <!-- ### Running unattended -->
 ### Running unattended
 
-<!-- When a deploy script or cron job runs your command, nobody is there to answer its prompts. Pass `--no-interaction` (`-n`), and each prompt takes its default. Laravel does the same when standard input isn't a terminal. A prompt without a default then fails, and the error names the question, so give each prompt of a command that may run unattended a default, or an option that skips the prompt, as `migrate --force` skips its confirmation. -->
-배포 스크립트나 cron 잡이 명령어를 실행하면 프롬프트에 답할 사람이 없습니다. `--no-interaction` (`-n`)을 전달하면 각 프롬프트가 기본값을 사용합니다. 표준 입력이 터미널이 아니어도 Laravel은 동일하게 처리합니다. 이때 기본값이 없는 프롬프트는 실패하고 오류에 질문이 표시됩니다. 따라서 무인 실행될 수 있는 명령어는 각 프롬프트에 기본값을 지정하거나, `migrate --force`가 확인을 건너뛰는 것처럼 프롬프트를 건너뛰는 옵션을 제공하세요.
+<!-- When a deploy script or cron job runs your command, nobody is there to answer its prompts. Pass `--no-interaction` (`-n`), and each prompt uses its default. Laravel does the same when standard input isn't a terminal. If the default is missing or fails validation, the prompt returns an error that names the question. Give each prompt a valid default or provide an option that skips it, as `migrate --force` skips its confirmation. -->
+배포 스크립트나 cron 잡이 명령어를 실행할 때는 프롬프트에 응답할 사람이 없습니다. `--no-interaction`(`-n`)을 전달하면 각 프롬프트가 기본값을 사용합니다. 표준 입력이 터미널이 아닌 경우에도 Laravel은 동일하게 동작합니다. 기본값이 없거나 유효성 검증에 실패하면 프롬프트는 해당 질문을 명시하는 오류를 반환합니다. 각 프롬프트에 유효한 기본값을 지정하거나, `migrate --force`가 확인 프롬프트를 건너뛰는 것처럼 프롬프트를 건너뛰는 옵션을 제공하세요.
 
 <!-- Because `--quiet` doesn't turn off prompts on its own, pass both options for fully unattended runs: -->
 `--quiet`만으로는 프롬프트가 꺼지지 않으므로 완전한 무인 실행에는 두 옵션을 모두 전달하세요.

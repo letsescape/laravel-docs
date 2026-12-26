@@ -701,8 +701,8 @@ description, err := c.Ask(ctx, "Describe your project", console.Multiline())
 <!-- ### Running unattended -->
 ### Running unattended
 
-<!-- When a deploy script or cron job runs your command, nobody is there to answer its prompts. Pass `--no-interaction` (`-n`), and each prompt takes its default. Laravel does the same when standard input isn't a terminal. A prompt without a default then fails, and the error names the question, so give each prompt of a command that may run unattended a default, or an option that skips the prompt, as `migrate --force` skips its confirmation. -->
-デプロイスクリプトやcronジョブがコマンドを実行するときは、プロンプトに答える人がいません。`--no-interaction`（`-n`）を渡すと、各プロンプトがデフォルト値を使います。標準入力が端末でない場合もLaravelは同様に処理します。このときデフォルト値のないプロンプトは失敗し、エラーに質問が表示されます。無人で実行する可能性があるコマンドでは、各プロンプトにデフォルト値を指定するか、`migrate --force` が確認を省略するように、プロンプトを省略するオプションを設けてください。
+<!-- When a deploy script or cron job runs your command, nobody is there to answer its prompts. Pass `--no-interaction` (`-n`), and each prompt uses its default. Laravel does the same when standard input isn't a terminal. If the default is missing or fails validation, the prompt returns an error that names the question. Give each prompt a valid default or provide an option that skips it, as `migrate --force` skips its confirmation. -->
+デプロイスクリプトやcronジョブがコマンドを実行する場合、プロンプトに応答する人はいません。`--no-interaction`（`-n`）を渡すと、各プロンプトでデフォルト値が使用されます。標準入力が端末でない場合も、Laravelは同じように動作します。デフォルト値がない場合やバリデーションに失敗した場合、プロンプトは質問を明示するエラーを返します。各プロンプトに有効なデフォルト値を設定するか、`migrate --force`が確認をスキップするように、プロンプトをスキップするオプションを用意してください。
 
 <!-- Because `--quiet` doesn't turn off prompts on its own, pass both options for fully unattended runs: -->
 `--quiet` だけではプロンプトが無効にならないため、完全な無人実行では両方のオプションを渡します。

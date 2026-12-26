@@ -277,7 +277,7 @@ laravel-rust = { version = "0.1", features = ["database-postgres", "sqs"] }
 <!--
 | Variable | Description | Default |
 | --- | --- | --- |
-| `AWS_DEFAULT_REGION` | The AWS region | The region resolved by the AWS SDK (for example, `AWS_REGION`) |
+| `SQS_REGION` | The AWS region for your queues | `AWS_DEFAULT_REGION`, then the region the AWS SDK finds (for example, `AWS_REGION`) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS credentials | Credentials resolved by the AWS SDK, such as a container's IAM role |
 | `SQS_PREFIX` | Base URL for your queues (`https://sqs.us-east-1.amazonaws.com/123456789012`) | Look up each queue's URL by name |
 | `SQS_SUFFIX` | Suffix appended to every queue name (like `-production`) | None |
@@ -287,13 +287,13 @@ laravel-rust = { version = "0.1", features = ["database-postgres", "sqs"] }
 -->
 | 변수 | 설명 | 기본값 |
 | --- | --- | --- |
-| `AWS_DEFAULT_REGION` | AWS 리전 | AWS SDK가 확인한 리전(예: `AWS_REGION`) |
+| `SQS_REGION` | 큐의 AWS 리전 | `AWS_DEFAULT_REGION`, 그다음 AWS SDK가 찾은 리전(예: `AWS_REGION`) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS 자격 증명 | 컨테이너의 IAM 역할 등 AWS SDK가 확인한 자격 증명 |
-| `SQS_PREFIX` | 큐의 기본 URL (`https://sqs.us-east-1.amazonaws.com/123456789012`) | 이름으로 각 큐의 URL 조회 |
+| `SQS_PREFIX` | 큐의 기본 URL(`https://sqs.us-east-1.amazonaws.com/123456789012`) | 각 큐의 URL을 이름으로 조회 |
 | `SQS_SUFFIX` | 모든 큐 이름에 추가되는 접미사(예: `-production`) | 없음 |
 | `SQS_QUEUE` | 연결의 기본 큐 | `default` |
 | `AWS_ENDPOINT_URL_SQS` | 사용자 지정 SQS 엔드포인트(예: 로컬 에뮬레이터) | 해당 리전의 AWS 엔드포인트 |
-| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | SQS 제한을 초과하는 페이로드를 캐시 저장소에 저장 | 꺼짐, 기본 캐시 저장소 사용 |
+| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | SQS 제한을 초과하는 페이로드를 캐시 스토어에 저장 | 비활성화, 기본 캐시 스토어 사용 |
 
 <!-- Each queue name maps directly to an SQS queue. With the prefix and suffix above, the `emails` queue resolves to `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production`. Because Laravel does not create SQS queues automatically, create them in AWS first. To enable long polling so idle workers wait for new jobs efficiently, configure each queue's receive message wait time in AWS up to 20 seconds. -->
 각 큐 이름은 SQS 큐에 직접 매핑됩니다. 위의 접두사와 접미사를 사용하면 `emails` 큐는 `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production`로 해석됩니다. Laravel은 SQS 큐를 자동으로 생성하지 않으므로 먼저 AWS에서 큐를 생성하세요. 유휴 워커가 새 작업을 효율적으로 기다리도록 롱 폴링을 활성화하려면 AWS에서 각 큐의 메시지 수신 대기 시간을 최대 20초로 설정하세요.

@@ -61,6 +61,7 @@
     - [Search](search.md)
 - ## Security
     - [Authentication](authentication.md)
+    - [Two-Factor Authentication](two-factor-authentication.md)
     - [API Authentication](api-authentication.md)
     - [Authorization](authorization.md)
     - [Email Verification](verification.md)

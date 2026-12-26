@@ -348,6 +348,7 @@ func Store(r *web.Request) *web.Response {
 	_, err := httpclient.Token(stripe.Key).
 		Timeout(stripe.Timeout).
 		Form(url.Values{"amount": {"2000"}, "currency": {"usd"}}).
+		EnsureSuccessful().
 		Post(r, "https://api.stripe.com/v1/payment_intents")
 	if err != nil {
 		return web.Fail(err)

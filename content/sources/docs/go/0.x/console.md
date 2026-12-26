@@ -615,7 +615,7 @@ description, err := c.Ask(ctx, "Describe your project", console.Multiline())
 <a name="running-unattended"></a>
 ### Running unattended
 
-When a deploy script or cron job runs your command, nobody is there to answer its prompts. Pass `--no-interaction` (`-n`), and each prompt takes its default. Laravel does the same when standard input isn't a terminal. A prompt without a default then fails, and the error names the question, so give each prompt of a command that may run unattended a default, or an option that skips the prompt, as `migrate --force` skips its confirmation.
+When a deploy script or cron job runs your command, nobody is there to answer its prompts. Pass `--no-interaction` (`-n`), and each prompt uses its default. Laravel does the same when standard input isn't a terminal. If the default is missing or fails validation, the prompt returns an error that names the question. Give each prompt a valid default or provide an option that skips it, as `migrate --force` skips its confirmation.
 
 Because `--quiet` doesn't turn off prompts on its own, pass both options for fully unattended runs:
 

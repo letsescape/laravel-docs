@@ -1070,17 +1070,17 @@ if let Some(run_id) = user.onboarding_run_id {
 | `workflow:show {id}` | Displays a run's input, status, attributes, output or error, and each step's attempts, timing, and errors |
 | `workflow:retry {id}` | Resumes a failed run from the failing step while keeping earlier recorded steps intact and resetting the step's retries |
 | `workflow:cancel {id}` | Cancels active runs. Pass `--reason="..."` to record why |
-| `workflow:recover` | Requeues runs whose sleep, timeout, retry, or resume is due without a pending wake-up job |
+| `workflow:recover` | Requeues runs whose start, sleep, timeout, or retry was due at least 15 minutes ago, and resumed runs that haven't continued |
 | `workflow:prune` | Removes runs finished more than 24 hours ago, with their steps and resume values. Customize retention with `--hours=72` |
 -->
 | コマンド | 説明 |
 | --- | --- |
-| `workflow:list` | 実行を新しい順に一覧表示します。`--status=failed`、`--name=users.onboard`、`--attribute tenant=acme` で絞り込みます |
-| `workflow:show {id}` | 実行の入力、ステータス、属性、出力またはエラー、および各ステップの試行、タイミング、エラーを表示します |
+| `workflow:list` | 実行を新しい順に一覧表示します。`--status=failed`、`--name=users.onboard`、`--attribute tenant=acme`でフィルタできます |
+| `workflow:show {id}` | 実行の入力、ステータス、属性、出力またはエラーと、各ステップの試行、所要時間、エラーを表示します |
 | `workflow:retry {id}` | それ以前に記録されたステップをそのまま保持し、失敗したステップの再試行回数をリセットして、そのステップから失敗した実行を再開します |
-| `workflow:cancel {id}` | アクティブな実行をキャンセルします。理由を記録するには `--reason="..."` を渡します |
-| `workflow:recover` | スリープ、タイムアウト、再試行、または再開の時刻に達していて、保留中のウェイクアップジョブがない実行をキューに再登録します |
-| `workflow:prune` | 24 時間より前に終了した実行を、そのステップおよび再開値とともに削除します。`--hours=72` で保持期間をカスタマイズできます |
+| `workflow:cancel {id}` | 実行中の処理をキャンセルします。理由を記録するには`--reason="..."`を渡します |
+| `workflow:recover` | 開始、スリープ、タイムアウト、または再試行の予定時刻から15分以上経過した実行と、再開されたものの続行されていない実行をキューに戻します |
+| `workflow:prune` | 24時間より前に終了した実行を、そのステップと再開値とともに削除します。`--hours=72`で保持期間をカスタマイズできます |
 
 <!-- Pass `--json` to `workflow:list` or `workflow:show {id}` for single-line JSON output suitable for scripts and dashboards. -->
 スクリプトやダッシュボードに適した1行のJSON出力を得るには、`workflow:list`または`workflow:show {id}`に`--json`を渡してください。

@@ -139,6 +139,8 @@ func configure(cfg *config.Config, env *config.Env) {
 }
 ```
 
+Don't use `Init` for session settings behind a transaction-mode pooler (such as PgBouncer, Neon, or Laravel Cloud Serverless Postgres), because pooled connections are shared across transactions. Configure the setting on the database role instead (`alter role app set search_path to app, public`), or connect using the direct URL.
+
 To run a query on a named connection, see [Using more than one database](#using-more-than-one-database).
 
 > [!NOTE]
@@ -625,7 +627,7 @@ func AddShipping(ctx context.Context, id int64) error {
 }
 ```
 
-`Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. Compare decimals with `Cmp` or `Equal` rather than `==`, because `==` can report two equal amounts (`1.5` and `1.50`) as different. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string (`"149.99"`), so a JavaScript client keeps every digit.
+`Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. You can't compare decimals with `==`. Use `Equal` or `Cmp`, which treat `1.5` and `1.50` as equal. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string (`"149.99"`), so a JavaScript client keeps every digit.
 
 `Decimal` maps to a `decimal` column, which the schema builder creates with `table.Decimal`. Parse decimals from text with `numeric.Parse` rather than from floats, so they preserve every digit. Because SQLite has no exact decimal type and stores a `decimal` column's fractions as floats, which hold about 15 digits, store higher-precision decimals in a text column on SQLite.
 
@@ -714,7 +716,7 @@ If the database commits a write before the connection drops, the retry can apply
 <a name="transactions"></a>
 ## Transactions
 
-When transferring funds between two accounts, both updates must succeed or fail together. Use `db.Transaction` to run a function inside a database transaction. Laravel commits when the function returns `nil`, and rolls back when it returns an error or panics. The function receives a context that's in the transaction, and every query you run with it joins the transaction:
+When transferring funds between two accounts, both updates must succeed or fail together. Use `db.Transaction` to run a function inside a database transaction. Laravel tries to commit when the function returns `nil` and rolls back when it returns an error or panics. The function receives a context that's in the transaction, and every query you run with it joins the transaction:
 
 ```go
 // accounts/accounts.go
@@ -752,7 +754,7 @@ To run a transaction on a named connection, pass `Transaction` or `TransactionVa
 
 Inside the function, everything that runs with its context joins the transaction: raw queries, the [query builder](queries.md), [model](models.md) writes and their hooks, [factories](factories.md), the [`Unique` and `Exists`](validation.md#database-records) validation rules, and any function of yours that you pass the context to. Writes to the [database cache store](cache.md#the-database-store) join it too, when the cache lives on the same database.
 
-Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function like `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction.
+Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function returns an error, Laravel rolls back only its writes. However, MySQL and MariaDB roll back the whole transaction on a [deadlock](#handling-deadlocks). In that case, later queries and `db.Transaction` return the deadlock error even if your function returns `nil`.
 
 To check whether a context is inside an active transaction, call `db.InTransaction(ctx)`. To check a named connection, pass `db.InTransaction` the context that `db.Connection` returns.
 
@@ -1130,7 +1132,7 @@ When you need something Laravel doesn't wrap, use `database/sql`'s own methods. 
 post, err := queries.New(db.From(r)).FindPost(r, id)
 ```
 
-These methods send the SQL to the driver as written, so a query uses the driver's own placeholders: `$1`, `$2`, and so on on PostgreSQL, and `?` on MySQL and SQLite. A missing row is `sql.ErrNoRows` rather than a `*db.NotFoundError`, so check for it with `errors.Is` and return `web.Abort(http.StatusNotFound)` when that's what you want.
+These methods send the SQL to the driver as written, so a query uses the driver's own placeholders: `?` on MySQL and SQLite, and numbered ones such as `$1` and `$2` on PostgreSQL. A missing row is `sql.ErrNoRows` rather than a `*db.NotFoundError`, so check for it with `errors.Is` and return `web.Abort(http.StatusNotFound)` when that's what you want.
 
 If a library needs a `*sql.DB`, the `Pool` method returns the underlying one. Queries on that `*sql.DB` skip Laravel's query listeners and never join a transaction, even when you call `Pool` on a transaction.
 

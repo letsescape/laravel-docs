@@ -445,7 +445,7 @@ TLSを終端するロードバランサーの背後でアプリケーション�
 
 ```go
 Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-	m.Proxies = []string{"10.0.0.0/8"}
+	m.TrustedProxies = []string{"10.0.0.0/8"}
 },
 ```
 
@@ -454,6 +454,19 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 
 <!-- On [Laravel Cloud](https://laravel.com/cloud), you don't need to configure anything. Unless you list proxies yourself, Laravel trusts the proxy that calls your application there, as `"*"` does. -->
 [Laravel Cloud](https://laravel.com/cloud) では、何も設定する必要はありません。プロキシを自分で列挙しない限り、Laravel は `"*"` と同様に、そこでアプリケーションを呼び出すプロキシを信頼します。
+
+<!-- By default, Laravel believes every `X-Forwarded-*` header that a trusted proxy sends, including `X-Forwarded-Host`, which replaces the request's host. Some proxies set `X-Forwarded-For` themselves but pass `X-Forwarded-Host` along exactly as the visitor sent it, so a visitor could choose the host in the URLs your application generates. If your proxy does this, list the headers it sets in `m.TrustedHeaders`: -->
+デフォルトでは、Laravelは信頼済みプロキシが送信するすべての`X-Forwarded-*`ヘッダを信頼します。これには、リクエストのホストを置き換える`X-Forwarded-Host`も含まれます。一部のプロキシは`X-Forwarded-For`を自分で設定する一方、`X-Forwarded-Host`は訪問者が送信したまま転送するため、訪問者がアプリケーションの生成するURLのホストを選べてしまいます。プロキシがこのように動作する場合は、プロキシが設定するヘッダを`m.TrustedHeaders`に列挙してください。
+
+```go
+Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+	m.TrustedProxies = []string{"10.0.0.0/8"}
+	m.TrustedHeaders = []string{"X-Forwarded-For", "X-Forwarded-Proto"}
+},
+```
+
+<!-- Laravel removes the forwarded headers you leave out from every request. In this example, `r.IP()` still returns the visitor's address, while `r.Host` stays the host your proxy sent in the `Host` header. -->
+Laravelは、列挙されていない転送ヘッダをすべてのリクエストから削除します。この例では、`r.IP()`は引き続き訪問者のアドレスを返し、`r.Host`はプロキシが`Host`ヘッダで送信したホストのままになります。
 
 <!--
 > [!WARNING]

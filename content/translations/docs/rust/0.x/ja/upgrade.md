@@ -9,6 +9,176 @@
 
 ---
 
+<a name="v0-6-0"></a>
+<!-- ## v0.6.0 -->
+## v0.6.0
+
+<!-- ### Breaking API changes -->
+### Breaking API changes
+
+<!-- #### Some table names and route parameters have changed -->
+#### Some table names and route parameters have changed
+
+<!-- Laravel has new rules for forming English plurals and singulars. Most names stay the same, but a few models now read from a different table by default, and a few [resource routes](routing.md#resource-routes) have a different parameter name. Your code still compiles, so check these names before you deploy: -->
+Laravelでは、英語の複数形と単数形の生成ルールが新しくなりました。ほとんどの名前は変わりませんが、一部のモデルはデフォルトで別のテーブルから読み取るようになり、一部の[resource routes](routing.md#resource-routes)ではパラメータ名が変わります。コードは引き続きコンパイルできるため、デプロイする前にこれらの名前を確認してください。
+
+<!--
+| Model | Table before | Table after |
+| --- | --- | --- |
+| `Feedback` | `feedbacks` | `feedback` |
+| `Medium` | `mediums` | `media` |
+| `Schema` | `schemata` | `schemas` |
+| `CameraLens` | `camera_lens` | `camera_lenses` |
+| `Travel` | `travels` | `travel` |
+| `Energy` | `energy` | `energies` |
+-->
+| モデル | 変更前のテーブル | 変更後のテーブル |
+| --- | --- | --- |
+| `Feedback` | `feedbacks` | `feedback` |
+| `Medium` | `mediums` | `media` |
+| `Schema` | `schemata` | `schemas` |
+| `CameraLens` | `camera_lens` | `camera_lenses` |
+| `Travel` | `travels` | `travel` |
+| `Energy` | `energy` | `energies` |
+
+<!--
+| Resource | Parameter before | Parameter after |
+| --- | --- | --- |
+| `caches` | `{cach}` | `{cache}` |
+| `media` | `{media}` | `{medium}` |
+| `data` | `{datum}` | `{data}` |
+| `lenses` | `{lense}` | `{lens}` |
+-->
+| リソース | 変更前のパラメータ | 変更後のパラメータ |
+| --- | --- | --- |
+| `caches` | `{cach}` | `{cache}` |
+| `media` | `{media}` | `{medium}` |
+| `data` | `{datum}` | `{data}` |
+| `lenses` | `{lense}` | `{lens}` |
+
+<!-- These are examples, so also check your other models whose names are uncountable or irregular. If a table name changed, keep the existing table by naming it on the model: -->
+これらは例です。名前が不可算名詞や不規則な名詞である他のモデルも確認してください。テーブル名が変更された場合は、モデルで名前を指定して既存のテーブルを維持します：
+
+```rust
+#[model(table = "feedbacks")]
+pub struct Feedback {
+    pub id: i64,
+    pub message: String,
+}
+```
+
+<!-- The `constrained` method in migrations follows the same rules. If a migration calls `table.foreign_id("feedback_id").constrained()`, name the table with `table.foreign_id("feedback_id").references("feedbacks")` instead. The `plural` and `singular` string helpers also return the new spellings. -->
+マイグレーションの`constrained`メソッドも同じルールに従います。マイグレーションで`table.foreign_id("feedback_id").constrained()`を呼び出している場合は、代わりに`table.foreign_id("feedback_id").references("feedbacks")`でテーブル名を指定してください。`plural`と`singular`の文字列ヘルパも新しい表記を返します。
+
+<!-- **What to search for:** `#[model]` structs without a `table` option, `.constrained()`, `resource!`, `.plural()`, and `.singular()` across `src/` and `database/`. -->
+**検索対象：** `src/`と`database/`全体にある、`table`オプションのない`#[model]`構造体、`.constrained()`、`resource!`、`.plural()`、`.singular()`。
+
+<!-- #### `isolation_lock_expires_at` is now `isolated_for` -->
+#### `isolation_lock_expires_at` is now `isolated_for`
+
+<!-- If a command struct defines `isolation_lock_expires_at` to choose when its [isolation lock](console.md#isolatable-commands) expires, rename the method to `isolated_for`. Its return type hasn't changed. Laravel ignores a method with the old name, so the lock would expire after the default of one hour. -->
+コマンド構造体が[isolation lock](console.md#isolatable-commands)の有効期限を決めるために`isolation_lock_expires_at`を定義している場合は、メソッド名を`isolated_for`に変更してください。戻り値の型は変更されていません。Laravelは古い名前のメソッドを無視するため、ロックはデフォルトの1時間後に期限切れになります。
+
+<!-- **What to search for:** `isolation_lock_expires_at` across `src/`. -->
+**検索対象：** `src/`全体にある`isolation_lock_expires_at`。
+
+<!-- #### `RelationCount` is now `RelationAggregate<u64>` -->
+#### `RelationCount` is now `RelationAggregate<u64>`
+
+<!-- `User::posts.count()` and `count_where` now return `laravel::model::RelationAggregate<u64>` instead of `laravel::model::RelationCount`. Calls such as `User::posts.count().ge(3)` don't change. If you name the type, such as in a function signature, replace it. -->
+`User::posts.count()`と`count_where`は、`laravel::model::RelationCount`ではなく`laravel::model::RelationAggregate<u64>`を返すようになりました。`User::posts.count().ge(3)`のような呼び出しに変更はありません。関数シグネチャなどで型を指定している場合は、置き換えてください。
+
+<!-- **What to search for:** `RelationCount` across `src/`. -->
+**検索対象：** `src/`全体にある`RelationCount`。
+
+<!-- #### Configuration structs have new fields -->
+#### Configuration structs have new fields
+
+<!-- A struct literal that lists every field of these types no longer compiles. Add the new fields, or fill the fields you don't set from `from_env`, as in `..S3Disk::from_env(env)`: -->
+これらの型のすべてのフィールドを列挙する構造体リテラルは、コンパイルできなくなりました。新しいフィールドを追加するか、`..S3Disk::from_env(env)`のように、設定しないフィールドを`from_env`から補完してください：
+
+<!--
+| Type | New fields |
+| --- | --- |
+| `laravel::config::filesystems::S3Disk` | `server_side_encryption`, `kms_key_id`, `bucket_key_enabled`, `storage_class` |
+| `laravel::config::mail::Mail` | `tries`, `backoff` |
+| `laravel::config::ai::Anthropic` | `headers` |
+| `laravel::config::cloud::Cloud` | `error_monitoring`, `command_uuid` |
+-->
+| 型 | 新しいフィールド |
+| --- | --- |
+| `laravel::config::filesystems::S3Disk` | `server_side_encryption`, `kms_key_id`, `bucket_key_enabled`, `storage_class` |
+| `laravel::config::mail::Mail` | `tries`, `backoff` |
+| `laravel::config::ai::Anthropic` | `headers` |
+| `laravel::config::cloud::Cloud` | `error_monitoring`, `command_uuid` |
+
+<!-- **What to search for:** `S3Disk {`, `Mail {`, `Anthropic {`, and `Cloud {` across `src/` and `tests/`. -->
+**検索対象:** `src/` と `tests/` 全体にある `S3Disk {`、`Mail {`、`Anthropic {`、`Cloud {`。
+
+<!-- #### AI SDK types have new fields -->
+#### AI SDK types have new fields
+
+<!-- If you build or destructure these types yourself, such as in a custom AI provider, add the new field: -->
+カスタム AI プロバイダなどでこれらの型を自分で構築または分解している場合は、新しいフィールドを追加してください。
+
+<!--
+| Type | New field | Value to use |
+| --- | --- | --- |
+| `Step`, `StepResponse` | `raw_usage` | `serde_json::Value::Null` |
+| `ProviderError` | `usage` | `None` |
+| `Event::StreamStart` | `conversation_id` | `None` |
+-->
+| 型 | 新しいフィールド | 使用する値 |
+| --- | --- | --- |
+| `Step`, `StepResponse` | `raw_usage` | `serde_json::Value::Null` |
+| `ProviderError` | `usage` | `None` |
+| `Event::StreamStart` | `conversation_id` | `None` |
+
+<!-- When you match on `Event::StreamStart`, you may end the pattern with `..` instead. -->
+`Event::StreamStart`でマッチングする場合は、代わりにパターンを`..`で終えることもできます。
+
+<!-- **What to search for:** `StepResponse {`, `Step {`, `ProviderError {`, and `StreamStart {` across `src/` and `tests/`. -->
+**検索対象:** `src/`と`tests/`内の`StepResponse {`、`Step {`、`ProviderError {`、`StreamStart {`。
+
+<!-- #### `#[derive(Authenticatable)]` uses two more names -->
+#### `#[derive(Authenticatable)]` uses two more names
+
+<!-- The derive now adds a `token_can` method to your user type for checking [token scopes](api-authentication.md#checking-scopes). If your user already has a method with that name, rename yours. -->
+このderiveは、[token scopes](api-authentication.md#checking-scopes)を確認するための`token_can`メソッドをユーザー型に追加するようになりました。ユーザー型に同名のメソッドがすでにある場合は、その名前を変更してください。
+
+<!-- The derive also treats a field named `two_factor` as the user's [two-factor credentials](two-factor-authentication.md#setting-up). If you have a field with that name for something else, rename the field and keep its column with `#[column("two_factor")]`. -->
+このderiveは、`two_factor`という名前のフィールドをユーザーの[two-factor credentials](two-factor-authentication.md#setting-up)としても扱います。その名前のフィールドを別の用途で使用している場合は、フィールド名を変更し、`#[column("two_factor")]`でカラムを維持してください。
+
+<!-- **What to search for:** `fn token_can` and `two_factor:` in `src/models/`. -->
+**検索対象:** `src/models/`内の`fn token_can`と`two_factor:`。
+
+<!-- #### The `distinct` rule needs a list -->
+#### The `distinct` rule needs a list
+
+<!-- `#[validate(distinct)]` on a field that holds one value, such as a `String`, is now a compile error. Earlier versions compiled it, but every request failed validation. To check one field across the items of a list, name that field on the list, as in `#[validate(distinct(email))]` on `invitees: Vec<Invitee>`. -->
+`String`など、単一の値を保持するフィールドに`#[validate(distinct)]`を指定すると、コンパイルエラーになるようになりました。以前のバージョンではコンパイルできましたが、すべてのリクエストでバリデーションに失敗していました。リストの各項目にある同じフィールドを確認するには、`invitees: Vec<Invitee>`に`#[validate(distinct(email))]`を指定するように、リスト上でそのフィールド名を指定してください。
+
+<!-- **What to search for:** `distinct` in `#[validate]` attributes across `src/`. -->
+**検索対象:** `src/`内の`#[validate]`属性にある`distinct`。
+
+---
+
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Login throttling.** `attempt` and `validate` now allow [five attempts per minute](authentication.md#throttling-login-attempts) for each login and client network, even if you don't call `throttle`. If you count attempts yourself with `rate_limit::attempt`, remove that code. To allow a different number, call `throttle` on the attempt. When a login is throttled, JSON clients now receive a `429` response instead of a `422`.
+- **IP address columns.** On PostgreSQL, `table.ip_address(..)` now creates an `inet` column instead of `varchar(45)`. Your existing columns don't change, and `IpAddr` fields read both types. A `String` field can't read an `inet` column, though, so it fails on any database you migrate from scratch, such as your test database. Change the field to `std::net::IpAddr`, or change the migration to `table.string("ip_address").length(45)`.
+- **Upserts on MySQL and MariaDB.** If a row passed to [`upsert`](queries.md#upserts) conflicts with an existing row on a unique index other than the columns you named, the upsert now fails with a unique violation. Earlier versions updated the other row.
+- **Traditional Chinese.** Visitors whose language is `zh_TW` or `zh_HK` no longer see translations from `lang/zh.json`, because `zh` is Simplified Chinese. To translate your application for them, add `lang/zh_Hant.json`.
+-->
+- **ログインのスロットリング。** `attempt`と`validate`は、`throttle`を呼び出さなくても、ログインとクライアントネットワークの組み合わせごとに[five attempts per minute](authentication.md#throttling-login-attempts)を許可するようになりました。`rate_limit::attempt`で試行回数を自分で数えている場合は、そのコードを削除してください。別の回数を許可するには、試行時に`throttle`を呼び出してください。ログインがスロットリングされると、JSONクライアントは`422`ではなく`429`レスポンスを受け取るようになりました。
+- **IPアドレスカラム。** PostgreSQLでは、`table.ip_address(..)`は`varchar(45)`ではなく`inet`カラムを作成するようになりました。既存のカラムは変更されず、`IpAddr`フィールドは両方の型を読み取れます。ただし、`String`フィールドは`inet`カラムを読み取れないため、テストデータベースなど、最初からマイグレーションを実行するデータベースでは失敗します。フィールドを`std::net::IpAddr`に変更するか、マイグレーションを`table.string("ip_address").length(45)`に変更してください。
+- **MySQLとMariaDBでのupsert。** [`upsert`](queries.md#upserts)に渡された行が、指定したカラム以外の一意インデックスで既存の行と競合する場合、upsertは一意制約違反で失敗するようになりました。以前のバージョンでは、もう一方の行が更新されていました。
+- **繁体字中国語。** `zh`は簡体字中国語であるため、言語が`zh_TW`または`zh_HK`の訪問者には、`lang/zh.json`の翻訳が表示されなくなりました。これらの訪問者向けにアプリケーションを翻訳するには、`lang/zh_Hant.json`を追加してください。
+
+---
+
 <a name="v0-5-0"></a>
 <!-- ## v0.5.0 -->
 ## v0.5.0

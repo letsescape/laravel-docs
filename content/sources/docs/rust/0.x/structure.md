@@ -54,7 +54,6 @@ The `resources` directory holds your frontend's source, which Vite builds into `
 | `resources/js/pages/` | Your [Inertia](inertia.md) page components. A handler renders one by name, so `inertia::render("Welcome", ...)` renders `Welcome.tsx`. `Error.tsx` renders your application's [error pages](inertia.md#error-pages). |
 | `resources/views/app.html` | The [root view](inertia.md#the-root-view), the HTML document that every page renders in. Your other [views](views.md) live in `resources/views` too. |
 | `resources/css/app.css` | Your styles, which import Tailwind. |
-| `resources/images/` | Images your pages import. Vite bundles them with your other assets. |
 
 <a name="the-storage-directory"></a>
 ### The `storage` directory

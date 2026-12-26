@@ -125,8 +125,8 @@ DATABASE_URL=postgres://postgres@127.0.0.1/laravel
 > [!NOTE]
 > PostgreSQLをまだローカルにインストールしていない場合は、[DBngin](https://dbngin.com/)（macOSおよびWindows）や[Postgres.app](https://postgresapp.com/)（macOS）を使うと、数回のクリックでローカルのPostgreSQLサーバーを起動できます。
 
-<!-- If your PostgreSQL server uses another user, password, or port, change this URL to match. To learn more about this setting, check out the database guide's section on [configuration](database.md#configuration). Then run your [migrations](migrations.md) from your application's directory to create the `users`, `sessions`, and queue tables: -->
-PostgreSQLサーバーのユーザー名、パスワード、ポートが異なる場合は、このURLを変更してください。設定の詳細はデータベースガイドの[configuration](database.md#configuration)を参照してください。次に、アプリケーションのディレクトリから[migrations](migrations.md)を実行し、`users`、`sessions`、キューのテーブルを作成します。
+<!-- If your PostgreSQL server uses another user, password, or port, change this URL to match. To learn more about this setting, check out the database guide's section on [configuration](database.md#configuration). Then run your [migrations](migrations.md) from your application's directory to create the `users`, `sessions`, cache, and queue tables: -->
+PostgreSQLサーバが別のユーザー、パスワード、またはポートを使用している場合は、それに合わせてこのURLを変更してください。この設定の詳細については、データベースガイドの設定に関するセクション（[configuration](database.md#configuration)）を確認してください。次に、アプリケーションのディレクトリからマイグレーション（[migrations](migrations.md)）を実行し、`users`、`sessions`、キャッシュ、キューのテーブルを作成します。
 
 ```shell
 laravel migrate

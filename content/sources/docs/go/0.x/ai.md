@@ -30,6 +30,7 @@
     - [Broadcasting streams](#broadcasting-streams)
 - [Storing conversations](#storing-conversations)
     - [Managing conversations](#managing-conversations)
+    - [Attachments in stored conversations](#attachments-in-stored-conversations)
     - [Limiting loaded messages](#limiting-loaded-messages)
     - [Pruning old conversations](#pruning-old-conversations)
     - [Attaching metadata](#attaching-metadata)
@@ -552,6 +553,34 @@ cached := res.Usage.CacheReadTokens
 uncached := res.Usage.UncachedInputTokens()
 ```
 
+Some providers also report details that affect what a request costs but aren't token counts, such as Anthropic's `speed` and web search count. Each step's `RawUsage` holds the provider's own `usage` object as raw JSON, so you can decode any field the provider sends:
+
+```go
+for _, step := range res.Steps {
+	if step.RawUsage == nil {
+		continue
+	}
+
+	var usage struct {
+		Speed         string `json:"speed"`
+		ServerToolUse struct {
+			WebSearchRequests int `json:"web_search_requests"`
+		} `json:"server_tool_use"`
+	}
+	if err := json.Unmarshal(step.RawUsage, &usage); err != nil {
+		return web.Fail(err)
+	}
+
+	slog.InfoContext(r, "Step finished",
+		"step", step.Number,
+		"speed", usage.Speed,
+		"searches", usage.ServerToolUse.WebSearchRequests,
+	)
+}
+```
+
+`RawUsage` is `nil` when the provider reports no usage, and the keys inside it differ between providers.
+
 `res.Steps` records every completed model turn in order, while `res.StoppedBy` tells you why the loop ended (for example, `ai.StoppedNatural`, `ai.StoppedMaxSteps`, or `ai.StoppedAwaitingApproval`).
 
 <a name="returning-responses-from-handlers"></a>
@@ -767,7 +796,7 @@ A stream yields the following `ai.StreamEventKind` values:
 - **Lifecycle**: `StreamEventStart`, `StreamEventStepStart`, `StreamEventStepFinish`, `StreamEventFinish`
 - **Text**: `StreamEventTextStart`, `StreamEventTextDelta`, `StreamEventTextEnd`
 - **Reasoning**: `StreamEventReasoningStart`, `StreamEventReasoningDelta`, `StreamEventReasoningEnd`
-- **Tools**: `StreamEventToolInputDelta`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
+- **Tools**: `StreamEventToolInputDelta`, `StreamEventToolInputError`, `StreamEventToolCall`, `StreamEventToolProgress`, `StreamEventToolResult`, `StreamEventApprovalRequest`
 - **Provider metadata**: `StreamEventCitation`
 
 If you only need the final response after draining the stream, call `res, err := stream.Finish()`.
@@ -853,6 +882,11 @@ err = ai.Conversations().Delete(r, convID, owner)
 
 The `owner` argument on `Find`, `Messages`, `RecentMessages`, and `Delete` is optional. Passing an `ai.Owner` enforces ownership and returns `*ai.ConversationNotFoundError` (`404 Not Found`) if another user owns the conversation; omitting it lets admin tools or background jobs look up or delete a conversation by ID alone.
 
+<a name="attachments-in-stored-conversations"></a>
+### Attachments in stored conversations
+
+When a message has [attachments](#attachments) from a storage disk or a local path, Laravel stores a reference to each file and reads it again on later turns, so keep the files for as long as the conversation may continue. If a file has been deleted, Laravel tells the model that the attachment is no longer available and continues the conversation. Uploaded files are saved in the database with the message, so for large uploads, [store the file](filesystem.md) first and attach it with `ai.FromStorage`.
+
 <a name="limiting-loaded-messages"></a>
 ### Limiting loaded messages
 
@@ -929,7 +963,7 @@ The `ai.CreateTables` migration creates two tables that you can also query direc
 <a name="structured-output"></a>
 ## Structured output
 
-When your application needs typed data instead of prose, call `.Output[T]()` on an agent definition or prompt. Laravel derives a JSON Schema from `T`'s struct tags, sends strict schema constraints to the provider, validates the raw JSON response against every constraint, and decodes it into `res.Output`:
+When your application needs typed data instead of prose, call `.Output[T]()` on an agent definition or prompt. Laravel derives a JSON Schema from `T`'s struct tags and sends it to the provider. Laravel validates the JSON response against the schema before decoding it into `res.Output`:
 
 ```go
 type TicketTriage struct {
@@ -1311,6 +1345,14 @@ type RefundInput struct {
 
 var IssueRefund = ai.Function("issue_refund", "Issue a refund for an order.",
 	func(ctx context.Context, in RefundInput) (map[string]any, error) {
+		order, err := model.Find[models.Order](ctx, in.OrderID)
+		if err != nil {
+			return nil, err
+		}
+		if err := auth.Authorize(ctx, policies.RefundOrder(&order)); err != nil {
+			return nil, err
+		}
+
 		return processRefund(ctx, in.OrderID, in.Amount)
 	},
 ).NeedsApprovalWhen(func(ctx context.Context, in RefundInput) (bool, error) {
@@ -1319,6 +1361,8 @@ var IssueRefund = ai.Function("issue_refund", "Issue a refund for an order.",
 ```
 
 Laravel re-evaluates approval predicates after `RepairToolCall` runs, so repaired arguments can never bypass a conditional approval check.
+
+Approving a tool call doesn't check that the user is allowed to perform the action, so authorize the action inside the tool, as you would in a route handler. In this example, the `RefundOrder` policy decides whether the user may refund the order. To learn more about writing policies, check out the [authorization guide](authorization.md#writing-policies).
 
 <a name="inspecting-and-resuming-approvals"></a>
 ### Inspecting and resuming approvals
@@ -1340,7 +1384,7 @@ if res.AwaitingApproval() {
 }
 ```
 
-Build decisions with `ai.Approve(callID)`, `ai.ApproveWith(callID, editedArgs)`, `ai.Deny(callID, reason)`, and `ai.AlwaysApprove(callID)`, or bind `ai.Decisions` directly from request JSON (accepting a single decision object or an array of `ai.ApprovalDecision`):
+Build decisions with `ai.Approve(callID)`, `ai.ApproveWith(callID, editedArgs)`, `ai.Deny(callID, reason)`, and `ai.AlwaysApprove(callID)`:
 
 ```go
 decisions := ai.Approve(callID)
@@ -1389,11 +1433,11 @@ func StartRefundChat(r *web.Request) *web.Response {
 }
 ```
 
-Next, add a second route that accepts the user's decisions for the paused conversation. Because `ai.Decisions` implements JSON unmarshaling, you can validate it directly from the request body and pass it to `agent.Resume(conversationID, decisions, owner)` to execute approved tools and continue the agent loop:
+Next, add a second route that accepts the user's decisions for the paused conversation. Read whether the user approved each call, build the `ai.Decisions`, and pass them to `agent.Resume(conversationID, decisions, owner)` to execute approved tools and continue the agent loop:
 
 ```go
 type DecideRefundInput struct {
-	Decisions ai.Decisions `json:"decisions"`
+	Decisions map[string]bool `json:"decisions"`
 }
 
 func (f *DecideRefundInput) Rules() validation.Rules {
@@ -1408,11 +1452,20 @@ func DecideRefund(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	decisions := ai.NewDecisions()
+	for callID, approved := range in.Decisions {
+		if approved {
+			decisions = decisions.Approve(callID)
+		} else {
+			decisions = decisions.Deny(callID, "The user declined.")
+		}
+	}
+
 	convID := ai.ConversationID(r.PathValue("conversation"))
 
 	res, err := BillingAgent.Resume(
 		convID,
-		in.Decisions,
+		decisions,
 		ai.OwnerFromContext(r),
 	).Run(r)
 	if err != nil {
@@ -1423,28 +1476,21 @@ func DecideRefund(r *web.Request) *web.Response {
 }
 ```
 
-When `res.Response()` returns `awaiting_approval`, your frontend renders the pending calls and posts the user's choices back to the decision endpoint:
+When `res.Response()` returns `awaiting_approval`, your frontend renders the pending calls and posts the user's choices back to the decision endpoint, with `true` or `false` for each tool call ID:
 
 ```json
 {
-	"decisions": [
-		{
-			"call_id": "call_abc",
-			"action": "approve"
-		},
-		{
-			"call_id": "call_def",
-			"action": "deny",
-			"reason": "Order is past the 30-day refund window."
-		}
-	]
+	"decisions": {
+		"call_abc": true,
+		"call_def": false
+	}
 }
 ```
 
 For stateless flows without conversation tables, bind `approval_token` into an `ai.ApprovalToken` field (or call `ai.ParseApprovalToken(raw)`) and resume with `agent.ContinueWith(token, decisions).Run(r)`:
 
 ```go
-res, err := BillingAgent.ContinueWith(in.ApprovalToken, in.Decisions).Run(r)
+res, err := BillingAgent.ContinueWith(in.ApprovalToken, decisions).Run(r)
 ```
 
 <a name="combining-approvals-with-workflows"></a>
@@ -1517,7 +1563,7 @@ func ApproveRefund(r *web.Request) *web.Response {
 }
 ```
 
-Because a wait token is an identifier rather than a secret, protect the approval route with [authorization](authorization.md) or a [signed URL](urls.md#signed-urls). Once `workflow.Resume` delivers the decision, Laravel wakes the workflow, replays the stored `"propose"` result without calling the model again, and runs `"complete"` to finish the agent turn. If your tools read `auth.ID(ctx)`, store the user's ID on the workflow struct and attach it inside each step with `auth.WithUser`.
+Because a wait token is an identifier rather than a secret, protect the approval route with [authorization](authorization.md) or a [signed URL](urls.md#signed-urls). Once `workflow.Resume` delivers the decision, Laravel wakes the workflow, replays the stored `"propose"` result without calling the model again, and runs `"complete"` to finish the agent turn. Because `issue_refund` authorizes the logged-in user, store the user's ID on the workflow struct and attach it inside each step with `auth.WithUser`.
 
 <a name="images"></a>
 ## Images
@@ -1716,7 +1762,7 @@ OpenAI and ElevenLabs return MP3 audio (`audio/mpeg`) by default. Gemini returns
 <a name="storing-audio"></a>
 ### Storing audio
 
-Store generated audio on your application's [storage disks](filesystem.md) with `.Store(ctx, directory, opts...)` or `.StoreAs(ctx, directory, name, opts...)`. Pass `ai.Disk(...)` to write to a named disk such as `public` or `s3`. If `name` omits a file extension, Laravel appends `.mp3` or `.wav` from the audio's MIME type automatically (or inspect `audio.Extension()`):
+Store generated audio on your application's [storage disks](filesystem.md) with `.Store(ctx, directory, opts...)` or `.StoreAs(ctx, directory, name, opts...)`. Pass `ai.Disk(...)` to write to a named disk such as `public` or `s3`. If `name` omits a file extension, Laravel uses the audio's MIME type to choose one. You may check the extension with `audio.Extension()`:
 
 ```go
 audio, err := ai.Audio("Thanks for subscribing.").Female().Run(r)

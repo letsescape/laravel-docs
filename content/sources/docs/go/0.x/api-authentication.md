@@ -246,7 +246,9 @@ route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 })
 ```
 
-If the token lacks a required scope, Laravel returns a `403` response. You may also check an individual scope for the authenticated user with `auth.TokenCan(r, ...)` (or for a specific user with `auth.TokenCanFor(ctx, user, ...)`), and inspect the current token with `auth.CurrentToken(r)`:
+If the token lacks a required scope, Laravel returns a `403` response whose `WWW-Authenticate` header tells the client which scopes the route needs, such as `Bearer error="insufficient_scope", scope="orders:read"`. Guests hitting a scoped route receive a `401` response whose `WWW-Authenticate` header names those same scopes.
+
+You may also check an individual scope for the authenticated user with `auth.TokenCan(r, ...)` (or for a specific user with `auth.TokenCanFor(ctx, user, ...)`), and inspect the current token with `auth.CurrentToken(r)`:
 
 ```go
 if auth.TokenCan(r, "orders:create") {
@@ -329,19 +331,22 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 <a name="mobile-apps"></a>
 ## Authenticating mobile apps
 
-Instead of asking users to copy a token to their phone, you may let them sign in with their email address and password. First, register a [rate-limited](rate-limiting.md) login route in `routes/api.go`, outside the routes protected by `auth.Authenticate`:
+Instead of asking users to copy a token to their phone, you may let them sign in with their email address and password. Register a login route in `routes/api.go`, outside the routes protected by `auth.Authenticate`; Laravel [limits password attempts](authentication.md#throttling-login-attempts) for you:
 
 ```go
-route.Post("/tokens", tokens.Store).Middleware(middleware.ThrottlePerMinute(5))
+route.Post("/tokens", tokens.Store)
 ```
 
-In your `tokens.Store` handler, use `auth.Validate` to check the credentials without starting a session. The app should also send a name the user will recognize on their settings page, such as "Taylor's iPhone":
+The app should also send a name the user will recognize on their settings page, such as "Taylor's iPhone".
+
+Because `auth.Validate` only checks the email address and password, include an optional `Code` field when your application supports [two-factor authentication](two-factor-authentication.md). If the user has enabled two-factor authentication and the request didn't include a code, respond with `{"two_factor": true}` so the app can prompt for an authenticator or recovery code and re-submit the request with `code`, which you verify using `auth.VerifyTwoFactor(r, user, form.Code)`:
 
 ```go
 type Login struct {
-	Email      string `json:"email"`
+	Email      string `json:"email" transform:"lowercase"`
 	Password   string `json:"password"`
 	DeviceName string `json:"device_name"`
+	Code       string `json:"code"`
 }
 
 func (f *Login) Rules() validation.Rules {
@@ -366,6 +371,16 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("email", "These credentials do not match our records.")
 	}
 
+	if auth.HasTwoFactor(user) {
+		if form.Code == "" {
+			return web.JSON(map[string]bool{"two_factor": true})
+		}
+
+		if _, err := auth.VerifyTwoFactor(r, user, form.Code); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	token, err := auth.CreateToken(r, user, form.DeviceName)
 	if err != nil {
 		return web.Fail(err)
@@ -375,7 +390,7 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-If the credentials are incorrect, Laravel returns a `422` response with the validation error. Otherwise, the app should save the token in the device's secure storage and send it as a [bearer token](#protecting-routes) on subsequent requests.
+`auth.VerifyTwoFactor` checks both authenticator and recovery codes, marks the code as used, and enforces the same five-attempts-per-minute limit as web challenges. Invalid credentials or codes return a `422` validation error, and too many attempts return a `429`. Once the app receives a token, save it in the device's secure storage and send it as a [bearer token](#protecting-routes) on subsequent requests.
 
 <a name="logging-out"></a>
 ### Logging out

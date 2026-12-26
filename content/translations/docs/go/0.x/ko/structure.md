@@ -84,17 +84,15 @@
 | `resources/js/pages/` | Your [Inertia](inertia.md) page components. A handler renders one by name, so `inertia.Render("Welcome", ...)` renders `Welcome.tsx`. `Error.tsx` renders your application's [error pages](inertia.md#error-pages). |
 | `resources/views/app.html` | The [root view](inertia.md#the-root-view), the HTML document that every page renders in. Your other [views](views.md) live in `resources/views` too. |
 | `resources/css/app.css` | Your styles, which import Tailwind. |
-| `resources/images/` | Images your pages import. Vite bundles them with your other assets. |
 | `resources/resources.go` | The `Views` variable, which embeds `resources/views` in your binary, so you deploy a single file. |
 -->
 | 경로 | 포함 내용 |
 | --- | --- |
 | `resources/js/app.tsx` | Inertia를 시작하는 프런트엔드의 진입점입니다. |
-| `resources/js/pages/` | [Inertia](inertia.md) 페이지 컴포넌트. 핸들러는 이름으로 컴포넌트를 렌더링하므로, `inertia.Render("Welcome", ...)`는 `Welcome.tsx`를 렌더링합니다. `Error.tsx`는 애플리케이션의 [error pages](inertia.md#error-pages)를 렌더링합니다. |
+| `resources/js/pages/` | [Inertia](inertia.md) 페이지 컴포넌트입니다. 핸들러는 이름으로 페이지를 렌더링하므로 `inertia.Render("Welcome", ...)`는 `Welcome.tsx`를 렌더링합니다. `Error.tsx`는 애플리케이션의 [error pages](inertia.md#error-pages)를 렌더링합니다. |
 | `resources/views/app.html` | 모든 페이지가 렌더링되는 HTML 문서인 [root view](inertia.md#the-root-view)입니다. 다른 [views](views.md)도 `resources/views`에 있습니다. |
-| `resources/css/app.css` | Tailwind를 가져오는 스타일. |
-| `resources/images/` | 페이지에서 가져오는 이미지입니다. Vite가 다른 에셋과 함께 번들로 묶습니다. |
-| `resources/resources.go` | `resources/views`을 바이너리에 포함하여 단일 파일로 배포할 수 있게 하는 `Views` 변수입니다. |
+| `resources/css/app.css` | Tailwind를 가져오는 스타일입니다. |
+| `resources/resources.go` | `resources/views`를 바이너리에 내장하여 단일 파일로 배포할 수 있게 하는 `Views` 변수입니다. |
 
 <a name="the-storage-directory"></a>
 <!-- ### The `storage` directory -->
@@ -106,8 +104,8 @@
 <!-- In production, you'll usually store uploads in object storage instead, so every server sees the same files and they survive a redeploy. [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) works out of the box with nothing to install, and you can also use any [S3-compatible disk](filesystem.md#s3-compatible-disks) by filling in the `AWS_*` variables in your `.env` file. -->
 프로덕션 환경에서는 일반적으로 업로드 파일을 대신 객체 스토리지에 저장하므로, 모든 서버가 동일한 파일에 접근할 수 있고 재배포 후에도 파일이 유지됩니다. [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage)는 별도로 설치할 항목 없이 바로 사용할 수 있으며, `.env` 파일의 `AWS_*` 변수를 채우면 어떤 [S3-compatible disk](filesystem.md#s3-compatible-disks)든 사용할 수 있습니다.
 
-<!-- `storage/logs/` holds the files of the `daily` [log channel](logging.md#channels). New applications log to standard error and also write warnings and errors to a file for each day here. -->
-`storage/logs/`는 `daily` [log channel](logging.md#channels)의 파일을 보관합니다. 새 애플리케이션은 표준 오류에 로그를 출력하고, 경고와 오류는 여기에 날짜별 파일로 기록합니다.
+<!-- `storage/logs/` holds the files of the `daily` [log channel](logging.md#channels). New applications log only to standard error, so this directory stays empty until you add `daily` to `LOG_CHANNEL` in your `.env` file. -->
+`storage/logs/`에는 `daily` [log channel](logging.md#channels)의 파일이 저장됩니다. 새 애플리케이션은 표준 오류에만 로그를 기록하므로, `.env` 파일의 `LOG_CHANNEL`에 `daily`를 추가하기 전까지 이 디렉터리는 비어 있습니다.
 
 <a name="the-tests-directory"></a>
 <!-- ### The `tests` directory -->

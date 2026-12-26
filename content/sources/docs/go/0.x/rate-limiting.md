@@ -257,71 +257,13 @@ _, err := rate.Attempt(r, fmt.Sprintf("messages:%d", user.ID), rate.PerMinute(5)
 <a name="clearing-attempts"></a>
 ### Clearing attempts
 
-Sometimes a successful action should reset a client's rate limit. For example, [`auth.AttemptThrottled`](authentication.md#throttling-login-attempts) clears the count for the login and client network as soon as the user signs in.
-
-If you'd like to write your own message for users who reach the limit, call `rate.Attempt` before `auth.Attempt` so concurrent requests count while Laravel checks the passwords. Then call `rate.Clear` after login succeeds:
+Sometimes a successful action should reset a client's rate limit. For instance, Laravel [limits login attempts](authentication.md#throttling-login-attempts) and clears the count when the password matches. To reset a limit of your own, pass the same key to `rate.Clear` after the action succeeds:
 
 ```go
-package sessions
-
-import (
-	"errors"
-	"strings"
-
-	"go.laravel.com/auth"
-	"go.laravel.com/rate"
-	"go.laravel.com/str"
-	"go.laravel.com/validation"
-	"go.laravel.com/validation/rule"
-	"go.laravel.com/web"
-)
-
-type Login struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
-}
-
-func (f *Login) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.Email, rule.Required, rule.Email),
-		rule.Field(&f.Password, rule.Required),
-	)
-}
-
-func Store(r *web.Request) *web.Response {
-	form, err := r.Validate[Login]()
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	limit := rate.PerMinute(5)
-
-	key := "login:" + strings.ToLower(str.ASCII(strings.TrimSpace(form.Email))) + "|" + r.IPNetwork()
-
-	if _, err := rate.Attempt(r, key, limit); err != nil {
-		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
-			return web.Fail(tooMany.On(
-				"email",
-				"Please wait :seconds seconds before signing in again.",
-			))
-		}
-
-		return web.Fail(err)
-	}
-
-	if err := auth.Attempt(r, form.Email, form.Password, false); err != nil {
-		return web.Fail(err)
-	}
-
-	if err := rate.Clear(r, key); err != nil {
-		return web.Fail(err)
-	}
-
-	return auth.RedirectIntended("/dashboard")
+if err := rate.Clear(r, fmt.Sprintf("invitations:%d", user.ID)); err != nil {
+	return web.Fail(err)
 }
 ```
-
-On a form, a `429` page would replace the login page, and the user would lose what they typed. So the handler calls the error's `On` method, which turns it into a validation error on the `email` field. Laravel sends the user back to the form with their input and shows the message, with `:seconds` replaced by the wait, rounded up to whole seconds.
 
 <a name="counting-only-some-attempts"></a>
 ### Counting only some attempts

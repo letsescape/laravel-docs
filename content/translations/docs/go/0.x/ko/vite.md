@@ -7,6 +7,7 @@
 - [Processing static assets](#processing-static-assets)
     - [In JavaScript and CSS](#in-javascript-and-css)
     - [In views](#in-views)
+- [Serving assets from a CDN](#serving-assets-from-a-cdn)
 - [Environment variables](#environment-variables)
 - [Content Security Policy](#content-security-policy)
     - [Subresource integrity](#subresource-integrity)
@@ -129,6 +130,27 @@ laravel({
 
 <!-- While the development server runs, `viteAsset` returns the server's URL for the file. If the build doesn't have the file, such as a file outside `assets` or one you added since your last build, the render fails with an error that names the file. `viteAsset` doesn't need a request, so it also works in [mail views](mail.md#mail-views) and in views that jobs render. -->
 개발 서버가 실행 중이면 `viteAsset`은 해당 파일의 개발 서버 URL을 반환합니다. `assets`에 포함되지 않은 파일이나 마지막 빌드 이후 추가한 파일처럼 빌드 결과에 파일이 없으면 파일명을 포함한 오류와 함께 렌더링이 실패합니다. `viteAsset`에는 요청이 필요하지 않으므로 [mail views](mail.md#mail-views)와 잡이 렌더링하는 뷰에서도 동작합니다.
+
+<a name="serving-assets-from-a-cdn"></a>
+<!-- ## Serving assets from a CDN -->
+## Serving assets from a CDN
+
+<!-- To serve your Vite build from a CDN, set `ASSET_URL` both where you run `npm run build` and where your application runs: -->
+CDN에서 Vite 빌드를 제공하려면 `npm run build`를 실행하는 곳과 애플리케이션이 실행되는 곳 모두에서 `ASSET_URL`을 설정합니다:
+
+```ini
+ASSET_URL=https://cdn.example.com
+```
+
+<!-- Then upload `public/build` to the CDN as `/build`, and keep the manifest on your server too. Your pages load each file from the CDN: -->
+그런 다음 `public/build`를 CDN에 `/build`로 업로드하고 서버에도 매니페스트를 유지합니다. 페이지는 각 파일을 CDN에서 불러옵니다:
+
+```text
+https://cdn.example.com/build/assets/app-4f2a.js
+```
+
+<!-- The CDN must allow cross-origin requests from your application, or browsers won't run your scripts. -->
+CDN에서 애플리케이션의 교차 출처 요청을 허용해야 합니다. 그렇지 않으면 브라우저가 스크립트를 실행하지 않습니다.
 
 <a name="environment-variables"></a>
 <!-- ## Environment variables -->

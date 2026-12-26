@@ -492,6 +492,23 @@ Every entry point must be listed in `input` inside `vite.config.ts`. New applica
 
 While Vite's dev server is running in debug mode, the browser also reloads automatically when your Rust application restarts with new code.
 
+<a name="serving-assets-from-a-cdn"></a>
+#### Serving assets from a CDN
+
+To serve your Vite build from a CDN, set `ASSET_URL` both where you run `npm run build` and where your application runs:
+
+```ini
+ASSET_URL=https://cdn.example.com
+```
+
+Then upload `public/build` to the CDN as `/build`, and keep the manifest on your server too. Your pages load each file from the CDN:
+
+```text
+https://cdn.example.com/build/assets/app-4f2a.js
+```
+
+The CDN must allow cross-origin requests from your application, or browsers won't run your scripts.
+
 <a name="content-security-policy-nonces"></a>
 #### Content Security Policy nonces
 

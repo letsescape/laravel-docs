@@ -1038,7 +1038,7 @@ if user.OnboardingRunID != nil {
 | `workflow:show ID` | Shows a run's input, status, attributes, and output or error, and each step's tries, time, and error. |
 | `workflow:retry ID` | Continues a failed run from the step that failed. The steps before it keep their results, and the failed step gets its tries back. |
 | `workflow:cancel ID` | Cancels unfinished runs. Pass `--reason` to say why. |
-| `workflow:recover` | Queues runs whose sleep, timeout, retry, or resume is due but have no wake-up queued. |
+| `workflow:recover` | Queues runs whose start, sleep, timeout, or retry was due at least 15 minutes ago, and resumed runs that haven't continued. |
 | `workflow:prune` | Deletes runs that finished more than 24 hours ago, with their steps and resume values. Change the age with `--hours 72`. |
 
 Pass `--json` to `workflow:list` or `workflow:show` to print one line of JSON, for scripts and dashboards.

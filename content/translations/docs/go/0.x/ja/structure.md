@@ -84,17 +84,15 @@
 | `resources/js/pages/` | Your [Inertia](inertia.md) page components. A handler renders one by name, so `inertia.Render("Welcome", ...)` renders `Welcome.tsx`. `Error.tsx` renders your application's [error pages](inertia.md#error-pages). |
 | `resources/views/app.html` | The [root view](inertia.md#the-root-view), the HTML document that every page renders in. Your other [views](views.md) live in `resources/views` too. |
 | `resources/css/app.css` | Your styles, which import Tailwind. |
-| `resources/images/` | Images your pages import. Vite bundles them with your other assets. |
 | `resources/resources.go` | The `Views` variable, which embeds `resources/views` in your binary, so you deploy a single file. |
 -->
 | パス | 格納内容 |
 | --- | --- |
-| `resources/js/app.tsx` | Inertia を起動するフロントエンドのエントリーポイント。 |
-| `resources/js/pages/` | [Inertia](inertia.md)のページコンポーネント。ハンドラーは名前を指定してコンポーネントをレンダリングするため、`inertia.Render("Welcome", ...)`は`Welcome.tsx`をレンダリングします。`Error.tsx`はアプリケーションの[error pages](inertia.md#error-pages)をレンダリングします。 |
-| `resources/views/app.html` | すべてのページがその中でレンダリングされる HTML ドキュメント、[root view](inertia.md#the-root-view)。その他の [views](views.md) も `resources/views` に配置されます。 |
-| `resources/css/app.css` | Tailwindをインポートするスタイル。 |
-| `resources/images/` | ページでインポートする画像。Vite が他のアセットと一緒にバンドルします。 |
-| `resources/resources.go` | `resources/views` をバイナリに埋め込み、単一のファイルでデプロイできるようにする `Views` 変数。 |
+| `resources/js/app.tsx` | Inertia を起動するフロントエンドのエントリポイントです。 |
+| `resources/js/pages/` | [Inertia](inertia.md) のページコンポーネントです。ハンドラは名前を指定してコンポーネントをレンダリングするため、`inertia.Render("Welcome", ...)` は `Welcome.tsx` をレンダリングします。`Error.tsx` はアプリケーションの [error pages](inertia.md#error-pages) をレンダリングします。 |
+| `resources/views/app.html` | [root view](inertia.md#the-root-view)です。すべてのページがこの HTML ドキュメント内にレンダリングされます。他の [views](views.md) も `resources/views` に配置されます。 |
+| `resources/css/app.css` | Tailwind をインポートするスタイルです。 |
+| `resources/resources.go` | `resources/views` をバイナリに埋め込む `Views` 変数です。これにより、単一のファイルをデプロイできます。 |
 
 <a name="the-storage-directory"></a>
 <!-- ### The `storage` directory -->
@@ -106,8 +104,8 @@
 <!-- In production, you'll usually store uploads in object storage instead, so every server sees the same files and they survive a redeploy. [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) works out of the box with nothing to install, and you can also use any [S3-compatible disk](filesystem.md#s3-compatible-disks) by filling in the `AWS_*` variables in your `.env` file. -->
 本番環境では、通常、アップロードされたファイルを代わりにオブジェクトストレージに保存します。これにより、すべてのサーバーが同じファイルを参照でき、再デプロイ後もファイルが保持されます。[Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage)は何もインストールせずにそのまま利用でき、`.env`ファイルの`AWS_*`変数を設定すれば、任意の[S3-compatible disk](filesystem.md#s3-compatible-disks)も使用できます。
 
-<!-- `storage/logs/` holds the files of the `daily` [log channel](logging.md#channels). New applications log to standard error and also write warnings and errors to a file for each day here. -->
-`storage/logs/` は `daily` の [log channel](logging.md#channels) のファイルを保持します。新規アプリケーションは標準エラーにログを出力し、警告とエラーをここに日別ファイルとしても記録します。
+<!-- `storage/logs/` holds the files of the `daily` [log channel](logging.md#channels). New applications log only to standard error, so this directory stays empty until you add `daily` to `LOG_CHANNEL` in your `.env` file. -->
+`storage/logs/`には、`daily` [log channel](logging.md#channels)のファイルが保存されます。新しいアプリケーションは標準エラーにのみログを出力するため、`.env`ファイルの`LOG_CHANNEL`に`daily`を追加するまで、このディレクトリは空のままです。
 
 <a name="the-tests-directory"></a>
 <!-- ### The `tests` directory -->

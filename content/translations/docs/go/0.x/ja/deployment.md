@@ -143,7 +143,7 @@ SERVER_SHUTDOWN_TIMEOUT=30
 ```go
 // bootstrap/app.go
 Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-	m.Proxies = []string{"10.0.0.0/8"}
+	m.TrustedProxies = []string{"10.0.0.0/8"}
 },
 ```
 

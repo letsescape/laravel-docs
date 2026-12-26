@@ -166,6 +166,9 @@ func configure(cfg *config.Config, env *config.Env) {
 }
 ```
 
+<!-- Don't use `Init` for session settings behind a transaction-mode pooler (such as PgBouncer, Neon, or Laravel Cloud Serverless Postgres), because pooled connections are shared across transactions. Configure the setting on the database role instead (`alter role app set search_path to app, public`), or connect using the direct URL. -->
+트랜잭션 모드 풀러(PgBouncer, Neon 또는 Laravel Cloud Serverless Postgres 등) 뒤에서는 세션 설정에 `Init`을 사용하지 마세요. 풀링된 연결은 트랜잭션 간에 공유되기 때문입니다. 대신 데이터베이스 역할에 설정을 구성하거나(`alter role app set search_path to app, public`) 직접 URL을 사용해 연결하세요.
+
 <!-- To run a query on a named connection, see [Using more than one database](#using-more-than-one-database). -->
 이름이 지정된 연결에서 쿼리를 실행하려면 [Using more than one database](#using-more-than-one-database)을 참조하세요.
 
@@ -728,8 +731,8 @@ func AddShipping(ctx context.Context, id int64) error {
 }
 ```
 
-<!-- `Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. Compare decimals with `Cmp` or `Equal` rather than `==`, because `==` can report two equal amounts (`1.5` and `1.50`) as different. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string (`"149.99"`), so a JavaScript client keeps every digit. -->
-`Add`, `Sub`, `Mul`는 정확하게 계산하지만, `Div`과 `Round`는 지정한 자릿수로 반올림하며 정확히 절반인 값은 0에서 멀어지는 방향으로 반올림합니다. `==`는 같은 두 값(`1.5`와 `1.50`)을 서로 다르다고 판단할 수 있으므로, 소수는 `==` 대신 `Cmp` 또는 `Equal`으로 비교하세요. null을 허용하는 컬럼에는 `*numeric.Decimal` 필드를 사용하세요. `Decimal`는 JSON에서 문자열(`"149.99"`)로 인코딩되므로 JavaScript 클라이언트에서도 모든 자릿수가 유지됩니다.
+<!-- `Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. You can't compare decimals with `==`. Use `Equal` or `Cmp`, which treat `1.5` and `1.50` as equal. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string (`"149.99"`), so a JavaScript client keeps every digit. -->
+`Add`, `Sub`, `Mul`는 정확한 결과를 반환하며, `Div`와 `Round`는 지정한 자릿수에서 0에서 멀어지는 방향으로 반올림합니다. decimal 값은 `==`로 비교할 수 없습니다. `1.5`와 `1.50`을 같은 값으로 취급하는 `Equal` 또는 `Cmp`를 사용하세요. nullable 컬럼에는 `*numeric.Decimal` 필드를 지정하세요. `Decimal`은 JSON에서 문자열(`"149.99"`)로 인코딩되므로 JavaScript 클라이언트에서 모든 자릿수가 보존됩니다.
 
 <!-- `Decimal` maps to a `decimal` column, which the schema builder creates with `table.Decimal`. Parse decimals from text with `numeric.Parse` rather than from floats, so they preserve every digit. Because SQLite has no exact decimal type and stores a `decimal` column's fractions as floats, which hold about 15 digits, store higher-precision decimals in a text column on SQLite. -->
 `Decimal`는 `decimal` 컬럼에 매핑되며, 스키마 빌더는 `table.Decimal`로 이 컬럼을 생성합니다. 모든 자릿수를 보존하려면 부동소수점 수 대신 텍스트에서 `numeric.Parse`로 소수를 파싱하세요. SQLite에는 정확한 소수 타입이 없고 `decimal` 컬럼의 소수 부분을 약 15자리까지 저장하는 부동소수점 수로 저장하므로, SQLite에서 더 높은 정밀도의 소수는 텍스트 컬럼에 저장하세요.
@@ -845,8 +848,8 @@ Laravel이 쿼리를 실행하는 동안 연결이 끊어지면 다시 연결하
 <!-- ## Transactions -->
 ## Transactions
 
-<!-- When transferring funds between two accounts, both updates must succeed or fail together. Use `db.Transaction` to run a function inside a database transaction. Laravel commits when the function returns `nil`, and rolls back when it returns an error or panics. The function receives a context that's in the transaction, and every query you run with it joins the transaction: -->
-두 계좌 사이에 자금을 이체할 때는 두 갱신이 모두 성공하거나 함께 실패해야 합니다. `db.Transaction`으로 데이터베이스 트랜잭션 안에서 함수를 실행하세요. 함수가 `nil`을 반환하면 Laravel이 커밋하고, 오류를 반환하거나 패닉이 발생하면 롤백합니다. 함수는 트랜잭션에 속한 컨텍스트를 받으며, 이 컨텍스트로 실행하는 모든 쿼리는 해당 트랜잭션에 참여합니다.
+<!-- When transferring funds between two accounts, both updates must succeed or fail together. Use `db.Transaction` to run a function inside a database transaction. Laravel tries to commit when the function returns `nil` and rolls back when it returns an error or panics. The function receives a context that's in the transaction, and every query you run with it joins the transaction: -->
+두 계좌 간에 자금을 이체할 때는 두 업데이트가 모두 성공하거나 모두 실패해야 합니다. `db.Transaction`을 사용하면 데이터베이스 트랜잭션 안에서 함수를 실행할 수 있습니다. 함수가 `nil`을 반환하면 Laravel은 커밋을 시도하고, 오류를 반환하거나 패닉이 발생하면 롤백합니다. 함수는 트랜잭션에 속한 컨텍스트를 받으며, 이 컨텍스트로 실행하는 모든 쿼리는 트랜잭션에 참여합니다:
 
 ```go
 // accounts/accounts.go
@@ -887,8 +890,8 @@ order, err := db.TransactionValue(r, func(ctx context.Context) (models.Order, er
 <!-- Inside the function, everything that runs with its context joins the transaction: raw queries, the [query builder](queries.md), [model](models.md) writes and their hooks, [factories](factories.md), the [`Unique` and `Exists`](validation.md#database-records) validation rules, and any function of yours that you pass the context to. Writes to the [database cache store](cache.md#the-database-store) join it too, when the cache lives on the same database. -->
 함수 내부에서 해당 컨텍스트로 실행되는 모든 작업은 트랜잭션에 참여합니다. 원시 쿼리, [query builder](queries.md), [model](models.md) 쓰기와 그 훅, [factories](factories.md), [`Unique` and `Exists`](validation.md#database-records) 유효성 검사 규칙, 그리고 컨텍스트를 전달받는 사용자 정의 함수가 모두 포함됩니다. 캐시가 같은 데이터베이스에 있으면 [database cache store](cache.md#the-database-store)에 대한 쓰기도 참여합니다.
 
-<!-- Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function like `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction. -->
-이미 트랜잭션에 속한 컨텍스트로 `db.Transaction`을 호출하면 세이브포인트가 생성됩니다. 내부 함수가 실패하면 해당 함수의 쓰기만 롤백되고 외부 트랜잭션은 계속 진행됩니다. 따라서 `accounts.Transfer` 같은 함수는 자체 쓰기 작업을 `db.Transaction`로 감쌀 수 있으며, 호출자가 트랜잭션에 속해 있는지와 관계없이 동일하게 동작합니다.
+<!-- Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function returns an error, Laravel rolls back only its writes. However, MySQL and MariaDB roll back the whole transaction on a [deadlock](#handling-deadlocks). In that case, later queries and `db.Transaction` return the deadlock error even if your function returns `nil`. -->
+이미 트랜잭션에 속한 컨텍스트로 `db.Transaction`을 호출하면 세이브포인트가 생성됩니다. 내부 함수가 오류를 반환하면 Laravel은 해당 함수의 쓰기 작업만 롤백합니다. 하지만 MySQL과 MariaDB는 [deadlock](#handling-deadlocks)이 발생하면 전체 트랜잭션을 롤백합니다. 이 경우 함수가 `nil`을 반환하더라도 이후 쿼리와 `db.Transaction`는 교착 상태 오류를 반환합니다.
 
 <!-- To check whether a context is inside an active transaction, call `db.InTransaction(ctx)`. To check a named connection, pass `db.InTransaction` the context that `db.Connection` returns. -->
 컨텍스트가 활성 트랜잭션에 속해 있는지 확인하려면 `db.InTransaction(ctx)`을 호출합니다. 이름이 지정된 연결을 확인하려면 `db.Connection`가 반환하는 컨텍스트를 `db.InTransaction`에 전달합니다.
@@ -1326,8 +1329,8 @@ Laravel이 감싸지 않는 기능이 필요하면 `database/sql` 자체 메서�
 post, err := queries.New(db.From(r)).FindPost(r, id)
 ```
 
-<!-- These methods send the SQL to the driver as written, so a query uses the driver's own placeholders: `$1`, `$2`, and so on on PostgreSQL, and `?` on MySQL and SQLite. A missing row is `sql.ErrNoRows` rather than a `*db.NotFoundError`, so check for it with `errors.Is` and return `web.Abort(http.StatusNotFound)` when that's what you want. -->
-이 메서드는 SQL을 그대로 드라이버에 보내므로 드라이버 고유의 플레이스홀더를 사용하세요. PostgreSQL에서는 `$1`, `$2` 등이고, MySQL과 SQLite에서는 `?`입니다. 행이 없으면 `*db.NotFoundError`가 아니라 `sql.ErrNoRows`가 반환되므로 `errors.Is`로 확인하고, 원한다면 `web.Abort(http.StatusNotFound)`를 반환하세요.
+<!-- These methods send the SQL to the driver as written, so a query uses the driver's own placeholders: `?` on MySQL and SQLite, and numbered ones such as `$1` and `$2` on PostgreSQL. A missing row is `sql.ErrNoRows` rather than a `*db.NotFoundError`, so check for it with `errors.Is` and return `web.Abort(http.StatusNotFound)` when that's what you want. -->
+이 메서드들은 SQL을 작성된 그대로 드라이버에 전달하므로 쿼리에는 드라이버 고유의 플레이스홀더를 사용합니다. MySQL과 SQLite에서는 `?`를, PostgreSQL에서는 `$1`과 `$2` 같은 번호가 매겨진 플레이스홀더를 사용합니다. 행이 없으면 `*db.NotFoundError`가 아닌 `sql.ErrNoRows`이 반환되므로 `errors.Is`로 확인하고, 원하는 경우 `web.Abort(http.StatusNotFound)`을 반환하세요.
 
 <!-- If a library needs a `*sql.DB`, the `Pool` method returns the underlying one. Queries on that `*sql.DB` skip Laravel's query listeners and never join a transaction, even when you call `Pool` on a transaction. -->
 라이브러리에 `*sql.DB`가 필요하면 `Pool` 메서드로 내부 객체를 얻을 수 있습니다. 해당 `*sql.DB`의 쿼리는 Laravel의 쿼리 리스너를 건너뛰며, 트랜잭션에서 `Pool`을 호출하더라도 트랜잭션에 참여하지 않습니다.

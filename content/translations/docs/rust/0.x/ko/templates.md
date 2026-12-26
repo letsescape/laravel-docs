@@ -619,6 +619,27 @@ Paid: {{ totals.paid }}
 <!-- While Vite's dev server is running in debug mode, the browser also reloads automatically when your Rust application restarts with new code. -->
 Vite 개발 서버가 디버그 모드로 실행 중이면 Rust 애플리케이션이 새 코드로 다시 시작될 때 브라우저도 자동으로 새로고침됩니다.
 
+<a name="serving-assets-from-a-cdn"></a>
+<!-- #### Serving assets from a CDN -->
+#### Serving assets from a CDN
+
+<!-- To serve your Vite build from a CDN, set `ASSET_URL` both where you run `npm run build` and where your application runs: -->
+CDN에서 Vite 빌드를 제공하려면 `npm run build`을 실행하는 곳과 애플리케이션이 실행되는 곳 모두에서 `ASSET_URL`을 설정합니다:
+
+```ini
+ASSET_URL=https://cdn.example.com
+```
+
+<!-- Then upload `public/build` to the CDN as `/build`, and keep the manifest on your server too. Your pages load each file from the CDN: -->
+그런 다음 `public/build`를 CDN에 `/build`로 업로드하고 매니페스트도 서버에 유지합니다. 페이지는 CDN에서 각 파일을 로드합니다:
+
+```text
+https://cdn.example.com/build/assets/app-4f2a.js
+```
+
+<!-- The CDN must allow cross-origin requests from your application, or browsers won't run your scripts. -->
+CDN은 애플리케이션의 교차 출처 요청을 허용해야 합니다. 그렇지 않으면 브라우저에서 스크립트를 실행하지 않습니다.
+
 <a name="content-security-policy-nonces"></a>
 <!-- #### Content Security Policy nonces -->
 #### Content Security Policy nonces

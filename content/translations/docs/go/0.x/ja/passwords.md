@@ -194,8 +194,8 @@ func ResetPassword(r *web.Request) *web.Response {
 <!-- ### Logging the user in after a reset -->
 ### Logging the user in after a reset
 
-<!-- `ResetPassword` doesn't log the user in. To log them in instead of sending them to the login page, pass the user that `ResetPassword` returns to `auth.Login`: -->
-`ResetPassword` はログイン処理をしません。ログインページへ送らずログインさせるには、`ResetPassword` が返すユーザーを `auth.Login` に渡します。
+<!-- `ResetPassword` doesn't log the user in. To log them in instead of sending them to the login page, pass the user that `ResetPassword` returns to `auth.LoginWithTwoFactor` so users who have enabled [two-factor authentication](two-factor-authentication.md) still need to enter a code: -->
+`ResetPassword`はユーザーをログインさせません。ログインページに送る代わりにログインさせるには、`ResetPassword`が返すユーザーを`auth.LoginWithTwoFactor`に渡します。これにより、[two-factor authentication](two-factor-authentication.md)を有効にしているユーザーは引き続きコードを入力する必要があります。
 
 ```go
 func ResetPassword(r *web.Request) *web.Response {
@@ -209,7 +209,7 @@ func ResetPassword(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.Login(r, user, false); err != nil {
+	if err := auth.LoginWithTwoFactor(r, user, false); err != nil {
 		return web.Fail(err)
 	}
 

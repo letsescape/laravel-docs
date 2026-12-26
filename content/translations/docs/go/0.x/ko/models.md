@@ -1095,8 +1095,8 @@ if created {
 }
 ```
 
-<!-- Add a unique index on the lookup columns (`slug` or `email`) so concurrent requests cannot insert duplicate rows; when two requests race, the unique constraint catches the collision and the second call returns the row created by the first. -->
-동시 요청이 중복 행을 삽입할 수 없도록 조회 열(`slug` 또는 `email`)에 고유 인덱스를 추가하세요. 두 요청이 경합하면 고유 제약 조건이 충돌을 감지하고, 두 번째 호출은 첫 번째 호출이 생성한 행을 반환합니다.
+<!-- Add a unique index on the lookup columns (`slug` or `email`) so concurrent requests can't insert duplicate rows. If another request inserts the row first, Laravel reads that row. On MariaDB, this read can cause the database to roll back the transaction. Use [`db.TransactionWithAttempts`](database.md#handling-deadlocks) to retry the whole transaction. -->
+동시 요청으로 인해 중복 행이 삽입되지 않도록 조회 컬럼(`slug` 또는 `email`)에 고유 인덱스를 추가합니다. 다른 요청이 해당 행을 먼저 삽입하면 Laravel은 그 행을 읽습니다. MariaDB에서는 이 읽기 작업으로 인해 데이터베이스가 트랜잭션을 롤백할 수 있습니다. 전체 트랜잭션을 재시도하려면 [`db.TransactionWithAttempts`](database.md#handling-deadlocks)를 사용합니다.
 
 <a name="upserts"></a>
 <!-- ### Upserts -->

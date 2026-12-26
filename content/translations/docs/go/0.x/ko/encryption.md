@@ -310,15 +310,15 @@ func SyncRepositories(r *web.Request) *web.Response {
 <!-- ### Lists and structs -->
 ### Lists and structs
 
-<!-- To encrypt a list or a map, declare the field as an `Encrypted` of a slice or a map, such as `crypt.Encrypted[[]string]` or `crypt.Encrypted[map[string]string]`, and Laravel encrypts its JSON. This field holds a user's two-factor recovery codes: -->
-목록이나 맵을 암호화하려면 `crypt.Encrypted[[]string]` 또는 `crypt.Encrypted[map[string]string]`처럼 슬라이스나 맵의 `Encrypted`로 필드를 선언하세요. Laravel이 해당 JSON을 암호화합니다. 다음 필드는 사용자의 2단계 인증 복구 코드를 보관합니다:
+<!-- To encrypt a list or a map, declare the field as an `Encrypted` of a slice or a map, such as `crypt.Encrypted[[]string]` or `crypt.Encrypted[map[string]string]`, and Laravel encrypts its JSON. For example, your `User` model might store a list of emergency phone numbers: -->
+리스트나 맵을 암호화하려면 필드를 `crypt.Encrypted[[]string]` 또는 `crypt.Encrypted[map[string]string]`처럼 슬라이스나 맵의 `Encrypted`로 선언합니다. 그러면 Laravel이 해당 JSON을 암호화합니다. 예를 들어 `User` 모델에 비상 전화번호 리스트를 저장할 수 있습니다:
 
 ```go
-RecoveryCodes *crypt.Encrypted[[]string] `json:"-"`
+EmergencyNumbers *crypt.Encrypted[[]string] `json:"-"`
 ```
 
-<!-- A create or an update takes the plain slice, as in `db.Values{"recovery_codes": codes}`, and the loaded field holds it in `Value`, so `len(user.RecoveryCodes.Value)` counts the codes. -->
-생성이나 업데이트에는 `db.Values{"recovery_codes": codes}`처럼 평문 슬라이스를 전달하고, 로드한 필드는 이를 `Value`에 보관합니다. 따라서 `len(user.RecoveryCodes.Value)`로 코드 개수를 셀 수 있습니다.
+<!-- A create or an update takes the plain slice, as in `db.Values{"emergency_numbers": numbers}`, and the loaded field holds it in `Value`, so `len(user.EmergencyNumbers.Value)` counts the numbers. -->
+생성 또는 업데이트할 때는 `db.Values{"emergency_numbers": numbers}`처럼 평문 슬라이스를 전달하며, 불러온 필드는 이를 `Value`에 보관합니다. 따라서 `len(user.EmergencyNumbers.Value)`로 전화번호 개수를 셀 수 있습니다.
 
 <!-- To encrypt a struct of your own, give its fields `json` tags, as you would for a JSON column. Here, a project stores the URL and signing secret of a webhook it calls after each deployment: -->
 직접 정의한 구조체를 암호화하려면 JSON 컬럼에서처럼 필드에 `json` 태그를 붙이세요. 다음 예제에서는 프로젝트가 배포 후마다 호출하는 웹훅의 URL과 서명용 비밀 값을 저장합니다:

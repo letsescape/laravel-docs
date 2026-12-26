@@ -125,8 +125,8 @@ DATABASE_URL=postgres://postgres@127.0.0.1/laravel
 > [!NOTE]
 > 아직 로컬에 PostgreSQL을 설치하지 않았다면, [DBngin](https://dbngin.com/)(macOS 및 Windows)와 [Postgres.app](https://postgresapp.com/)(macOS)를 사용해 몇 번의 클릭으로 로컬 PostgreSQL 서버를 시작할 수 있습니다.
 
-<!-- If your PostgreSQL server uses another user, password, or port, change this URL to match. To learn more about this setting, check out the database guide's section on [configuration](database.md#configuration). Then run your [migrations](migrations.md) from your application's directory to create the `users`, `sessions`, and queue tables: -->
-PostgreSQL 서버가 다른 사용자 이름, 비밀번호 또는 포트를 사용한다면 이 URL을 그에 맞게 바꾸세요. 이 설정은 데이터베이스 가이드의 [configuration](database.md#configuration) 항목에서 자세히 설명합니다. 그런 다음 애플리케이션 디렉터리에서 [migrations](migrations.md)를 실행해 `users`, `sessions`, 큐 테이블을 만드세요.
+<!-- If your PostgreSQL server uses another user, password, or port, change this URL to match. To learn more about this setting, check out the database guide's section on [configuration](database.md#configuration). Then run your [migrations](migrations.md) from your application's directory to create the `users`, `sessions`, cache, and queue tables: -->
+PostgreSQL 서버에서 다른 사용자, 비밀번호 또는 포트를 사용하는 경우 이 URL을 그에 맞게 변경합니다. 이 설정에 대해 자세히 알아보려면 데이터베이스 가이드의 [configuration](database.md#configuration) 섹션을 확인합니다. 그런 다음 애플리케이션 디렉터리에서 [migrations](migrations.md)을 실행하여 `users`, `sessions`, 캐시 및 큐 테이블을 생성합니다:
 
 ```shell
 laravel migrate

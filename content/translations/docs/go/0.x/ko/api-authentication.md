@@ -278,8 +278,11 @@ route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 })
 ```
 
-<!-- If the token lacks a required scope, Laravel returns a `403` response. You may also check an individual scope for the authenticated user with `auth.TokenCan(r, ...)` (or for a specific user with `auth.TokenCanFor(ctx, user, ...)`), and inspect the current token with `auth.CurrentToken(r)`: -->
-토큰에 필요한 스코프가 없으면 Laravel은 `403` 응답을 반환합니다. `auth.TokenCan(r, ...)`으로 인증된 사용자의 개별 스코프를 확인하거나 `auth.TokenCanFor(ctx, user, ...)`로 특정 사용자의 개별 스코프를 확인하고, `auth.CurrentToken(r)`으로 현재 토큰을 살펴볼 수도 있습니다:
+<!-- If the token lacks a required scope, Laravel returns a `403` response whose `WWW-Authenticate` header tells the client which scopes the route needs, such as `Bearer error="insufficient_scope", scope="orders:read"`. Guests hitting a scoped route receive a `401` response whose `WWW-Authenticate` header names those same scopes. -->
+토큰에 필수 스코프가 없으면 Laravel은 `403` 응답을 반환합니다. 이 응답의 `WWW-Authenticate` 헤더는 `Bearer error="insufficient_scope", scope="orders:read"`와 같이 라우트에 필요한 스코프를 클라이언트에 알려줍니다. 스코프가 지정된 라우트에 접근하는 게스트는 동일한 스코프가 `WWW-Authenticate` 헤더에 명시된 `401` 응답을 받습니다.
+
+<!-- You may also check an individual scope for the authenticated user with `auth.TokenCan(r, ...)` (or for a specific user with `auth.TokenCanFor(ctx, user, ...)`), and inspect the current token with `auth.CurrentToken(r)`: -->
+인증된 사용자의 개별 스코프는 `auth.TokenCan(r, ...)`으로 확인할 수도 있고, 특정 사용자의 개별 스코프는 `auth.TokenCanFor(ctx, user, ...)`로 확인할 수도 있습니다. 또한 `auth.CurrentToken(r)`으로 현재 토큰을 확인할 수 있습니다:
 
 ```go
 if auth.TokenCan(r, "orders:create") {
@@ -371,21 +374,25 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 <!-- ## Authenticating mobile apps -->
 ## Authenticating mobile apps
 
-<!-- Instead of asking users to copy a token to their phone, you may let them sign in with their email address and password. First, register a [rate-limited](rate-limiting.md) login route in `routes/api.go`, outside the routes protected by `auth.Authenticate`: -->
-사용자에게 토큰을 휴대폰으로 복사하도록 요청하는 대신 이메일 주소와 비밀번호로 로그인하도록 할 수 있습니다. 먼저 `routes/api.go`에서 `auth.Authenticate`로 보호되는 라우트 바깥에 [rate-limited](rate-limiting.md) 로그인 라우트를 등록합니다:
+<!-- Instead of asking users to copy a token to their phone, you may let them sign in with their email address and password. Register a login route in `routes/api.go`, outside the routes protected by `auth.Authenticate`; Laravel [limits password attempts](authentication.md#throttling-login-attempts) for you: -->
+사용자에게 토큰을 휴대폰으로 복사하도록 요청하는 대신 이메일 주소와 비밀번호로 로그인하도록 할 수 있습니다. `routes/api.go`에서 `auth.Authenticate`으로 보호되는 라우트 바깥에 로그인 라우트를 등록합니다. Laravel이 비밀번호 입력 시도 횟수를 제한합니다([limits password attempts](authentication.md#throttling-login-attempts)):
 
 ```go
-route.Post("/tokens", tokens.Store).Middleware(middleware.ThrottlePerMinute(5))
+route.Post("/tokens", tokens.Store)
 ```
 
-<!-- In your `tokens.Store` handler, use `auth.Validate` to check the credentials without starting a session. The app should also send a name the user will recognize on their settings page, such as "Taylor's iPhone": -->
-`tokens.Store` 핸들러에서 `auth.Validate`를 사용하여 세션을 시작하지 않고 자격 증명을 확인합니다. 앱은 "Taylor's iPhone"과 같이 사용자가 설정 페이지에서 알아볼 수 있는 이름도 전송해야 합니다:
+<!-- The app should also send a name the user will recognize on their settings page, such as "Taylor's iPhone". -->
+앱은 "Taylor's iPhone"처럼 사용자가 설정 페이지에서 알아볼 수 있는 이름도 전송해야 합니다.
+
+<!-- Because `auth.Validate` only checks the email address and password, include an optional `Code` field when your application supports [two-factor authentication](two-factor-authentication.md). If the user has enabled two-factor authentication and the request didn't include a code, respond with `{"two_factor": true}` so the app can prompt for an authenticator or recovery code and re-submit the request with `code`, which you verify using `auth.VerifyTwoFactor(r, user, form.Code)`: -->
+`auth.Validate`는 이메일 주소와 비밀번호만 확인하므로 애플리케이션이 [two-factor authentication](two-factor-authentication.md) 기능을 지원하는 경우 선택 사항인 `Code` 필드를 포함합니다. 사용자가 2단계 인증을 활성화했고 요청에 코드가 포함되지 않았다면 `{"two_factor": true}`로 응답하여 앱이 인증기 코드 또는 복구 코드를 요청하고 `code`를 포함하여 요청을 다시 제출할 수 있도록 합니다. 코드는 `auth.VerifyTwoFactor(r, user, form.Code)`를 사용하여 검증합니다:
 
 ```go
 type Login struct {
-	Email      string `json:"email"`
+	Email      string `json:"email" transform:"lowercase"`
 	Password   string `json:"password"`
 	DeviceName string `json:"device_name"`
+	Code       string `json:"code"`
 }
 
 func (f *Login) Rules() validation.Rules {
@@ -410,6 +417,16 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("email", "These credentials do not match our records.")
 	}
 
+	if auth.HasTwoFactor(user) {
+		if form.Code == "" {
+			return web.JSON(map[string]bool{"two_factor": true})
+		}
+
+		if _, err := auth.VerifyTwoFactor(r, user, form.Code); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	token, err := auth.CreateToken(r, user, form.DeviceName)
 	if err != nil {
 		return web.Fail(err)
@@ -419,8 +436,8 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- If the credentials are incorrect, Laravel returns a `422` response with the validation error. Otherwise, the app should save the token in the device's secure storage and send it as a [bearer token](#protecting-routes) on subsequent requests. -->
-자격 증명이 올바르지 않으면 Laravel은 유효성 검증 오류와 함께 `422` 응답을 반환합니다. 그렇지 않으면 앱은 기기의 보안 저장소에 토큰을 저장하고 이후 요청에서 [bearer token](#protecting-routes)으로 전송해야 합니다.
+<!-- `auth.VerifyTwoFactor` checks both authenticator and recovery codes, marks the code as used, and enforces the same five-attempts-per-minute limit as web challenges. Invalid credentials or codes return a `422` validation error, and too many attempts return a `429`. Once the app receives a token, save it in the device's secure storage and send it as a [bearer token](#protecting-routes) on subsequent requests. -->
+`auth.VerifyTwoFactor`는 인증기 코드와 복구 코드를 모두 확인하고, 코드를 사용된 것으로 표시하며, 웹 인증과 동일하게 분당 다섯 번의 시도 제한을 적용합니다. 자격 증명이나 코드가 유효하지 않으면 `422` 유효성 검증 오류를 반환하고, 시도 횟수가 너무 많으면 `429`를 반환합니다. 앱이 토큰을 받으면 기기의 보안 저장소에 저장하고 이후 요청에서 [bearer token](#protecting-routes)으로 전송합니다.
 
 <a name="logging-out"></a>
 <!-- ### Logging out -->

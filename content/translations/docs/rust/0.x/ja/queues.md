@@ -277,7 +277,7 @@ laravel-rust = { version = "0.1", features = ["database-postgres", "sqs"] }
 <!--
 | Variable | Description | Default |
 | --- | --- | --- |
-| `AWS_DEFAULT_REGION` | The AWS region | The region resolved by the AWS SDK (for example, `AWS_REGION`) |
+| `SQS_REGION` | The AWS region for your queues | `AWS_DEFAULT_REGION`, then the region the AWS SDK finds (for example, `AWS_REGION`) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS credentials | Credentials resolved by the AWS SDK, such as a container's IAM role |
 | `SQS_PREFIX` | Base URL for your queues (`https://sqs.us-east-1.amazonaws.com/123456789012`) | Look up each queue's URL by name |
 | `SQS_SUFFIX` | Suffix appended to every queue name (like `-production`) | None |
@@ -287,13 +287,13 @@ laravel-rust = { version = "0.1", features = ["database-postgres", "sqs"] }
 -->
 | 変数 | 説明 | デフォルト |
 | --- | --- | --- |
-| `AWS_DEFAULT_REGION` | AWS リージョン | AWS SDK によって解決されるリージョン（例：`AWS_REGION`） |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS 認証情報 | コンテナの IAM ロールなど、AWS SDK によって解決される認証情報 |
-| `SQS_PREFIX` | キューのベースURL（`https://sqs.us-east-1.amazonaws.com/123456789012`） | 名前で各キューのURLを検索 |
-| `SQS_SUFFIX` | すべてのキュー名に付加される接尾辞（`-production` など） | なし |
+| `SQS_REGION` | キューの AWS リージョン | `AWS_DEFAULT_REGION`、次に AWS SDK が検出したリージョン（例：`AWS_REGION`） |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS 認証情報 | コンテナの IAM ロールなど、AWS SDK によって解決された認証情報 |
+| `SQS_PREFIX` | キューのベース URL（`https://sqs.us-east-1.amazonaws.com/123456789012`） | 各キューの URL を名前で検索 |
+| `SQS_SUFFIX` | すべてのキュー名に追加するサフィックス（`-production` など） | なし |
 | `SQS_QUEUE` | 接続のデフォルトキュー | `default` |
-| `AWS_ENDPOINT_URL_SQS` | カスタム SQS エンドポイント（例：ローカルエミュレーター） | 対象リージョンの AWS エンドポイント |
-| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | SQS の制限を超えるペイロードをキャッシュストアに保存します | オフ、デフォルトのキャッシュストアを使用 |
+| `AWS_ENDPOINT_URL_SQS` | カスタム SQS エンドポイント（ローカルエミュレータなど） | そのリージョンの AWS エンドポイント |
+| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | SQS の制限を超えるペイロードをキャッシュストアに保存 | オフ、デフォルトのキャッシュストアを使用 |
 
 <!-- Each queue name maps directly to an SQS queue. With the prefix and suffix above, the `emails` queue resolves to `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production`. Because Laravel does not create SQS queues automatically, create them in AWS first. To enable long polling so idle workers wait for new jobs efficiently, configure each queue's receive message wait time in AWS up to 20 seconds. -->
 各キュー名は SQS キューに直接対応します。上記のプレフィックスとサフィックスを使用すると、`emails` キューは `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production` に解決されます。Laravel は SQS キューを自動的に作成しないため、事前に AWS で作成してください。ロングポーリングを有効にして、待機中のワーカーが新しいジョブを効率的に待てるようにするには、AWS で各キューのメッセージ受信待機時間を最大 20 秒に設定してください。

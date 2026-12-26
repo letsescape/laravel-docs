@@ -170,7 +170,7 @@ use laravel::config::{self, Env};
 fn database(env: &Env) -> Database {
     let mut database = Database::from_env(env);
 
-    let postgres = ConnectionConfig::new(env.string("DATABASE_URL"))
+    let postgres = ConnectionConfig::new(env.require::<String>("DATABASE_URL"))
         .initialize("SET search_path TO app, public");
 
     database.add_connection("postgres", postgres);

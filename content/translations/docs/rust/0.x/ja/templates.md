@@ -619,6 +619,27 @@ Paid: {{ totals.paid }}
 <!-- While Vite's dev server is running in debug mode, the browser also reloads automatically when your Rust application restarts with new code. -->
 Vite 開発サーバーのデバッグモードでは、Rust アプリが新しいコードで再起動するとブラウザーも自動更新します。
 
+<a name="serving-assets-from-a-cdn"></a>
+<!-- #### Serving assets from a CDN -->
+#### Serving assets from a CDN
+
+<!-- To serve your Vite build from a CDN, set `ASSET_URL` both where you run `npm run build` and where your application runs: -->
+Vite のビルドを CDN から配信するには、`npm run build` を実行する場所とアプリケーションが実行される場所の両方で `ASSET_URL` を設定します。
+
+```ini
+ASSET_URL=https://cdn.example.com
+```
+
+<!-- Then upload `public/build` to the CDN as `/build`, and keep the manifest on your server too. Your pages load each file from the CDN: -->
+次に、`public/build` を `/build` として CDN にアップロードし、マニフェストもサーバに保持します。ページは各ファイルを CDN から読み込みます。
+
+```text
+https://cdn.example.com/build/assets/app-4f2a.js
+```
+
+<!-- The CDN must allow cross-origin requests from your application, or browsers won't run your scripts. -->
+CDN でアプリケーションからのクロスオリジンリクエストを許可する必要があります。許可しないと、ブラウザはスクリプトを実行しません。
+
 <a name="content-security-policy-nonces"></a>
 <!-- #### Content Security Policy nonces -->
 #### Content Security Policy nonces

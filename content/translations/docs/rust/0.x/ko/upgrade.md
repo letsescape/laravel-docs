@@ -9,6 +9,176 @@
 
 ---
 
+<a name="v0-6-0"></a>
+<!-- ## v0.6.0 -->
+## v0.6.0
+
+<!-- ### Breaking API changes -->
+### Breaking API changes
+
+<!-- #### Some table names and route parameters have changed -->
+#### Some table names and route parameters have changed
+
+<!-- Laravel has new rules for forming English plurals and singulars. Most names stay the same, but a few models now read from a different table by default, and a few [resource routes](routing.md#resource-routes) have a different parameter name. Your code still compiles, so check these names before you deploy: -->
+Laravel에 영어 단수형과 복수형을 만드는 새로운 규칙이 적용되었습니다. 대부분의 이름은 그대로 유지되지만, 일부 모델은 이제 기본적으로 다른 테이블에서 데이터를 읽고 일부 [resource routes](routing.md#resource-routes)의 파라미터 이름이 달라졌습니다. 코드는 여전히 컴파일되므로 배포하기 전에 이 이름들을 확인하세요:
+
+<!--
+| Model | Table before | Table after |
+| --- | --- | --- |
+| `Feedback` | `feedbacks` | `feedback` |
+| `Medium` | `mediums` | `media` |
+| `Schema` | `schemata` | `schemas` |
+| `CameraLens` | `camera_lens` | `camera_lenses` |
+| `Travel` | `travels` | `travel` |
+| `Energy` | `energy` | `energies` |
+-->
+| 모델 | 변경 전 테이블 | 변경 후 테이블 |
+| --- | --- | --- |
+| `Feedback` | `feedbacks` | `feedback` |
+| `Medium` | `mediums` | `media` |
+| `Schema` | `schemata` | `schemas` |
+| `CameraLens` | `camera_lens` | `camera_lenses` |
+| `Travel` | `travels` | `travel` |
+| `Energy` | `energy` | `energies` |
+
+<!--
+| Resource | Parameter before | Parameter after |
+| --- | --- | --- |
+| `caches` | `{cach}` | `{cache}` |
+| `media` | `{media}` | `{medium}` |
+| `data` | `{datum}` | `{data}` |
+| `lenses` | `{lense}` | `{lens}` |
+-->
+| 리소스 | 변경 전 파라미터 | 변경 후 파라미터 |
+| --- | --- | --- |
+| `caches` | `{cach}` | `{cache}` |
+| `media` | `{media}` | `{medium}` |
+| `data` | `{datum}` | `{data}` |
+| `lenses` | `{lense}` | `{lens}` |
+
+<!-- These are examples, so also check your other models whose names are uncountable or irregular. If a table name changed, keep the existing table by naming it on the model: -->
+이는 예시이므로 이름이 불가산 명사이거나 불규칙한 다른 모델도 확인하세요. 테이블 이름이 변경된 경우 모델에 테이블 이름을 지정하여 기존 테이블을 유지하세요:
+
+```rust
+#[model(table = "feedbacks")]
+pub struct Feedback {
+    pub id: i64,
+    pub message: String,
+}
+```
+
+<!-- The `constrained` method in migrations follows the same rules. If a migration calls `table.foreign_id("feedback_id").constrained()`, name the table with `table.foreign_id("feedback_id").references("feedbacks")` instead. The `plural` and `singular` string helpers also return the new spellings. -->
+마이그레이션의 `constrained` 메서드에도 동일한 규칙이 적용됩니다. 마이그레이션에서 `table.foreign_id("feedback_id").constrained()`을 호출한다면 대신 `table.foreign_id("feedback_id").references("feedbacks")`로 테이블 이름을 지정하세요. `plural` 및 `singular` 문자열 헬퍼도 새로운 표기를 반환합니다.
+
+<!-- **What to search for:** `#[model]` structs without a `table` option, `.constrained()`, `resource!`, `.plural()`, and `.singular()` across `src/` and `database/`. -->
+**검색 대상:** `src/` 및 `database/` 전체에서 `table` 옵션이 없는 `#[model]` 구조체, `.constrained()`, `resource!`, `.plural()`, `.singular()`.
+
+<!-- #### `isolation_lock_expires_at` is now `isolated_for` -->
+#### `isolation_lock_expires_at` is now `isolated_for`
+
+<!-- If a command struct defines `isolation_lock_expires_at` to choose when its [isolation lock](console.md#isolatable-commands) expires, rename the method to `isolated_for`. Its return type hasn't changed. Laravel ignores a method with the old name, so the lock would expire after the default of one hour. -->
+명령어 구조체에서 [isolation lock](console.md#isolatable-commands)이 만료되는 시점을 지정하기 위해 `isolation_lock_expires_at`을 정의한다면 메서드 이름을 `isolated_for`로 변경하세요. 반환 타입은 변경되지 않았습니다. Laravel은 이전 이름의 메서드를 무시하므로 락은 기본값인 한 시간 후에 만료됩니다.
+
+<!-- **What to search for:** `isolation_lock_expires_at` across `src/`. -->
+**검색 대상:** `src/` 전체에서 `isolation_lock_expires_at`.
+
+<!-- #### `RelationCount` is now `RelationAggregate<u64>` -->
+#### `RelationCount` is now `RelationAggregate<u64>`
+
+<!-- `User::posts.count()` and `count_where` now return `laravel::model::RelationAggregate<u64>` instead of `laravel::model::RelationCount`. Calls such as `User::posts.count().ge(3)` don't change. If you name the type, such as in a function signature, replace it. -->
+이제 `User::posts.count()`과 `count_where`는 `laravel::model::RelationCount` 대신 `laravel::model::RelationAggregate<u64>`를 반환합니다. `User::posts.count().ge(3)`와 같은 호출은 변경되지 않습니다. 함수 시그니처 등에서 타입을 명시했다면 교체하세요.
+
+<!-- **What to search for:** `RelationCount` across `src/`. -->
+**검색 대상:** `src/` 전체에서 `RelationCount`.
+
+<!-- #### Configuration structs have new fields -->
+#### Configuration structs have new fields
+
+<!-- A struct literal that lists every field of these types no longer compiles. Add the new fields, or fill the fields you don't set from `from_env`, as in `..S3Disk::from_env(env)`: -->
+이 타입들의 모든 필드를 나열하는 구조체 리터럴은 더 이상 컴파일되지 않습니다. 새 필드를 추가하거나 `..S3Disk::from_env(env)`처럼 설정하지 않은 필드를 `from_env`의 값으로 채우세요:
+
+<!--
+| Type | New fields |
+| --- | --- |
+| `laravel::config::filesystems::S3Disk` | `server_side_encryption`, `kms_key_id`, `bucket_key_enabled`, `storage_class` |
+| `laravel::config::mail::Mail` | `tries`, `backoff` |
+| `laravel::config::ai::Anthropic` | `headers` |
+| `laravel::config::cloud::Cloud` | `error_monitoring`, `command_uuid` |
+-->
+| 타입 | 새 필드 |
+| --- | --- |
+| `laravel::config::filesystems::S3Disk` | `server_side_encryption`, `kms_key_id`, `bucket_key_enabled`, `storage_class` |
+| `laravel::config::mail::Mail` | `tries`, `backoff` |
+| `laravel::config::ai::Anthropic` | `headers` |
+| `laravel::config::cloud::Cloud` | `error_monitoring`, `command_uuid` |
+
+<!-- **What to search for:** `S3Disk {`, `Mail {`, `Anthropic {`, and `Cloud {` across `src/` and `tests/`. -->
+**검색 대상:** `src/`와 `tests/` 전체에서 `S3Disk {`, `Mail {`, `Anthropic {`, `Cloud {`를 검색합니다.
+
+<!-- #### AI SDK types have new fields -->
+#### AI SDK types have new fields
+
+<!-- If you build or destructure these types yourself, such as in a custom AI provider, add the new field: -->
+커스텀 AI 프로바이더 등에서 이러한 타입을 직접 생성하거나 구조 분해하는 경우, 새 필드를 추가합니다:
+
+<!--
+| Type | New field | Value to use |
+| --- | --- | --- |
+| `Step`, `StepResponse` | `raw_usage` | `serde_json::Value::Null` |
+| `ProviderError` | `usage` | `None` |
+| `Event::StreamStart` | `conversation_id` | `None` |
+-->
+| 타입 | 새 필드 | 사용할 값 |
+| --- | --- | --- |
+| `Step`, `StepResponse` | `raw_usage` | `serde_json::Value::Null` |
+| `ProviderError` | `usage` | `None` |
+| `Event::StreamStart` | `conversation_id` | `None` |
+
+<!-- When you match on `Event::StreamStart`, you may end the pattern with `..` instead. -->
+`Event::StreamStart`을 매칭할 때 대신 패턴을 `..`로 끝낼 수 있습니다.
+
+<!-- **What to search for:** `StepResponse {`, `Step {`, `ProviderError {`, and `StreamStart {` across `src/` and `tests/`. -->
+**검색할 항목:** `src/`와 `tests/` 전체에서 `StepResponse {`, `Step {`, `ProviderError {`, `StreamStart {`을 검색합니다.
+
+<!-- #### `#[derive(Authenticatable)]` uses two more names -->
+#### `#[derive(Authenticatable)]` uses two more names
+
+<!-- The derive now adds a `token_can` method to your user type for checking [token scopes](api-authentication.md#checking-scopes). If your user already has a method with that name, rename yours. -->
+이제 derive는 [token scopes](api-authentication.md#checking-scopes)를 확인하기 위해 사용자 타입에 `token_can` 메서드를 추가합니다. 사용자 타입에 이미 같은 이름의 메서드가 있다면 해당 메서드의 이름을 변경하세요.
+
+<!-- The derive also treats a field named `two_factor` as the user's [two-factor credentials](two-factor-authentication.md#setting-up). If you have a field with that name for something else, rename the field and keep its column with `#[column("two_factor")]`. -->
+derive는 또한 `two_factor`이라는 이름의 필드를 사용자의 [two-factor credentials](two-factor-authentication.md#setting-up)로 취급합니다. 같은 이름의 필드를 다른 용도로 사용하고 있다면 필드 이름을 변경하고 `#[column("two_factor")]`로 기존 컬럼을 유지하세요.
+
+<!-- **What to search for:** `fn token_can` and `two_factor:` in `src/models/`. -->
+**검색할 항목:** `src/models/`에서 `fn token_can`과 `two_factor:`를 검색합니다.
+
+<!-- #### The `distinct` rule needs a list -->
+#### The `distinct` rule needs a list
+
+<!-- `#[validate(distinct)]` on a field that holds one value, such as a `String`, is now a compile error. Earlier versions compiled it, but every request failed validation. To check one field across the items of a list, name that field on the list, as in `#[validate(distinct(email))]` on `invitees: Vec<Invitee>`. -->
+이제 `String`과 같이 값 하나를 담는 필드에 `#[validate(distinct)]`을 사용하면 컴파일 오류가 발생합니다. 이전 버전에서는 컴파일되었지만 모든 요청이 유효성 검증에 실패했습니다. 목록의 각 항목에서 한 필드를 검사하려면 `invitees: Vec<Invitee>`에 `#[validate(distinct(email))]`를 사용하는 예처럼 목록에 해당 필드의 이름을 지정하세요.
+
+<!-- **What to search for:** `distinct` in `#[validate]` attributes across `src/`. -->
+**검색할 항목:** `src/` 전체의 `#[validate]` 속성에서 `distinct`를 검색합니다.
+
+---
+
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Login throttling.** `attempt` and `validate` now allow [five attempts per minute](authentication.md#throttling-login-attempts) for each login and client network, even if you don't call `throttle`. If you count attempts yourself with `rate_limit::attempt`, remove that code. To allow a different number, call `throttle` on the attempt. When a login is throttled, JSON clients now receive a `429` response instead of a `422`.
+- **IP address columns.** On PostgreSQL, `table.ip_address(..)` now creates an `inet` column instead of `varchar(45)`. Your existing columns don't change, and `IpAddr` fields read both types. A `String` field can't read an `inet` column, though, so it fails on any database you migrate from scratch, such as your test database. Change the field to `std::net::IpAddr`, or change the migration to `table.string("ip_address").length(45)`.
+- **Upserts on MySQL and MariaDB.** If a row passed to [`upsert`](queries.md#upserts) conflicts with an existing row on a unique index other than the columns you named, the upsert now fails with a unique violation. Earlier versions updated the other row.
+- **Traditional Chinese.** Visitors whose language is `zh_TW` or `zh_HK` no longer see translations from `lang/zh.json`, because `zh` is Simplified Chinese. To translate your application for them, add `lang/zh_Hant.json`.
+-->
+- **로그인 요청 제한.** 이제 `attempt`과 `validate`는 `throttle`을 호출하지 않아도 각 로그인과 클라이언트 네트워크에 대해 [five attempts per minute](authentication.md#throttling-login-attempts)을 허용합니다. `rate_limit::attempt`로 시도 횟수를 직접 세고 있다면 해당 코드를 제거하세요. 다른 횟수를 허용하려면 해당 시도에서 `throttle`을 호출하세요. 로그인이 제한되면 이제 JSON 클라이언트는 `422` 대신 `429` 응답을 받습니다.
+- **IP 주소 컬럼.** PostgreSQL에서 `table.ip_address(..)`은 이제 `varchar(45)` 대신 `inet` 컬럼을 생성합니다. 기존 컬럼은 변경되지 않으며, `IpAddr` 필드는 두 타입을 모두 읽습니다. 하지만 `String` 필드는 `inet` 컬럼을 읽을 수 없으므로 테스트 데이터베이스처럼 처음부터 마이그레이션하는 모든 데이터베이스에서 실패합니다. 필드를 `std::net::IpAddr`로 변경하거나 마이그레이션을 `table.string("ip_address").length(45)`로 변경하세요.
+- **MySQL 및 MariaDB의 upsert.** [`upsert`](queries.md#upserts)에 전달된 행이 지정한 컬럼이 아닌 다른 컬럼의 고유 인덱스에서 기존 행과 충돌하면 이제 upsert가 고유 제약 조건 위반으로 실패합니다. 이전 버전에서는 다른 행을 업데이트했습니다.
+- **중국어 번체.** `zh`는 중국어 간체이므로 언어가 `zh_TW` 또는 `zh_HK`인 방문자에게 더 이상 `lang/zh.json`의 번역이 표시되지 않습니다. 이들을 위해 애플리케이션을 번역하려면 `lang/zh_Hant.json`을 추가하세요.
+
+---
+
 <a name="v0-5-0"></a>
 <!-- ## v0.5.0 -->
 ## v0.5.0

@@ -20,11 +20,14 @@
 - [Logging out](#logging-out)
     - [Logging out the current device](#logging-out-the-current-device)
     - [Logging out other devices](#logging-out-other-devices)
+- [Password confirmation](#password-confirmation)
 - [Changing a password](#changing-a-password)
 - [Stateless authentication](#stateless-authentication)
     - [Fallback guards](#fallback-guards)
     - [Optional authentication](#optional-authentication)
 - [Events](#events)
+    - [Dispatching the `Registered` event](#dispatching-the-registered-event)
+    - [Event payloads and listener behavior](#event-payloads-and-listener-behavior)
 - [Testing](#testing)
 
 <a name="introduction"></a>
@@ -212,17 +215,21 @@ Laravel은 게스트를 로그인 폼으로 리다이렉트하고 비밀번호 �
 | --- | --- | --- |
 | `login` | The login page | [`Authenticate`](#redirecting-guests), for guests |
 | `dashboard`, or else `home` | The logged-in user's home | [`RedirectIfAuthenticated`](#pages-for-guests-only), for logged-in users |
+| `password.confirm` | The form that confirms the user's current password | [`RequirePassword`](#password-confirmation) |
 | `password.reset` | The form that sets a new password | The link in [password reset emails](passwords.md#sending-reset-links) |
+| `two-factor.challenge` | The form that asks for a two-factor code | [`Attempt`](#attempting-a-login) and [`LoginWithTwoFactor`](two-factor-authentication.md#challenging-users-at-login) |
 | `verification.notice` | The page that asks the user to verify their email | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
 | `verification.verify` | The handler that verifies the email | The link in [verification emails](verification.md#sending-verification-links) |
 -->
 | 라우트 이름 | 페이지 | 사용자를 해당 페이지로 보내는 주체 |
 | --- | --- | --- |
-| `login` | 로그인 페이지 | [`Authenticate`](#redirecting-guests), 비로그인 사용자 대상 |
-| `dashboard`, 또는 없으면 `home` | 로그인한 사용자의 홈 | 로그인한 사용자의 경우 [`RedirectIfAuthenticated`](#pages-for-guests-only) |
+| `login` | 로그인 페이지 | [`Authenticate`](#redirecting-guests), 게스트의 경우 |
+| `dashboard`, 또는 `home` | 로그인한 사용자의 홈 | [`RedirectIfAuthenticated`](#pages-for-guests-only), 로그인한 사용자의 경우 |
+| `password.confirm` | 사용자의 현재 비밀번호를 확인하는 양식 | [`RequirePassword`](#password-confirmation) |
 | `password.reset` | 새 비밀번호를 설정하는 양식 | [password reset emails](passwords.md#sending-reset-links)의 링크 |
-| `verification.notice` | 사용자에게 이메일 인증을 요청하는 페이지 | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
-| `verification.verify` | 이메일을 인증하는 핸들러 | [verification emails](verification.md#sending-verification-links)의 링크 |
+| `two-factor.challenge` | 2단계 인증 코드를 요청하는 양식 | [`Attempt`](#attempting-a-login) 및 [`LoginWithTwoFactor`](two-factor-authentication.md#challenging-users-at-login) |
+| `verification.notice` | 사용자에게 이메일 확인을 요청하는 페이지 | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
+| `verification.verify` | 이메일을 확인하는 핸들러 | [verification emails](verification.md#sending-verification-links)의 링크 |
 
 <!-- For example, this route in `routes/web.go` names your login page: -->
 예를 들어 `routes/web.go`의 다음 라우트는 로그인 페이지의 이름을 지정합니다.
@@ -301,8 +308,8 @@ Laravel은 bcrypt로 비밀번호를 해싱합니다. `BCRYPT_ROUNDS`를 높이�
 <!-- ### Throttling login attempts -->
 ### Throttling login attempts
 
-<!-- To limit how often someone can try a password, use `auth.AttemptThrottled` in place of `auth.Attempt`. Pass a [rate limit](rate-limiting.md#limiting-your-own-code) as the last argument. For example, this handler allows five attempts per minute for each email address from the same client network. Laravel counts attempts by IPv4 address or IPv6 `/64` network: -->
-비밀번호를 시도할 수 있는 빈도를 제한하려면 `auth.Attempt` 대신 `auth.AttemptThrottled`을 사용합니다. 마지막 인수로 [rate limit](rate-limiting.md#limiting-your-own-code)를 전달합니다. 예를 들어, 이 핸들러는 동일한 클라이언트 네트워크에서 각 이메일 주소에 대해 분당 다섯 번의 시도를 허용합니다. Laravel은 IPv4 주소 또는 IPv6 `/64` 네트워크별로 시도 횟수를 집계합니다:
+<!-- To slow down password guessing, `auth.Attempt` and `auth.Validate` allow five attempts per minute for each login from the same [client network](middleware.md#trusting-proxies). Laravel counts attempts by IPv4 address or IPv6 `/64` network. To change the limit on your login form, call `auth.AttemptThrottled`: -->
+비밀번호 추측을 늦추기 위해 `auth.Attempt`와 `auth.Validate`는 동일한 [client network](middleware.md#trusting-proxies)에서 각 로그인에 대해 분당 다섯 번의 시도를 허용합니다. Laravel은 IPv4 주소 또는 IPv6 `/64` 네트워크별로 시도 횟수를 집계합니다. 로그인 폼의 제한을 변경하려면 `auth.AttemptThrottled`를 호출합니다:
 
 ```go
 package sessions
@@ -324,7 +331,7 @@ func Store(r *web.Request) *web.Response {
 		form.Email,
 		form.Password,
 		form.Remember,
-		rate.PerMinute(5),
+		rate.PerMinute(3),
 	)
 	if err != nil {
 		return web.Fail(err)
@@ -334,11 +341,14 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Laravel counts each attempt before checking the password and clears the count when the user signs in. The count ignores capitalization, accents, and surrounding spaces in the login, but your user provider receives the login as you passed it. If the user reaches the limit, the next attempt returns a validation error on the login field telling them how many seconds to wait. -->
-Laravel은 비밀번호를 확인하기 전에 각 시도를 집계하고, 사용자가 로그인하면 횟수를 초기화합니다. 횟수를 집계할 때는 로그인 값의 대소문자, 악센트, 앞뒤 공백을 무시하지만, 사용자 프로바이더에는 전달한 그대로의 로그인 값이 전달됩니다. 사용자가 제한에 도달하면 다음 시도에서 로그인 필드에 몇 초를 기다려야 하는지 알려 주는 유효성 검증 오류가 반환됩니다.
+<!-- Laravel counts each attempt before checking the password and clears the count when the password matches. Once the user reaches the limit, Laravel sends them back to the form with a message on the login field telling them how many seconds to wait. JSON clients receive the same message with a `429` status. In this example, the user gets one attempt back every 20 seconds. -->
+Laravel은 비밀번호를 확인하기 전에 각 시도를 집계하고, 비밀번호가 일치하면 집계 횟수를 초기화합니다. 사용자가 제한에 도달하면 Laravel은 몇 초를 기다려야 하는지 알려주는 메시지를 로그인 필드에 표시하고 사용자를 폼으로 돌려보냅니다. JSON 클라이언트는 `429` 상태와 함께 동일한 메시지를 받습니다. 이 예제에서는 사용자에게 20초마다 한 번의 시도 기회가 다시 주어집니다.
 
-<!-- If you'd like to choose your own rate limit key or error message, use `auth.Attempt` with [`rate.Attempt` and `rate.Clear`](rate-limiting.md#clearing-attempts). -->
-속도 제한 키나 오류 메시지를 직접 지정하려면 `auth.Attempt`을 [`rate.Attempt` and `rate.Clear`](rate-limiting.md#clearing-attempts)과 함께 사용합니다.
+<!-- The limit ignores case, accents, and surrounding whitespace in the email address or username. If you run several servers, use a [shared cache](rate-limiting.md#cache-configuration) so they all enforce the same limit. -->
+이 제한은 이메일 주소나 사용자 이름의 대소문자, 악센트, 앞뒤 공백을 구분하지 않습니다. 여러 서버를 운영하는 경우 모두 동일한 제한을 적용하도록 [shared cache](rate-limiting.md#cache-configuration)를 사용합니다.
+
+<!-- If the user has enabled [two-factor authentication](two-factor-authentication.md), Laravel redirects them to your challenge page before signing them in using the same login handler. Two-factor codes have their own rate limit, so starting a new login doesn't give an attacker additional guesses. -->
+사용자가 [two-factor authentication](two-factor-authentication.md)을 활성화한 경우 Laravel은 동일한 로그인 핸들러를 사용해 로그인시키기 전에 사용자를 챌린지 페이지로 리디렉션합니다. 2단계 인증 코드에는 별도의 요청 횟수 제한이 있으므로, 새 로그인을 시작해도 공격자에게 추가 추측 기회가 주어지지 않습니다.
 
 <a name="remembering-users"></a>
 <!-- ### Remembering users -->
@@ -378,8 +388,8 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 <!-- ### Logging in a user you already have -->
 ### Logging in a user you already have
 
-<!-- To log in a user without checking a password, pass them to `auth.Login`. The last argument says whether to remember them. For example, a registration handler may dispatch the [`Registered` event](#events) after creating the account, then log the new user in: -->
-비밀번호를 확인하지 않고 사용자를 로그인시키려면 사용자를 `auth.Login`에 전달합니다. 마지막 인수는 로그인 유지 여부를 지정합니다. 예를 들어, 회원가입 핸들러는 계정을 생성한 후 [`Registered` event](#events)을 디스패치한 다음 새 사용자를 로그인시킬 수 있습니다:
+<!-- If you've just registered a user, you may want to sign them in right away. Pass the user to `auth.Login` to sign them in without asking for a password or a two-factor code. The last argument says whether to remember them. For example, a registration handler may dispatch the [`Registered` event](#events) after creating the account, then log the new user in: -->
+사용자를 방금 등록했다면 바로 로그인시키고 싶을 수 있습니다. `auth.Login`에 사용자를 전달하면 비밀번호나 2단계 인증 코드를 요청하지 않고 로그인시킬 수 있습니다. 마지막 인수는 사용자의 로그인 상태를 기억할지 여부를 지정합니다. 예를 들어 등록 핸들러는 계정을 생성한 후 [`Registered` event](#events)를 디스패치하고 새 사용자를 로그인시킬 수 있습니다:
 
 ```go
 package registrations
@@ -448,11 +458,14 @@ PostgreSQL과 SQLite는 텍스트 비교 시 대소문자를 구분하므로 가
 <!-- ### Handling a failed login yourself -->
 ### Handling a failed login yourself
 
-<!-- If you'd like to decide what a failed login does, call `auth.Validate` and `auth.Login` separately. `Validate` returns the user whose email and password match, without logging them in, or nil. Only `auth.Attempt` and `auth.AttemptThrottled` dispatch the `LoginFailed` event. -->
-로그인 실패 시 수행할 작업을 직접 결정하려면 `auth.Validate`과 `auth.Login`을 별도로 호출합니다. `Validate`는 이메일과 비밀번호가 일치하는 사용자를 로그인시키지 않고 반환하거나 nil을 반환합니다. `LoginFailed` 이벤트는 `auth.Attempt`과 `auth.AttemptThrottled`만 디스패치합니다.
+<!-- If you want to handle a failed login yourself, call `auth.Validate` before logging the user in. `Validate` returns the user if the email and password match, or `nil` if they don't. It doesn't sign the user in. Only `auth.Attempt` and `auth.AttemptThrottled` dispatch the `LoginFailed` event. -->
+로그인 실패를 직접 처리하려면 사용자를 로그인시키기 전에 `auth.Validate`를 호출합니다. `Validate`는 이메일과 비밀번호가 일치하면 사용자를 반환하고, 일치하지 않으면 `nil`을 반환합니다. 이 메서드는 사용자를 로그인시키지 않습니다. `auth.Attempt`와 `auth.AttemptThrottled`만 `LoginFailed` 이벤트를 디스패치합니다.
 
-<!-- For example, say your `users` table has a nullable `suspended_at` column, which your `User` holds in a `SuspendedAt *time.Time` field. This handler, for the `Login` form [above](#attempting-a-login), logs failed attempts and tells suspended users why they can't log in: -->
-예를 들어 `users` 테이블에 널을 허용하는 `suspended_at` 컬럼이 있고, `User`가 이를 `SuspendedAt *time.Time` 필드에 보관한다고 가정하겠습니다. [above](#attempting-a-login)의 `Login` 폼에 대한 다음 핸들러는 실패한 시도를 기록하고 정지된 사용자에게 로그인할 수 없는 이유를 알려줍니다.
+<!-- Since `auth.Login` signs the user in immediately, call `auth.LoginWithTwoFactor` to ask for a code if they've enabled [two-factor authentication](two-factor-authentication.md). -->
+`auth.Login`은 사용자를 즉시 로그인시키므로, 사용자가 [two-factor authentication](two-factor-authentication.md)을 활성화했다면 `auth.LoginWithTwoFactor`을 호출하여 코드를 요청합니다.
+
+<!-- For example, suppose your `users` table has a nullable `suspended_at` column, which your `User` holds in a `SuspendedAt *time.Time` field. This handler for the `Login` form [above](#attempting-a-login) logs failed attempts and informs suspended users why their account is locked: -->
+예를 들어 `users` 테이블에 nullable `suspended_at` 컬럼이 있고, `User`가 이를 `SuspendedAt *time.Time` 필드에 보관한다고 가정해 보겠습니다. [above](#attempting-a-login)의 `Login` 폼을 처리하는 다음 핸들러는 실패한 시도를 로그에 기록하고 정지된 사용자에게 계정이 잠긴 이유를 알려줍니다:
 
 ```go
 import (
@@ -483,7 +496,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("email", "This account has been suspended.")
 	}
 
-	if err := auth.Login(r, user, form.Remember); err != nil {
+	if err := auth.LoginWithTwoFactor(r, user, form.Remember); err != nil {
 		return web.Fail(err)
 	}
 
@@ -703,8 +716,8 @@ if err := auth.LogoutCurrentDevice(r); err != nil {
 <!-- ### Logging out other devices -->
 ### Logging out other devices
 
-<!-- A user who stayed logged in on a shared computer may want to log out there from their own device. To log the user out of their other sessions without logging out the device they're on, confirm their current password and pass it to `auth.UpdatePassword`: -->
-공용 컴퓨터에서 로그인 상태를 유지한 사용자는 자신의 기기에서 그 세션을 로그아웃하고 싶을 수 있습니다. 현재 기기의 로그인은 유지하면서 다른 세션에서 로그아웃시키려면 현재 비밀번호를 확인하고 `auth.UpdatePassword`에 전달하세요.
+<!-- If a user forgets to sign out on a shared computer, they can sign out of their other sessions from the device they're using. Ask for their current password and pass it to `auth.LogoutOtherDevices`: -->
+사용자가 공용 컴퓨터에서 로그아웃하는 것을 잊었다면 현재 사용 중인 기기에서 다른 세션을 로그아웃할 수 있습니다. 사용자에게 현재 비밀번호를 입력하도록 요청하고 이를 `auth.LogoutOtherDevices`에 전달합니다:
 
 ```go
 import (
@@ -719,8 +732,12 @@ type LogoutOtherDevices struct {
 	Password string `json:"password"`
 }
 
+func (LogoutOtherDevices) Authorize(r *web.Request) error {
+	return auth.Authenticated(r)
+}
+
 func (f *LogoutOtherDevices) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Password, rule.Required, auth.CurrentPassword))
+	return validation.For(f, rule.Field(&f.Password, rule.Required))
 }
 
 func LogoutOthers(r *web.Request) *web.Response {
@@ -729,7 +746,7 @@ func LogoutOthers(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.UpdatePassword(r, form.Password); err != nil {
+	if err := auth.LogoutOtherDevices(r, form.Password); err != nil {
 		return web.Fail(err)
 	}
 
@@ -739,11 +756,84 @@ func LogoutOthers(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The [`auth.CurrentPassword`](validation.md#current-password) rule rejects the form when the field doesn't match the logged-in user's password. -->
-[`auth.CurrentPassword`](validation.md#current-password) 규칙은 필드가 로그인한 사용자의 비밀번호와 일치하지 않으면 폼을 거부합니다.
+<!-- If the password is incorrect, Laravel returns a validation error on `password`. Otherwise, Laravel invalidates the user's other sessions and "remember me" cookies. This doesn't revoke [personal access tokens](api-authentication.md). -->
+비밀번호가 올바르지 않으면 Laravel은 `password`에 대한 유효성 검증 오류를 반환합니다. 그렇지 않으면 사용자의 다른 세션과 "remember me" 쿠키를 무효화합니다. 이때 [personal access tokens](api-authentication.md)는 폐기하지 않습니다.
 
-<!-- Under the hood, Laravel stores a signed fingerprint of the user's password hash in each session and "remember me" cookie, and checks it on every request. Bcrypt makes a new random salt each time it hashes a password, so `UpdatePassword` stores a different hash even for the same password. Laravel gives the current device the new fingerprint, so it stays logged in, while every other device's session and "remember me" cookie fails the check on its next request and is logged out. -->
-내부적으로 Laravel은 각 세션과 "자동 로그인" 쿠키에 사용자 비밀번호 해시의 서명된 지문을 저장하고, 요청마다 확인합니다. bcrypt는 해싱할 때마다 새 무작위 솔트를 만들므로 `UpdatePassword`는 같은 비밀번호에도 다른 해시를 저장합니다. Laravel은 현재 기기에 새 지문을 부여하여 로그인을 유지합니다. 다른 모든 기기의 세션과 "자동 로그인" 쿠키는 다음 요청에서 검사에 실패하여 로그아웃됩니다.
+<a name="password-confirmation"></a>
+<!-- ## Password confirmation -->
+## Password confirmation
+
+<!-- While building your application, you may have sensitive actions that require the user to confirm their password before continuing, such as viewing recovery codes, updating billing settings, or deleting their account. To protect those routes, attach `auth.RequirePassword` to them in `routes/web.go`, keeping the confirmation form itself outside that group: -->
+애플리케이션을 개발하다 보면 복구 코드 조회, 결제 설정 변경, 계정 삭제처럼 계속 진행하기 전에 사용자의 비밀번호 확인이 필요한 민감한 작업이 있을 수 있습니다. 이러한 라우트를 보호하려면 `routes/web.go`에서 해당 라우트에 `auth.RequirePassword`를 적용하고, 확인 폼 자체는 해당 그룹 밖에 둡니다:
+
+```go
+route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+	route.Get("/confirm-password", password.Show).Name("password.confirm")
+	route.Post("/confirm-password", password.Confirm).Middleware(middleware.ThrottlePerMinute(5))
+})
+
+route.Get("/settings/security", security.Show).Middleware(auth.RequirePassword{})
+```
+
+<!-- `auth.RequirePassword` sends guests to the login page. If a signed-in user hasn't confirmed their password in the last three hours, Laravel redirects them to the route named `password.confirm`. Requests expecting JSON receive a `423` response instead. -->
+`auth.RequirePassword`는 게스트를 로그인 페이지로 보냅니다. 로그인한 사용자가 지난 세 시간 동안 비밀번호를 확인하지 않았다면 Laravel은 사용자를 `password.confirm`이라는 이름의 라우트로 리디렉션합니다. JSON을 기대하는 요청에는 대신 `423` 응답을 반환합니다.
+
+<!-- In `http/handlers/password/password.go`, display a form with a `password` field. When the user submits it, call `auth.ConfirmPassword` and redirect them to the page they originally requested: -->
+`http/handlers/password/password.go`에서 `password` 필드가 있는 폼을 표시합니다. 사용자가 폼을 제출하면 `auth.ConfirmPassword`를 호출하고 사용자가 원래 요청한 페이지로 리디렉션합니다:
+
+```go
+package password
+
+import (
+	"go.laravel.com/auth"
+	"go.laravel.com/inertia"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+)
+
+func Show(r *web.Request) *web.Response {
+	return inertia.Render("Auth/ConfirmPassword", inertia.Props{})
+}
+
+type ConfirmPassword struct {
+	Password string `json:"password"`
+}
+
+func (ConfirmPassword) Authorize(r *web.Request) error {
+	return auth.Authenticated(r)
+}
+
+func (f *ConfirmPassword) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Password, rule.Required))
+}
+
+func Confirm(r *web.Request) *web.Response {
+	form, err := r.Validate[ConfirmPassword]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := auth.ConfirmPassword(r, form.Password); err != nil {
+		return web.Fail(err)
+	}
+
+	return auth.RedirectIntendedRoute("dashboard")
+}
+```
+
+<!-- If the password is incorrect, Laravel returns a validation error on `password`; otherwise, it remembers the confirmation in the session. To require confirmation more often than the default three hours, pass a duration such as `auth.RequirePassword{Within: 15 * time.Minute}`. -->
+비밀번호가 올바르지 않으면 Laravel은 `password`에 대한 유효성 검증 오류를 반환하고, 올바르면 확인 상태를 세션에 저장합니다. 기본값인 세 시간보다 더 자주 확인을 요구하려면 `auth.RequirePassword{Within: 15 * time.Minute}`과 같이 기간을 전달합니다.
+
+<!-- If the confirmation expires while a user is filling out a form, `auth.RedirectIntended` sends them back to the form when the browser includes a `Referer` from your site, or falls back to the route you provide. Laravel doesn't replay the original form submission, so the user will need to submit the form again. -->
+사용자가 폼을 작성하는 동안 확인 상태가 만료되면, 브라우저가 사이트의 `Referer`를 포함할 경우 `auth.RedirectIntended`는 사용자를 폼으로 돌려보내고, 그렇지 않으면 지정한 라우트로 보냅니다. Laravel은 원래 폼 제출을 재실행하지 않으므로 사용자가 폼을 다시 제출해야 합니다.
+
+<!-- In a test, chain `PasswordConfirmed` onto `ActingAs` to visit a protected route without submitting the confirmation form first: -->
+테스트에서 확인 폼을 먼저 제출하지 않고 보호된 라우트에 접근하려면 `ActingAs`에 `PasswordConfirmed`를 체이닝합니다:
+
+```go
+client.ActingAs(&user).PasswordConfirmed().Get("/settings/security").AssertOK()
+```
 
 <a name="changing-a-password"></a>
 <!-- ## Changing a password -->
@@ -928,40 +1018,85 @@ var All = []laravel.Listener{
 Laravel은 `auth` 패키지에서 다음 이벤트를 제공합니다. 사용자를 포함하는 이벤트에서는 `U`를 사용할 사용자 타입으로 바꿉니다.
 
 <!--
-| Event | When it fires |
+| Event | Dispatched when |
 | --- | --- |
-| `Registered[U]` | Your [registration handler](#logging-in-a-user-you-already-have) dispatches this event after creating the account. |
-| `LoginThrottled` | `AttemptThrottled` blocks an attempt before checking the credentials. |
 | `AttemptingLogin` | `Attempt` or `AttemptThrottled` is about to check the credentials. |
-| `CredentialsValidated[U]` | A login attempt or `Validate` accepts the credentials, before login. |
-| `LoginFailed[U]` | A login attempt fails because the credentials are wrong. `User` is nil if no account matches the login. |
-| `LoggedIn[U]` | A login attempt succeeds, you call `Login`, or a remember cookie logs the user back in. |
-| `UserAuthenticated[U]` | A request loads its user from a session or personal access token, or `Login`, `Attempt`, or `AttemptThrottled` logs a user in. |
-| `LoggedOut[U]` | `Logout` signs the user out. |
-| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice` signs the user out, or a password change on another device invalidates this session. |
-| `OtherDevicesLoggedOut[U]` | `UpdatePassword` signs the user out of their other devices. |
-| `PasswordResetLinkSent[U]` | Laravel queues the reset email or your custom sender succeeds. |
-| `PasswordReset[U]` | `ResetPassword` changes the password using a valid reset token. |
+| `CredentialsValidated[U]` | `Attempt`, `AttemptThrottled`, or `Validate` finds the credentials valid, before the user is logged in. |
+| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice` logs a user out. |
 | `EmailVerified[U]` | `VerifyEmail` verifies a previously unverified address. |
+| `LoggedIn[U]` | `Login`, `LoginWithTwoFactor`, `Attempt`, or `AttemptThrottled` logs a user in, or a "remember me" cookie logs them back in. |
+| `LoggedOut[U]` | `Logout` logs a user out. |
+| `LoginFailed[U]` | `Attempt` or `AttemptThrottled` fails because the credentials are wrong. |
+| `LoginThrottled` | A password check exceeds the login limit. |
+| `OtherDevicesLoggedOut[U]` | `LogoutOtherDevices` or `UpdatePassword` signs the user out on other devices. |
+| `PasswordReset[U]` | `ResetPassword` resets a password using a valid token. |
+| `PasswordResetLinkSent[U]` | Laravel queues the reset email or your custom sender succeeds. |
+| `PasswordUpdated[U]` | `UpdatePassword` changes the password. |
+| `RecoveryCodesGenerated[U]` | Laravel generates recovery codes during setup or replaces the set. |
+| `RecoveryCodeUsed[U]` | A recovery code completes a login. `Remaining` tells you how many codes are left. |
+| `Registered[U]` | Your registration handler dispatches this event after creating an account. |
+| `TwoFactorChallenged[U]` | A login requires a second factor. |
+| `TwoFactorDisabled[U]` | The user removes their authenticator. |
+| `TwoFactorEnabled[U]` | The user confirms two-factor setup. |
+| `TwoFactorFailed[U]` | Laravel rejects an invalid or already used code during login. |
+| `TwoFactorThrottled[U]` | The user exceeds the code attempt limit during login or setup. |
+| `UserAuthenticated[U]` | A request loads its user from a session or personal access token, or `Login`, `Attempt`, or `AttemptThrottled` logs a user in. |
 -->
-| 이벤트 | 발생 시점 |
+| 이벤트 | 디스패치되는 시점 |
 | --- | --- |
-| `Registered[U]` | [registration handler](#logging-in-a-user-you-already-have)가 계정을 생성한 후 이 이벤트를 디스패치합니다. |
-| `LoginThrottled` | `AttemptThrottled`가 인증 정보를 확인하기 전에 시도를 차단합니다. |
-| `AttemptingLogin` | `Attempt` 또는 `AttemptThrottled`가 인증 정보를 확인하려고 합니다. |
-| `CredentialsValidated[U]` | 로그인 시도 또는 `Validate`가 로그인 전에 인증 정보를 수락합니다. |
-| `LoginFailed[U]` | 인증 정보가 잘못되어 로그인 시도가 실패합니다. 로그인 정보와 일치하는 계정이 없으면 `User`는 nil입니다. |
-| `LoggedIn[U]` | 로그인 시도가 성공하거나, `Login`을 호출하거나, 로그인 유지 쿠키가 사용자를 다시 로그인시킵니다. |
-| `UserAuthenticated[U]` | 요청이 세션 또는 개인 액세스 토큰에서 사용자를 로드하거나, `Login`, `Attempt` 또는 `AttemptThrottled`가 사용자를 로그인시킵니다. |
-| `LoggedOut[U]` | `Logout`이 사용자를 로그아웃시킵니다. |
-| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice`가 사용자를 로그아웃시키거나, 다른 기기에서 비밀번호를 변경하여 이 세션이 무효화됩니다. |
-| `OtherDevicesLoggedOut[U]` | `UpdatePassword`가 다른 기기에서 사용자를 로그아웃시킵니다. |
-| `PasswordResetLinkSent[U]` | Laravel이 재설정 이메일을 큐에 추가하거나 사용자 정의 발신자가 성공합니다. |
-| `PasswordReset[U]` | `ResetPassword`가 유효한 재설정 토큰을 사용하여 비밀번호를 변경합니다. |
-| `EmailVerified[U]` | `VerifyEmail`이 이전에 확인되지 않은 주소를 확인합니다. |
+| `AttemptingLogin` | `Attempt` 또는 `AttemptThrottled`가 인증 정보를 확인하기 직전. |
+| `CredentialsValidated[U]` | `Attempt`, `AttemptThrottled` 또는 `Validate`가 인증 정보가 유효하다고 판단한 후 사용자가 로그인하기 전. |
+| `CurrentDeviceLoggedOut[U]` | `LogoutCurrentDevice`이 사용자를 로그아웃할 때. |
+| `EmailVerified[U]` | `VerifyEmail`이 이전에 확인되지 않은 주소를 확인할 때. |
+| `LoggedIn[U]` | `Login`, `LoginWithTwoFactor`, `Attempt` 또는 `AttemptThrottled`가 사용자를 로그인시키거나, "remember me" 쿠키로 사용자가 다시 로그인될 때. |
+| `LoggedOut[U]` | `Logout`이 사용자를 로그아웃할 때. |
+| `LoginFailed[U]` | 인증 정보가 잘못되어 `Attempt` 또는 `AttemptThrottled`가 실패할 때. |
+| `LoginThrottled` | 비밀번호 확인이 로그인 제한을 초과할 때. |
+| `OtherDevicesLoggedOut[U]` | `LogoutOtherDevices` 또는 `UpdatePassword`가 다른 기기에서 사용자를 로그아웃할 때. |
+| `PasswordReset[U]` | `ResetPassword`가 유효한 토큰을 사용해 비밀번호를 재설정할 때. |
+| `PasswordResetLinkSent[U]` | Laravel이 재설정 이메일을 큐에 넣거나 사용자 정의 발신자가 성공할 때. |
+| `PasswordUpdated[U]` | `UpdatePassword`가 비밀번호를 변경할 때. |
+| `RecoveryCodesGenerated[U]` | Laravel이 설정 중에 복구 코드를 생성하거나 코드 세트를 교체할 때. |
+| `RecoveryCodeUsed[U]` | 복구 코드로 로그인을 완료할 때. `Remaining`은 남은 코드 수를 알려줍니다. |
+| `Registered[U]` | 등록 핸들러가 계정을 생성한 후 이 이벤트를 디스패치할 때. |
+| `TwoFactorChallenged[U]` | 로그인에 두 번째 인증 요소가 필요할 때. |
+| `TwoFactorDisabled[U]` | 사용자가 인증기를 제거할 때. |
+| `TwoFactorEnabled[U]` | 사용자가 2단계 인증 설정을 확인할 때. |
+| `TwoFactorFailed[U]` | Laravel이 로그인 중 유효하지 않거나 이미 사용한 코드를 거부할 때. |
+| `TwoFactorThrottled[U]` | 사용자가 로그인 또는 설정 중 코드 시도 제한을 초과할 때. |
+| `UserAuthenticated[U]` | 요청이 세션 또는 개인 액세스 토큰에서 사용자를 불러오거나, `Login`, `Attempt` 또는 `AttemptThrottled`가 사용자를 로그인시킬 때. |
 
-<!-- When Laravel dispatches an authentication event automatically, it reports listener errors and panics without interrupting authentication. Events you dispatch yourself, such as `Registered`, follow the usual [error handling rules](events.md#failures). -->
-Laravel이 인증 이벤트를 자동으로 디스패치할 때는 인증을 중단하지 않고 리스너 오류와 패닉을 보고합니다. `Registered`처럼 직접 디스패치하는 이벤트는 일반적인 [error handling rules](events.md#failures)을 따릅니다.
+<a name="dispatching-the-registered-event"></a>
+<!-- ### Dispatching the `Registered` event -->
+### Dispatching the `Registered` event
+
+<!-- Your application decides when a user has registered. In your [sign-up handler](#logging-in-a-user-you-already-have), dispatch `Registered` after creating the user and before calling `auth.Login`. Unlike events Laravel dispatches during authentication, errors from listeners on events you [dispatch yourself](events.md) are returned to your handler: -->
+사용자 등록 시점은 애플리케이션에서 결정합니다. [sign-up handler](#logging-in-a-user-you-already-have)에서 사용자를 생성한 후 `auth.Login`을 호출하기 전에 `Registered`를 디스패치합니다. Laravel이 인증 중에 디스패치하는 이벤트와 달리, 직접 디스패치하는([dispatch yourself](events.md)) 이벤트의 리스너에서 발생한 오류는 핸들러에 반환됩니다:
+
+```go
+if err := event.Dispatch(r, auth.Registered[models.User]{User: user}); err != nil {
+	return web.Fail(err)
+}
+```
+
+<a name="event-payloads-and-listener-behavior"></a>
+<!-- ### Event payloads and listener behavior -->
+### Event payloads and listener behavior
+
+<!-- For login and security audit listeners, several events carry additional fields alongside the user: -->
+로그인 및 보안 감사 리스너를 위해 일부 이벤트는 사용자와 함께 추가 필드를 전달합니다:
+
+<!--
+- `LoggedIn` includes `e.Remember`, which is `true` both when a user checks "remember me" at login and when a remember cookie signs them back in. To tell those cases apart, check [`auth.ViaRemember`](#remembering-users) on the request. When a user has [two-factor authentication](two-factor-authentication.md) enabled, `CredentialsValidated` fires after their password matches, so wait for `LoggedIn` before recording a completed sign-in.
+- `AttemptingLogin`, `LoginFailed`, and `LoginThrottled` include `e.Login` (the email address or username submitted, never the password). `LoginFailed` also includes `e.User` (`nil` if no matching user was found), and a throttled attempt fires `LoginThrottled` with `e.IP` and `e.RetryAfter` instead of `AttemptingLogin` and `LoginFailed`.
+- `TwoFactorThrottled` includes `e.User` and `e.RetryAfter`, which tells you how long the user must wait before trying again. Laravel doesn't check the code or dispatch `TwoFactorFailed` when it throttles an attempt.
+-->
+- `LoggedIn`에는 `e.Remember`가 포함됩니다. 이 값은 사용자가 로그인할 때 "remember me"를 선택한 경우와 로그인 유지 쿠키를 통해 다시 로그인한 경우 모두 `true`입니다. 두 경우를 구분하려면 요청에서 [`auth.ViaRemember`](#remembering-users)를 확인합니다. 사용자가 [two-factor authentication](two-factor-authentication.md)을 활성화한 경우, `CredentialsValidated`는 비밀번호가 일치한 후 발생하므로 로그인이 완료되었다고 기록하기 전에 `LoggedIn`를 기다립니다.
+- `AttemptingLogin`, `LoginFailed`, `LoginThrottled`에는 `e.Login`이 포함됩니다. 이 값은 제출된 이메일 주소 또는 사용자 이름이며 비밀번호는 절대 포함하지 않습니다. `LoginFailed`에는 `e.User`도 포함되며, 일치하는 사용자를 찾지 못한 경우 이 값은 `nil`입니다. 시도가 제한되면 `AttemptingLogin`와 `LoginFailed` 대신 `e.IP`와 `e.RetryAfter`을 포함한 `LoginThrottled`가 발생합니다.
+- `TwoFactorThrottled`에는 `e.User`와 `e.RetryAfter`가 포함됩니다. 후자는 사용자가 다시 시도하기 전에 얼마나 기다려야 하는지 알려줍니다. Laravel은 시도를 제한할 때 코드를 확인하거나 `TwoFactorFailed`를 디스패치하지 않습니다.
+
+<!-- Laravel [reports](errors.md#reporting-errors) listener errors without interrupting authentication, even when listeners run [after a transaction commits](events.md#database-transactions), and discards pending events if the transaction rolls back. Authenticating a user with a [request guard](#stateless-authentication) or `ActingAs` in a test doesn't dispatch login events. -->
+Laravel은 리스너가 트랜잭션 커밋 후에 실행되는([after a transaction commits](events.md#database-transactions)) 경우에도 인증을 중단하지 않고 리스너 오류를 보고하며([reports](errors.md#reporting-errors)), 트랜잭션이 롤백되면 대기 중인 이벤트를 버립니다. 테스트에서 [request guard](#stateless-authentication) 또는 `ActingAs`로 사용자를 인증할 때는 로그인 이벤트가 디스패치되지 않습니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -1018,3 +1153,15 @@ func TestUsersCanLogIn(t *testing.T) {
 -->
 > [!NOTE]
 > 인증 어설션은 세션을 읽으며, `ActingAs`은 세션 없이 사용자를 로그인시킵니다. `ActingAs`을 사용해 보낸 요청은 핸들러가 사용자를 로그인시키지 않는 한 이러한 어설션에서 게스트로 간주됩니다.
+
+<!-- To test a route protected by [`auth.RequirePassword`](#password-confirmation) without submitting the confirmation form first, chain `PasswordConfirmed` onto `ActingAs`: -->
+확인 폼을 먼저 제출하지 않고 [`auth.RequirePassword`](#password-confirmation)로 보호된 라우트를 테스트하려면 `ActingAs`에 `PasswordConfirmed`을 체이닝합니다:
+
+```go
+func TestUsersCanViewSecuritySettings(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.ActingAs(&user).PasswordConfirmed().Get("/settings/security").AssertOK()
+}
+```

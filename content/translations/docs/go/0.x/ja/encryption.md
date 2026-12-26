@@ -310,15 +310,15 @@ func SyncRepositories(r *web.Request) *web.Response {
 <!-- ### Lists and structs -->
 ### Lists and structs
 
-<!-- To encrypt a list or a map, declare the field as an `Encrypted` of a slice or a map, such as `crypt.Encrypted[[]string]` or `crypt.Encrypted[map[string]string]`, and Laravel encrypts its JSON. This field holds a user's two-factor recovery codes: -->
-リストやマップを暗号化するには、`crypt.Encrypted[[]string]` または `crypt.Encrypted[map[string]string]` のように、スライスやマップの `Encrypted` としてフィールドを宣言してください。Laravel がその JSON を暗号化します。このフィールドはユーザーの二要素認証のリカバリコードを保持します:
+<!-- To encrypt a list or a map, declare the field as an `Encrypted` of a slice or a map, such as `crypt.Encrypted[[]string]` or `crypt.Encrypted[map[string]string]`, and Laravel encrypts its JSON. For example, your `User` model might store a list of emergency phone numbers: -->
+リストまたはマップを暗号化するには、`crypt.Encrypted[[]string]`や`crypt.Encrypted[map[string]string]`のように、スライスまたはマップの`Encrypted`としてフィールドを宣言します。LaravelがそのJSONを暗号化します。たとえば、`User`モデルに緊急連絡先の電話番号のリストを保存できます。
 
 ```go
-RecoveryCodes *crypt.Encrypted[[]string] `json:"-"`
+EmergencyNumbers *crypt.Encrypted[[]string] `json:"-"`
 ```
 
-<!-- A create or an update takes the plain slice, as in `db.Values{"recovery_codes": codes}`, and the loaded field holds it in `Value`, so `len(user.RecoveryCodes.Value)` counts the codes. -->
-作成や更新には `db.Values{"recovery_codes": codes}` のように平文のスライスを渡し、読み込んだフィールドはそれを `Value` に保持します。そのため、`len(user.RecoveryCodes.Value)` でコード数を数えられます。
+<!-- A create or an update takes the plain slice, as in `db.Values{"emergency_numbers": numbers}`, and the loaded field holds it in `Value`, so `len(user.EmergencyNumbers.Value)` counts the numbers. -->
+作成または更新時には、`db.Values{"emergency_numbers": numbers}`のように通常のスライスを渡します。読み込まれたフィールドはそのスライスを`Value`に保持するため、`len(user.EmergencyNumbers.Value)`で電話番号の数を取得できます。
 
 <!-- To encrypt a struct of your own, give its fields `json` tags, as you would for a JSON column. Here, a project stores the URL and signing secret of a webhook it calls after each deployment: -->
 独自の構造体を暗号化するには、JSON カラムと同じようにフィールドに `json` タグを付けてください。この例では、プロジェクトがデプロイ後に呼び出す Webhook の URL と署名用の秘密値を保存します:

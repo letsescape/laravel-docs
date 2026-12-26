@@ -56,7 +56,6 @@ The `resources` directory holds your frontend's source, which Vite builds into `
 | `resources/js/pages/` | Your [Inertia](inertia.md) page components. A handler renders one by name, so `inertia.Render("Welcome", ...)` renders `Welcome.tsx`. `Error.tsx` renders your application's [error pages](inertia.md#error-pages). |
 | `resources/views/app.html` | The [root view](inertia.md#the-root-view), the HTML document that every page renders in. Your other [views](views.md) live in `resources/views` too. |
 | `resources/css/app.css` | Your styles, which import Tailwind. |
-| `resources/images/` | Images your pages import. Vite bundles them with your other assets. |
 | `resources/resources.go` | The `Views` variable, which embeds `resources/views` in your binary, so you deploy a single file. |
 
 <a name="the-storage-directory"></a>
@@ -66,7 +65,7 @@ The `storage` directory holds the files your application writes, and Git ignores
 
 In production, you'll usually store uploads in object storage instead, so every server sees the same files and they survive a redeploy. [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) works out of the box with nothing to install, and you can also use any [S3-compatible disk](filesystem.md#s3-compatible-disks) by filling in the `AWS_*` variables in your `.env` file.
 
-`storage/logs/` holds the files of the `daily` [log channel](logging.md#channels). New applications log to standard error and also write warnings and errors to a file for each day here.
+`storage/logs/` holds the files of the `daily` [log channel](logging.md#channels). New applications log only to standard error, so this directory stays empty until you add `daily` to `LOG_CHANNEL` in your `.env` file.
 
 <a name="the-tests-directory"></a>
 ### The `tests` directory

@@ -172,7 +172,7 @@ Make the email field read-only, with `autocomplete="username"`, so a password ma
 <a name="logging-the-user-in-after-a-reset"></a>
 ### Logging the user in after a reset
 
-`ResetPassword` doesn't log the user in. To log them in instead of sending them to the login page, pass the user that `ResetPassword` returns to `auth.Login`:
+`ResetPassword` doesn't log the user in. To log them in instead of sending them to the login page, pass the user that `ResetPassword` returns to `auth.LoginWithTwoFactor` so users who have enabled [two-factor authentication](two-factor-authentication.md) still need to enter a code:
 
 ```go
 func ResetPassword(r *web.Request) *web.Response {
@@ -186,7 +186,7 @@ func ResetPassword(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.Login(r, user, false); err != nil {
+	if err := auth.LoginWithTwoFactor(r, user, false); err != nil {
 		return web.Fail(err)
 	}
 

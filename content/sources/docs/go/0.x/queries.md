@@ -23,6 +23,8 @@
 - [Inserts](#inserts)
     - [Upserts](#upserts)
 - [Updates](#updates)
+    - [Update or insert](#update-or-insert)
+    - [Updating from another source](#updating-from-another-source)
 - [Deletes](#deletes)
 - [Connections and transactions](#connections-and-transactions)
     - [Pessimistic locking](#pessimistic-locking)
@@ -874,6 +876,9 @@ inserted, err := db.Table("users").InsertOrIgnore(ctx,
 )
 ```
 
+> [!WARNING]
+> `InsertOrIgnore` may also hide errors other than duplicates. For example, MySQL and MariaDB may shorten a string that's too long for its column and insert the row anyway. Use `Insert` when invalid data must return an error.
+
 To insert rows directly from the results of another query, use `InsertUsing`. It fills the columns you name in the same order as the subquery's selected columns, and returns how many rows it inserted:
 
 ```go
@@ -935,6 +940,11 @@ To update a single field inside a JSON column without overwriting the rest of th
 _, err := db.Table("users").WhereEq("id", 1).Update(ctx, db.Values{"options->theme": "dark"})
 ```
 
+Table-level updates and deletes can't include joins, groups, ordering, or limits, and return an error if they do. If you need to constrain a write using those clauses, filter by a subquery like `WhereIn("id", db.Table(...))` instead.
+
+<a name="update-or-insert"></a>
+### Update or insert
+
 If you want to update an existing record or insert it if no matching record exists, use `UpdateOrInsert`. The first `db.Values` argument defines the attributes used to locate an existing row, and the second provides the values to update or insert:
 
 ```go
@@ -946,7 +956,42 @@ err := db.Table("users").UpdateOrInsert(ctx,
 
 Because `UpdateOrInsert` checks for a matching row before writing, two concurrent requests may both insert. Prefer [`Upsert`](#upserts) when you need atomic conflict handling.
 
-Table-level updates and deletes can't include joins, groups, ordering, or limits, and return an error if they do. If you need to constrain a write using those clauses, filter by a subquery like `WhereIn("id", db.Table(...))` instead.
+<a name="updating-from-another-source"></a>
+### Updating from another source
+
+Sometimes each row needs a different new value, and those values come from another table or query. For example, a store that processes a day of returns at once needs to add a different quantity to each product's stock. Use `UpdateFrom` to update every product in one statement. Pass it the source of the values, a function that pairs its rows with the table's rows, and the values to set:
+
+```go
+returned := db.Table("returns as r").
+	Select("product_id").
+	SelectRaw("sum(quantity) as quantity").
+	WhereNull("processed_at").
+	GroupBy("product_id")
+
+updated, err := db.Table("products").UpdateFrom(ctx, returned,
+	func(q *db.Query) *db.Query {
+		return q.WhereColumn("r.product_id", "=", "products.id")
+	},
+	db.Values{"stock": db.Raw("products.stock + r.quantity")},
+)
+```
+
+The source may be a query, whose rows you read under its table's name or alias, or the name of a table. Products without a matching row keep their stock. Because the statement reads two sources, qualify each column you read with its table, as in `products.stock`. The source should have at most one row for each row you update, so group it first when it could have more. Model queries provide `UpdateFrom` too, and it sets the model's `updated_at` column.
+
+If the new values are already in your application, such as the counts from a warehouse scan, you may pass them as a `db.Raw` source instead. On PostgreSQL, `unnest` turns slices into rows:
+
+```go
+ids := []int64{1, 2, 3}
+counts := []int64{40, 12, 0}
+
+_, err := db.Table("products").UpdateFrom(ctx,
+	db.Raw("unnest(?::bigint[], ?::bigint[]) as counted (id, stock)", ids, counts),
+	func(q *db.Query) *db.Query {
+		return q.WhereColumn("counted.id", "=", "products.id")
+	},
+	db.Values{"stock": db.Raw("counted.stock")},
+)
+```
 
 <a name="deletes"></a>
 ## Deletes
@@ -1036,6 +1081,9 @@ func Withdraw(ctx context.Context, id, amount int64) error {
 
 Locking queries always run against the writer. SQLite doesn't support row-level locks, so both methods do nothing there, but because it permits only one writer at a time, you can safely retry contested transactions with [`db.TransactionWithAttempts`](database.md#handling-deadlocks).
 
+<a name="skipping-or-failing-on-locked-rows"></a>
+#### Skipping or failing on locked rows
+
 By default, a locking query waits until conflicting locks are released. Call `SkipLocked` to omit rows locked by other transactions, which is useful when multiple workers claim jobs from a shared table, or `NoWait` to fail immediately when a row is locked. For that error, `db.FailureOf` returns `db.LockTimeout`. Both methods lock the rows for update when the query has no lock of its own. On MySQL, both methods require MySQL 8.0 or later, and on MariaDB, they require MariaDB 10.6 or later:
 
 ```go
@@ -1044,6 +1092,33 @@ id, err := db.Table("exports").
 	OrderBy("id").
 	SkipLocked().
 	Value[int64](ctx, "id")
+```
+
+<a name="locking-specific-tables"></a>
+#### Locking specific tables
+
+When a query joins other tables, a lock covers the rows of every table it reads. If you only intend to change one of them, call `LockOnly` with that table's name or alias, so other transactions may still lock the rest. For example, this query locks an order but not its customer. On MySQL, `LockOnly` requires MySQL 8.0 or later, and MariaDB locks the rows of every table regardless:
+
+```go
+status, err := db.Table("orders as o").
+	Join("customers as c", "c.id", "=", "o.customer_id").
+	WhereEq("o.id", 42).
+	WhereEq("c.active", true).
+	LockForUpdate().
+	LockOnly("o").
+	Value[string](ctx, "o.status")
+```
+
+<a name="non-key-updates"></a>
+#### Non-key updates
+
+On PostgreSQL, `LockForUpdate` also makes other transactions wait before they insert a row whose foreign key references the locked row, such as a new order for a locked customer. If you won't change the locked row's key or delete the row, use `LockForNoKeyUpdate` to let those inserts through. MySQL and MariaDB have no such lock, so there it works like `LockForUpdate`:
+
+```go
+credit, err := db.Table("customers").
+	WhereEq("id", 7).
+	LockForNoKeyUpdate().
+	Value[int64](ctx, "credit")
 ```
 
 <a name="debugging"></a>

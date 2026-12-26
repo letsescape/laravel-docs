@@ -266,6 +266,7 @@ pub async fn store(stripe: Section<Stripe>) -> laravel::Result<Redirect> {
         .token(&stripe.key)
         .timeout(stripe.timeout)
         .form([("amount", "2000"), ("currency", "usd")])
+        .ensure_successful()
         .await?;
 
     Ok(Redirect::back())

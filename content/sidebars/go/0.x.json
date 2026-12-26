@@ -390,6 +390,12 @@
           "type": "doc"
         },
         {
+          "id": "two-factor-authentication",
+          "key": "doc:two-factor-authentication",
+          "label": "Two-Factor Authentication",
+          "type": "doc"
+        },
+        {
           "id": "api-authentication",
           "key": "doc:api-authentication",
           "label": "API Authentication",

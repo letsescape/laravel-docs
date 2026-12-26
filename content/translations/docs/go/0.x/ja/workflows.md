@@ -1171,17 +1171,17 @@ if user.OnboardingRunID != nil {
 | `workflow:show ID` | Shows a run's input, status, attributes, and output or error, and each step's tries, time, and error. |
 | `workflow:retry ID` | Continues a failed run from the step that failed. The steps before it keep their results, and the failed step gets its tries back. |
 | `workflow:cancel ID` | Cancels unfinished runs. Pass `--reason` to say why. |
-| `workflow:recover` | Queues runs whose sleep, timeout, retry, or resume is due but have no wake-up queued. |
+| `workflow:recover` | Queues runs whose start, sleep, timeout, or retry was due at least 15 minutes ago, and resumed runs that haven't continued. |
 | `workflow:prune` | Deletes runs that finished more than 24 hours ago, with their steps and resume values. Change the age with `--hours 72`. |
 -->
 | コマンド | 説明 |
 | --- | --- |
-| `workflow:list` | 実行を新しい順に一覧表示します。`--status failed`、`--name orders.checkout`、`--attribute tenant=acme`で実行を選択します。 |
-| `workflow:show ID` | 実行の入力、ステータス、属性、出力またはエラー、および各ステップの試行回数、時間、エラーを表示します。 |
-| `workflow:retry ID` | 失敗した実行を、失敗したステップから再開します。それより前のステップの結果は保持され、失敗したステップの試行回数は元に戻ります。 |
-| `workflow:cancel ID` | 未完了の実行をキャンセルします。理由を指定するには `--reason` を渡します。 |
-| `workflow:recover` | スリープ、タイムアウト、再試行、または再開の時刻に達しているものの、ウェイクアップがキューに登録されていない実行をキューに登録します。 |
-| `workflow:prune` | 24 時間より前に終了した実行を、そのステップおよび再開値とともに削除します。経過時間は `--hours 72` で変更できます。 |
+| `workflow:list` | 実行を新しい順に一覧表示します。`--status failed`、`--name orders.checkout`、`--attribute tenant=acme`で対象を選択します。 |
+| `workflow:show ID` | 実行の入力、ステータス、属性、出力またはエラーと、各ステップの試行回数、時間、エラーを表示します。 |
+| `workflow:retry ID` | 失敗した実行を、失敗したステップから続行します。それ以前のステップの結果は保持され、失敗したステップの試行回数は元に戻ります。 |
+| `workflow:cancel ID` | 未完了の実行をキャンセルします。理由を指定するには`--reason`を渡します。 |
+| `workflow:recover` | 開始、スリープ、タイムアウト、または再試行の予定時刻から15分以上が経過した実行と、再開されたものの続行されていない実行をキューに入れます。 |
+| `workflow:prune` | 完了から24時間を超えた実行を、ステップと再開値とともに削除します。経過時間は`--hours 72`で変更します。 |
 
 <!-- Pass `--json` to `workflow:list` or `workflow:show` to print one line of JSON, for scripts and dashboards. -->
 スクリプトやダッシュボード向けに1行のJSONを出力するには、`workflow:list`または`workflow:show`に`--json`を渡してください。

@@ -81,15 +81,13 @@
 | `resources/js/pages/` | Your [Inertia](inertia.md) page components. A handler renders one by name, so `inertia::render("Welcome", ...)` renders `Welcome.tsx`. `Error.tsx` renders your application's [error pages](inertia.md#error-pages). |
 | `resources/views/app.html` | The [root view](inertia.md#the-root-view), the HTML document that every page renders in. Your other [views](views.md) live in `resources/views` too. |
 | `resources/css/app.css` | Your styles, which import Tailwind. |
-| `resources/images/` | Images your pages import. Vite bundles them with your other assets. |
 -->
-| 경로 | 포함된 내용 |
+| 경로 | 내용 |
 | --- | --- |
 | `resources/js/app.tsx` | Inertia를 시작하는 프런트엔드의 진입점입니다. |
-| `resources/js/pages/` | [Inertia](inertia.md) 페이지 컴포넌트. 핸들러는 이름으로 컴포넌트를 렌더링하므로, `inertia::render("Welcome", ...)`는 `Welcome.tsx`를 렌더링합니다. `Error.tsx`는 애플리케이션의 [error pages](inertia.md#error-pages)를 렌더링합니다. |
+| `resources/js/pages/` | [Inertia](inertia.md) 페이지 컴포넌트입니다. 핸들러는 이름으로 페이지를 렌더링하므로 `inertia::render("Welcome", ...)`는 `Welcome.tsx`를 렌더링합니다. `Error.tsx`는 애플리케이션의 [error pages](inertia.md#error-pages)를 렌더링합니다. |
 | `resources/views/app.html` | 모든 페이지가 렌더링되는 HTML 문서인 [root view](inertia.md#the-root-view)입니다. 다른 [views](views.md)도 `resources/views`에 있습니다. |
 | `resources/css/app.css` | Tailwind를 가져오는 스타일입니다. |
-| `resources/images/` | 페이지에서 가져오는 이미지. Vite는 이 이미지를 다른 에셋과 함께 번들링합니다. |
 
 <a name="the-storage-directory"></a>
 <!-- ### The `storage` directory -->

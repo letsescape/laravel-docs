@@ -9,6 +9,145 @@
 
 ---
 
+<a name="v0-6-0"></a>
+<!-- ## v0.6.0 -->
+## v0.6.0
+
+<!-- ### Breaking API changes -->
+### Breaking API changes
+
+<!-- #### Some table names and route parameters have changed -->
+#### Some table names and route parameters have changed
+
+<!-- Laravel has new rules for forming English plurals and singulars. Most names stay the same, but a few models now read from a different table by default, and a few [resource routes](routing.md#resource-routes) have a different parameter name. Your code still compiles, so check these names before you deploy: -->
+Laravel에는 영어 단어의 복수형과 단수형을 만드는 새로운 규칙이 적용됩니다. 대부분의 이름은 그대로 유지되지만, 이제 일부 모델은 기본적으로 다른 테이블에서 데이터를 읽고 일부 [resource routes](routing.md#resource-routes)는 파라미터 이름이 달라집니다. 코드는 여전히 컴파일되므로 배포하기 전에 다음 이름을 확인하세요:
+
+<!--
+| Model | Table before | Table after |
+| --- | --- | --- |
+| `Feedback` | `feedbacks` | `feedback` |
+| `Medium` | `mediums` | `media` |
+| `Schema` | `schemata` | `schemas` |
+| `CameraLens` | `camera_lens` | `camera_lenses` |
+| `Travel` | `travels` | `travel` |
+| `Energy` | `energy` | `energies` |
+-->
+| 모델 | 변경 전 테이블 | 변경 후 테이블 |
+| --- | --- | --- |
+| `Feedback` | `feedbacks` | `feedback` |
+| `Medium` | `mediums` | `media` |
+| `Schema` | `schemata` | `schemas` |
+| `CameraLens` | `camera_lens` | `camera_lenses` |
+| `Travel` | `travels` | `travel` |
+| `Energy` | `energy` | `energies` |
+
+<!--
+| Resource | Parameter before | Parameter after |
+| --- | --- | --- |
+| `caches` | `{cach}` | `{cache}` |
+| `media` | `{media}` | `{medium}` |
+| `data` | `{datum}` | `{data}` |
+| `lenses` | `{lense}` | `{lens}` |
+-->
+| 리소스 | 변경 전 파라미터 | 변경 후 파라미터 |
+| --- | --- | --- |
+| `caches` | `{cach}` | `{cache}` |
+| `media` | `{media}` | `{medium}` |
+| `data` | `{datum}` | `{data}` |
+| `lenses` | `{lense}` | `{lens}` |
+
+<!-- These are examples, so also check your other models whose names are uncountable or irregular. If a table name changed, keep the existing table by naming it on the model: -->
+이는 예시이므로 이름이 불가산 명사이거나 불규칙한 다른 모델도 확인하세요. 테이블 이름이 변경된 경우 모델에서 이름을 지정하여 기존 테이블을 유지합니다:
+
+```go
+func (Feedback) TableName() string {
+	return "feedbacks"
+}
+```
+
+<!-- The `Constrained` method in migrations follows the same rules. If a migration calls `table.ForeignID("feedback_id").Constrained()`, name the table with `table.ForeignID("feedback_id").References("feedbacks")` instead. To keep a route parameter's name, set the resource's `Parameter` field. The `str.Plural` and `str.Singular` helpers also return the new spellings. -->
+마이그레이션의 `Constrained` 메서드도 동일한 규칙을 따릅니다. 마이그레이션에서 `table.ForeignID("feedback_id").Constrained()`을 호출한다면 대신 `table.ForeignID("feedback_id").References("feedbacks")`로 테이블 이름을 지정합니다. 라우트 파라미터의 이름을 유지하려면 리소스의 `Parameter` 필드를 설정합니다. `str.Plural` 및 `str.Singular` 헬퍼도 변경된 철자를 반환합니다.
+
+<!-- **What to search for:** models without a `TableName` method, `.Constrained()`, `route.Resource(`, `str.Plural(`, and `str.Singular(`. -->
+**검색할 항목:** `TableName` 메서드가 없는 모델, `.Constrained()`, `route.Resource(`, `str.Plural(`, `str.Singular(`.
+
+<!-- #### `Middleware.Proxies` is now `TrustedProxies` -->
+#### `Middleware.Proxies` is now `TrustedProxies`
+
+<!-- If you list your load balancer's addresses in `bootstrap/app.go`, rename the field. Its value doesn't change: -->
+`bootstrap/app.go`에 로드 밸런서의 주소를 나열한 경우 필드 이름을 변경합니다. 값은 변경되지 않습니다:
+
+<!--
+| Before | After |
+| --- | --- |
+| `m.Proxies = []string{"10.0.0.0/8"}` | `m.TrustedProxies = []string{"10.0.0.0/8"}` |
+-->
+| 변경 전 | 변경 후 |
+| --- | --- |
+| `m.Proxies = []string{"10.0.0.0/8"}` | `m.TrustedProxies = []string{"10.0.0.0/8"}` |
+
+<!-- You may also set the new `m.TrustedHeaders` field to choose [which forwarded headers](middleware.md#trusting-proxies) Laravel accepts from those proxies. -->
+새 `m.TrustedHeaders` 필드를 설정하여 Laravel이 해당 프록시에서 전달된 헤더 중 어떤 헤더를 허용할지([which forwarded headers](middleware.md#trusting-proxies)) 선택할 수도 있습니다.
+
+<!-- **What to search for:** `m.Proxies` in `bootstrap/`. -->
+**검색할 항목:** `bootstrap/`의 `m.Proxies`.
+
+<!-- #### Laravel rejects optional methods it can't call -->
+#### Laravel rejects optional methods it can't call
+
+<!-- Commands, jobs, workflows, and broadcast events may define optional methods, such as `Aliases`, `JobOptions`, or `BroadcastAs`. Earlier versions ignored some of these methods when they had the wrong signature, or when they had a pointer receiver but you registered the type by value. Laravel now returns an error that names the method and tells you how to fix it. A command, job, or workflow stops your application from starting, and a broadcast event fails when you dispatch it. -->
+명령어, 잡, 워크플로, 브로드캐스트 이벤트에는 `Aliases`, `JobOptions`, `BroadcastAs`와 같은 선택적 메서드를 정의할 수 있습니다. 이전 버전에서는 이러한 메서드 중 일부의 시그니처가 잘못되었거나, 포인터 리시버를 사용하지만 타입을 값으로 등록한 경우 해당 메서드를 무시했습니다. 이제 Laravel은 메서드 이름과 수정 방법을 알려 주는 오류를 반환합니다. 명령어, 잡 또는 워크플로의 경우 애플리케이션이 시작되지 않으며, 브로드캐스트 이벤트의 경우 디스패치할 때 실패합니다.
+
+<!-- A command that defines `WithTicks` must also define `LongRunning`. -->
+`WithTicks`를 정의하는 명령어는 `LongRunning`도 정의해야 합니다.
+
+<!-- To find these methods, run your application's tests and dispatch each broadcast event in a test. -->
+이러한 메서드를 찾으려면 애플리케이션의 테스트를 실행하고 각 브로드캐스트 이벤트를 테스트에서 디스패치합니다.
+
+<!-- #### `laravel.BuildServices` stores pointers as they are -->
+#### `laravel.BuildServices` stores pointers as they are
+
+<!-- New applications return a `Services` value from `services.New`, and nothing changes for them. If your constructor returns a pointer or an interface, Laravel now stores it as returned instead of a pointer to it. Read it with the type the constructor returns. For example, change `laravel.ServicesOf[**Services](ctx)` to `laravel.ServicesOf[*Services](ctx)`. -->
+새 애플리케이션은 `services.New`에서 `Services` 값을 반환하므로 변경할 필요가 없습니다. 생성자가 포인터나 인터페이스를 반환하는 경우 Laravel은 이제 그 값을 가리키는 포인터 대신 반환된 값을 그대로 저장합니다. 생성자가 반환하는 타입으로 값을 읽으세요. 예를 들어 `laravel.ServicesOf[**Services](ctx)`를 `laravel.ServicesOf[*Services](ctx)`로 변경합니다.
+
+<!-- **What to search for:** `laravel.BuildServices(` and `laravel.ServicesOf[`. -->
+**검색할 항목:** `laravel.BuildServices(` 및 `laravel.ServicesOf[`.
+
+<!-- #### Two structs can't be compared with `==` -->
+#### Two structs can't be compared with `==`
+
+<!-- `ai.StreamChunk` and `mail.QueuedEmail` now hold slices, so code that compares two of them with `==` or uses one as a map key no longer compiles. Compare the fields you need instead. -->
+`ai.StreamChunk`와 `mail.QueuedEmail`은 이제 슬라이스를 포함하므로, 이들의 값 두 개를 `==`로 비교하거나 하나를 맵 키로 사용하는 코드는 더 이상 컴파일되지 않습니다. 대신 필요한 필드를 비교하세요.
+
+<a name="v0-6-0-behavioral-changes"></a>
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Login throttling.** `auth.Attempt` and `auth.Validate` now allow [five attempts per minute](authentication.md#throttling-login-attempts) for each login and client network. If you count attempts yourself with `rate.Attempt`, remove that code. To allow a different number, call `auth.AttemptThrottled`. When a login is throttled, JSON clients now receive a `429` response instead of a `422`.
+- **Skipped unique jobs.** Dispatching a [unique job](queues.md#unique-jobs) that is already waiting or running now returns an empty `queue.JobID`. If you store the ID, check for `""` first.
+- **Upserts on MySQL and MariaDB.** If a row passed to [`Upsert`](queries.md#upserts) conflicts with an existing row on a unique index other than the columns you named, the upsert now fails with a unique violation. Earlier versions updated the other row.
+- **Limits in relationship filters.** A `Limit` or `Offset` in the function you pass to `HasWhere`, `DoesntHaveWhere`, `HasCountWhere`, `WithRequiredWhere`, or `WithCountWhere` now applies to each parent's related rows. Earlier versions applied it once across every parent, so these queries may return different results.
+- **Route constraints.** When a value doesn't fit a route's `Where` constraint, Laravel now tries your other routes, public files, and fallback before it responds with a `404`.
+- **Encoded slashes.** `r.Is` now treats `%2F` as part of a path segment, as routing does. The paths you exclude from CSRF protection and the paths you allow for CORS follow the same rule.
+- **Workflow URLs.** `workflow.Expires` with a zero or negative duration now creates a URL that has already expired. Earlier versions created a URL that never expired. To create a URL without an expiration date, leave the option out.
+- **Multipart bodies.** `Limits.Uploads` now applies only when Laravel reads the request as a form. If a handler reads a multipart body itself, `Limits.Body` applies.
+- **Large numbers.** Request fields of type `big.Int`, `big.Rat`, and `big.Float` accept up to 1,000 significant digits.
+- **Traditional Chinese.** Visitors whose language is `zh_TW` or `zh_HK` no longer see translations from `lang/zh.json`, because `zh` is Simplified Chinese. To translate your application for them, add `lang/zh_Hant.json`.
+-->
+- **로그인 시도 제한.** `auth.Attempt`와 `auth.Validate`은 이제 각 로그인과 클라이언트 네트워크에 대해 [five attempts per minute](authentication.md#throttling-login-attempts)까지 허용합니다. `rate.Attempt`로 시도 횟수를 직접 세고 있다면 해당 코드를 제거합니다. 다른 횟수를 허용하려면 `auth.AttemptThrottled`를 호출합니다. 로그인이 제한되면 JSON 클라이언트는 이제 `422` 대신 `429` 응답을 받습니다.
+- **건너뛴 고유 잡.** 이미 대기 중이거나 실행 중인 [unique job](queues.md#unique-jobs)을 디스패치하면 이제 빈 `queue.JobID`가 반환됩니다. ID를 저장하는 경우 먼저 `""`인지 확인합니다.
+- **MySQL 및 MariaDB의 Upsert.** [`Upsert`](queries.md#upserts)에 전달한 행이 지정한 컬럼이 아닌 다른 고유 인덱스에서 기존 행과 충돌하면 이제 고유 제약 조건 위반으로 Upsert가 실패합니다. 이전 버전에서는 다른 행을 업데이트했습니다.
+- **연관관계 필터의 제한.** `HasWhere`, `DoesntHaveWhere`, `HasCountWhere`, `WithRequiredWhere` 또는 `WithCountWhere`에 전달하는 함수의 `Limit` 또는 `Offset`이 이제 각 부모의 연관된 행에 적용됩니다. 이전 버전에서는 모든 부모에 걸쳐 한 번 적용했으므로 이러한 쿼리의 결과가 달라질 수 있습니다.
+- **라우트 제약 조건.** 값이 라우트의 `Where` 제약 조건에 맞지 않으면 Laravel은 이제 다른 라우트, 공개 파일, 폴백을 시도한 후 `404`로 응답합니다.
+- **인코딩된 슬래시.** `r.Is`는 이제 라우팅과 마찬가지로 `%2F`를 경로 세그먼트의 일부로 처리합니다. CSRF 보호에서 제외하는 경로와 CORS에 허용하는 경로에도 같은 규칙이 적용됩니다.
+- **워크플로 URL.** 지속 시간이 0이거나 음수인 `workflow.Expires`는 이제 이미 만료된 URL을 생성합니다. 이전 버전에서는 만료되지 않는 URL을 생성했습니다. 만료일이 없는 URL을 생성하려면 옵션을 생략합니다.
+- **멀티파트 본문.** `Limits.Uploads`는 이제 Laravel이 요청을 폼으로 읽을 때만 적용됩니다. 핸들러가 멀티파트 본문을 직접 읽으면 `Limits.Body`가 적용됩니다.
+- **큰 숫자.** `big.Int`, `big.Rat` 및 `big.Float` 타입의 요청 필드는 유효 숫자를 최대 1,000자리까지 허용합니다.
+- **중국어 번체.** `zh`는 중국어 간체이므로 언어가 `zh_TW` 또는 `zh_HK`인 방문자에게는 더 이상 `lang/zh.json`의 번역이 표시되지 않습니다. 이들을 위해 애플리케이션을 번역하려면 `lang/zh_Hant.json`을 추가합니다.
+
+---
+
 <a name="v0-5-0"></a>
 <!-- ## v0.5.0 -->
 ## v0.5.0
