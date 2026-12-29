@@ -58,11 +58,10 @@ Laravel selects the driver from the URL scheme: `postgres://`, `mysql://`, `mari
 <a name="drivers"></a>
 ### Drivers
 
-Each database driver is enabled via a Cargo feature on `laravel-rust` so your application only compiles the drivers it uses. New applications enable `database-postgres` in `Cargo.toml`. To switch drivers or add another database engine, update the feature list in `Cargo.toml`:
+Laravel uses Cargo features to compile only the database drivers you need. New applications enable `database-postgres`. To add SQLite alongside PostgreSQL, enable `database-sqlite`:
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["database-postgres", "database-sqlite"] }
+```shell
+cargo add laravel-rust --features database-sqlite
 ```
 
 | Feature | Databases |

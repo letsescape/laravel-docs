@@ -136,19 +136,19 @@ Resendのテンプレートが本文を提供するため、最初のメッセ�
 <!-- ### Amazon SES -->
 ### Amazon SES
 
-<!-- To send through Amazon SES, enable Laravel's `ses` feature in your `Cargo.toml`: -->
-Amazon SESで送るには、Laravelの`ses`機能を`Cargo.toml`で有効にします。
+<!-- To send mail through Amazon SES, enable Laravel's `ses` Cargo feature: -->
+Amazon SESを使用してメールを送信するには、Laravelの`ses` Cargo機能を有効にします:
 
-```toml
-laravel-rust = { version = "0.1", features = ["ses"] }
+```shell
+cargo add laravel-rust --features ses
 ```
 
-<!-- The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, like a server's IAM role. `SES_CONFIGURATION_SET` sends every email with that configuration set: -->
-`ses` メーラーは `AWS_DEFAULT_REGION`、`AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN` を読み取ります。これらがない場合は、サーバーの IAM ロールなど、AWS SDK のデフォルトを使用します。`SES_CONFIGURATION_SET` は、その設定セットを使用してすべてのメールを送信します。
+<!-- The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, like a server's IAM role. If you verified your domain in a different region from `AWS_DEFAULT_REGION`, set `SES_REGION` to that region. You may also set `SES_CONFIGURATION_SET` to use a configuration set for every email: -->
+`ses`メーラは、`AWS_DEFAULT_REGION`、`AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN`を読み取ります。これらがない場合は、サーバのIAMロールなど、AWS SDKのデフォルトを使用します。`AWS_DEFAULT_REGION`とは異なるリージョンでドメインを検証した場合は、`SES_REGION`にそのリージョンを設定します。また、`SES_CONFIGURATION_SET`を設定して、すべてのメールに設定セットを使用することもできます:
 
 ```ini
 MAIL_MAILER=ses
-AWS_DEFAULT_REGION=us-east-1
+SES_REGION=eu-west-1
 SES_CONFIGURATION_SET=transactional
 ```
 

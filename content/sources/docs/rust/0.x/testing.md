@@ -899,7 +899,7 @@ Check out each subsystem's testing guide for its fake and assertion API:
 - [Pauses](tasks.md#testing-pauses) (`task::fake_sleep`)
 - [Processes](processes.md#testing) (`process::fake`)
 - [Queues](queues.md#testing) (`queue::fake`)
-- [SMS](sms.md#testing) (`sms::fake`)
+- [SMS](notifications.md#sending-a-text-without-a-notification) (`sms::fake`)
 
 <a name="swapping-services"></a>
 ## Swapping services

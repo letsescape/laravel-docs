@@ -52,10 +52,15 @@ cargo add laravel-rust --no-default-features
 <!-- Because Cargo unifies enabled features across the dependency graph, keeping default features enabled in a package would force Inertia and MiniJinja onto every application that installs it. Enable `inertia` only if your package uses `laravel::inertia`, `minijinja` only if it calls the MiniJinja engine directly, and `database` if it ships [migrations](#migrations): -->
 Cargo は依存関係全体で有効な機能を統合するため、パッケージで既定の機能を有効にしたままだと、導入する全アプリケーションに Inertia と MiniJinja が追加されます。`laravel::inertia` を使う場合だけ `inertia`、MiniJinja エンジンを直接呼ぶ場合だけ `minijinja`、[migrations](#migrations) を含む場合は `database` を有効にしてください。
 
-```toml
-# Cargo.toml
-[dependencies]
-laravel-rust = { version = "0.1", default-features = false, features = ["database"] }
+```shell
+cargo add laravel-rust --no-default-features --features database
+```
+
+<!-- Let the application choose its [database driver](database.md#drivers). To run your package's tests with SQLite, enable the driver as a development dependency: -->
+アプリケーション側で[database driver](database.md#drivers)を選択できるようにします。SQLite でパッケージのテストを実行するには、ドライバを開発用の依存関係として有効にします。
+
+```shell
+cargo add --dev laravel-rust --no-default-features --features database-sqlite
 ```
 
 <a name="service-providers"></a>
@@ -131,22 +136,22 @@ impl ServiceProvider for InspireServiceProvider {
 | `logging()` | Custom [`tracing` layers](#logging) | `with_logging` |
 | `head()` | Default [`<head>` tags](head.md) | `with_head` |
 | `migrations()` | Package [migrations](#migrations) | `with_migrations` |
-| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | Custom drivers, like a [session store](session.md#session-stores-of-your-own) or [cache store](cache.md#custom-drivers) | `with_services` |
+| `sessions()`, `cache()`, `storage()`, `mail()`, `queue()`, `features()` | Custom drivers, like a [session store](session.md#session-stores-of-your-own), [cache store](cache.md#custom-drivers), or [storage driver](filesystem.md#custom-drivers) | `with_services` |
 -->
-| ビルダー | 登録対象 | `src/app.rs` 内の対応するもの |
+| ビルダ | 登録するもの | `src/app.rs`での対応物 |
 | --- | --- | --- |
-| `routing()` | [Routes](#routes) と埋め込みの [assets](#assets) | `with_routing` |
-| `middleware()` | グローバル、`web`、および`api`の[middleware](#middleware) | `with_middleware` |
+| `routing()` | [Routes](#routes)と埋め込まれた[assets](#assets) | `with_routing` |
+| `middleware()` | グローバル、`web`、`api`の[middleware](#middleware) | `with_middleware` |
 | `views()` | [View](#views)の名前空間、エンジン、共有データ | `with_views` |
 | `events()` | [Event listeners](events.md) | `with_events` |
 | `commands()` | [Console commands](#commands) | `with_commands` |
 | `schedule()` | [Scheduled tasks](#commands) | `with_schedule` |
-| `ticks()` | サーバーとキューワーカーで繰り返される[Ticks](tasks.md#ticks) | `with_ticks` |
-| `errors()` | カスタムの[error](#errors)ステータスとレンダラー | `with_errors` |
-| `logging()` | カスタム [`tracing` layers](#logging) | `with_logging` |
-| `head()` | デフォルトの [`<head>` tags](head.md) | `with_head` |
-| `migrations()` | パッケージの [migrations](#migrations) | `with_migrations` |
-| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | [session store](session.md#session-stores-of-your-own)や[cache store](cache.md#custom-drivers)などのカスタムドライバー | `with_services` |
+| `ticks()` | サーバとキューワーカーで繰り返される[Ticks](tasks.md#ticks) | `with_ticks` |
+| `errors()` | カスタム[error](#errors)ステータスとレンダラ | `with_errors` |
+| `logging()` | カスタム[`tracing` layers](#logging) | `with_logging` |
+| `head()` | デフォルトの[`<head>` tags](head.md) | `with_head` |
+| `migrations()` | パッケージの[migrations](#migrations) | `with_migrations` |
+| `sessions()`、`cache()`、`storage()`、`mail()`、`queue()`、`features()` | [session store](session.md#session-stores-of-your-own)、[cache store](cache.md#custom-drivers)、[storage driver](filesystem.md#custom-drivers)などのカスタムドライバ | `with_services` |
 
 <!-- Packages cannot register [authentication guards](authentication.md#registering-a-guard); only the application registers guards via `with_auth`. -->
 パッケージは[authentication guards](authentication.md#registering-a-guard)を登録できません。ガードを`with_auth`経由で登録するのはアプリケーションのみです。
@@ -808,13 +813,11 @@ async fn boot(&self, app: &Container) -> laravel::Result<()> {
 <!-- Place your package's integration tests in the `tests/` directory at the root of your package crate (for example, `tests/package.rs`). Because Cargo compiles files in `tests/` as separate crates, your tests exercise your package through its public API as a consuming application will. -->
 パッケージの統合テストは、パッケージクレートのルートにある`tests/`ディレクトリに配置してください（たとえば、`tests/package.rs`）。Cargoは`tests/`内のファイルを個別のクレートとしてコンパイルするため、テストでは、パッケージを利用するアプリケーションと同じように、公開APIを通じてパッケージを検証します。
 
-<!-- If your tests need a Laravel feature your package does not enable in `[dependencies]` (for instance, `minijinja` for rendering `.html` views), add it under `[dev-dependencies]` in `Cargo.toml` so it is never pulled into applications that install your package: -->
-パッケージの`[dependencies]`で有効にしていないLaravelのフィーチャー（たとえば、`.html`ビューをレンダリングするための`minijinja`）がテストに必要な場合は、`Cargo.toml`の`[dev-dependencies]`に追加してください。これにより、パッケージをインストールするアプリケーションにそのフィーチャーが取り込まれることはありません。
+<!-- If only your tests need a Laravel feature, enable it with `--dev` so applications that install your package don't have to compile it. For example, to render `.html` views in your tests, enable `minijinja`: -->
+Laravelの機能がテストでのみ必要な場合は、`--dev`を使って有効にすることで、パッケージをインストールするアプリケーションがその機能をコンパイルせずに済みます。例えば、テストで`.html`ビューをレンダリングするには、`minijinja`を有効にします：
 
-```toml
-# Cargo.toml
-[dev-dependencies]
-laravel-rust = { version = "0.1", default-features = false, features = ["minijinja"] }
+```shell
+cargo add --dev laravel-rust --no-default-features --features minijinja
 ```
 
 <!-- Unlike an application, a package does not have a `src/app.rs` or `src/testing.rs`. Instead, define `configure` and `create` helpers in `tests/package.rs` that build a minimal test application with `for_testing(env!("CARGO_MANIFEST_DIR"))` and register your service provider, then pass `create` to `#[laravel::test(app = create)]`: -->

@@ -52,12 +52,11 @@ Laravel はユーザーの WebSocket 接続を維持する [Reverb](https://reve
 | `log` | 各ブロードキャストを配信する代わりに、そのイベント名、チャンネル、ペイロードをログに書き込みます。新しいアプリケーションでは、ローカル開発にこれを使用します。 |
 | `discard` | ログを記録せずにすべてのブロードキャストを破棄します。`BROADCAST_CONNECTION` が未設定または空の場合に選択されます。 |
 
-<!-- To broadcast events to a browser on your machine, you need a running Reverb server. For local development, Laravel includes one behind the `reverb` feature. Add `reverb` to the features your application already enables for `laravel-rust` in `Cargo.toml`: -->
-ローカルのブラウザーへイベントを送るには、稼働中の Reverb サーバーが必要です。Laravel はローカル開発用に `reverb` 機能でサーバーを提供します。`Cargo.toml` の `laravel-rust` で有効にしている機能へ `reverb` を追加してください。
+<!-- To broadcast events to your browser during local development, enable Laravel's `reverb` Cargo feature so you can run a local Reverb server: -->
+ローカル開発中にイベントをブラウザにブロードキャストするには、Laravelの`reverb` Cargo機能を有効にして、ローカルのReverbサーバを実行できるようにします。
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["database-postgres", "redis", "sqs", "reverb"] }
+```shell
+cargo add laravel-rust --features reverb
 ```
 
 <!-- Next, switch `BROADCAST_CONNECTION` to `reverb` and choose credentials in your `.env` file. The local Reverb server reads the same `REVERB_APP_ID`, `REVERB_APP_KEY`, and `REVERB_APP_SECRET` variables as the `reverb` broadcast connection, so values like these work for local development without extra setup: -->

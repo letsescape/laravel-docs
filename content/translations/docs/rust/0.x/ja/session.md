@@ -140,12 +140,11 @@ fn session(env: &Env) -> Session {
 <!-- ### Redis sessions -->
 ### Redis sessions
 
-<!-- To store sessions in Redis, add Laravel's `redis` Cargo feature to `laravel-rust` in your `Cargo.toml`: -->
-Redisにセッションを保存するには、`Cargo.toml` の `laravel-rust` にLaravelの `redis` Cargo機能を追加してください。
+<!-- To store sessions in Redis, enable Laravel's `redis` Cargo feature: -->
+セッションをRedisに保存するには、Laravelの`redis` Cargo機能を有効にします。
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["database-postgres", "redis"] }
+```shell
+cargo add laravel-rust --features redis
 ```
 
 <!-- Then select the `redis` driver in your `.env` file: -->

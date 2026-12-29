@@ -52,10 +52,15 @@ cargo add laravel-rust --no-default-features
 <!-- Because Cargo unifies enabled features across the dependency graph, keeping default features enabled in a package would force Inertia and MiniJinja onto every application that installs it. Enable `inertia` only if your package uses `laravel::inertia`, `minijinja` only if it calls the MiniJinja engine directly, and `database` if it ships [migrations](#migrations): -->
 Cargo는 의존성 그래프 전체에서 활성화된 기능을 합치므로 패키지의 기본 기능을 켜 두면 설치하는 모든 애플리케이션에 Inertia와 MiniJinja를 강제합니다. `laravel::inertia`를 사용할 때만 `inertia`를, MiniJinja 엔진을 직접 호출할 때만 `minijinja`를, [migrations](#migrations)를 포함할 때 `database`를 활성화하세요.
 
-```toml
-# Cargo.toml
-[dependencies]
-laravel-rust = { version = "0.1", default-features = false, features = ["database"] }
+```shell
+cargo add laravel-rust --no-default-features --features database
+```
+
+<!-- Let the application choose its [database driver](database.md#drivers). To run your package's tests with SQLite, enable the driver as a development dependency: -->
+애플리케이션에서 사용할 [database driver](database.md#drivers)를 선택하도록 합니다. SQLite로 패키지 테스트를 실행하려면 드라이버를 개발 의존성으로 활성화합니다:
+
+```shell
+cargo add --dev laravel-rust --no-default-features --features database-sqlite
 ```
 
 <a name="service-providers"></a>
@@ -131,7 +136,7 @@ impl ServiceProvider for InspireServiceProvider {
 | `logging()` | Custom [`tracing` layers](#logging) | `with_logging` |
 | `head()` | Default [`<head>` tags](head.md) | `with_head` |
 | `migrations()` | Package [migrations](#migrations) | `with_migrations` |
-| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | Custom drivers, like a [session store](session.md#session-stores-of-your-own) or [cache store](cache.md#custom-drivers) | `with_services` |
+| `sessions()`, `cache()`, `storage()`, `mail()`, `queue()`, `features()` | Custom drivers, like a [session store](session.md#session-stores-of-your-own), [cache store](cache.md#custom-drivers), or [storage driver](filesystem.md#custom-drivers) | `with_services` |
 -->
 | 빌더 | 등록 대상 | `src/app.rs`의 대응 항목 |
 | --- | --- | --- |
@@ -142,11 +147,11 @@ impl ServiceProvider for InspireServiceProvider {
 | `commands()` | [Console commands](#commands) | `with_commands` |
 | `schedule()` | [Scheduled tasks](#commands) | `with_schedule` |
 | `ticks()` | 서버와 큐 워커에서 반복되는 [Ticks](tasks.md#ticks) | `with_ticks` |
-| `errors()` | 사용자 정의 [error](#errors) 상태 및 렌더러 | `with_errors` |
-| `logging()` | 사용자 정의 [`tracing` layers](#logging) | `with_logging` |
+| `errors()` | 커스텀 [error](#errors) 상태 및 렌더러 | `with_errors` |
+| `logging()` | 커스텀 [`tracing` layers](#logging) | `with_logging` |
 | `head()` | 기본 [`<head>` tags](head.md) | `with_head` |
 | `migrations()` | 패키지 [migrations](#migrations) | `with_migrations` |
-| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | [session store](session.md#session-stores-of-your-own) 또는 [cache store](cache.md#custom-drivers) 같은 사용자 정의 드라이버 | `with_services` |
+| `sessions()`, `cache()`, `storage()`, `mail()`, `queue()`, `features()` | [session store](session.md#session-stores-of-your-own), [cache store](cache.md#custom-drivers) 또는 [storage driver](filesystem.md#custom-drivers) 같은 커스텀 드라이버 | `with_services` |
 
 <!-- Packages cannot register [authentication guards](authentication.md#registering-a-guard); only the application registers guards via `with_auth`. -->
 패키지는 [authentication guards](authentication.md#registering-a-guard)을 등록할 수 없습니다. 애플리케이션만 `with_auth`을 통해 가드를 등록합니다.
@@ -808,13 +813,11 @@ async fn boot(&self, app: &Container) -> laravel::Result<()> {
 <!-- Place your package's integration tests in the `tests/` directory at the root of your package crate (for example, `tests/package.rs`). Because Cargo compiles files in `tests/` as separate crates, your tests exercise your package through its public API as a consuming application will. -->
 패키지의 통합 테스트를 패키지 크레이트 루트의 `tests/` 디렉터리에 배치하세요(예: `tests/package.rs`). Cargo는 `tests/`에 있는 파일을 별도의 크레이트로 컴파일하므로, 테스트는 패키지를 사용하는 애플리케이션과 마찬가지로 패키지의 공개 API를 통해 패키지를 테스트합니다.
 
-<!-- If your tests need a Laravel feature your package does not enable in `[dependencies]` (for instance, `minijinja` for rendering `.html` views), add it under `[dev-dependencies]` in `Cargo.toml` so it is never pulled into applications that install your package: -->
-테스트에 패키지의 `[dependencies]`에서 활성화하지 않은 Laravel 기능(예: `.html` 뷰를 렌더링하기 위한 `minijinja`)이 필요하다면, 패키지를 설치하는 애플리케이션에 해당 기능이 절대 포함되지 않도록 `Cargo.toml`의 `[dev-dependencies]` 아래에 추가하세요:
+<!-- If only your tests need a Laravel feature, enable it with `--dev` so applications that install your package don't have to compile it. For example, to render `.html` views in your tests, enable `minijinja`: -->
+테스트에서만 Laravel 기능이 필요하다면 `--dev`로 해당 기능을 활성화하여 패키지를 설치하는 애플리케이션이 해당 기능을 컴파일하지 않도록 합니다. 예를 들어 테스트에서 `.html` 뷰를 렌더링하려면 `minijinja`를 활성화합니다:
 
-```toml
-# Cargo.toml
-[dev-dependencies]
-laravel-rust = { version = "0.1", default-features = false, features = ["minijinja"] }
+```shell
+cargo add --dev laravel-rust --no-default-features --features minijinja
 ```
 
 <!-- Unlike an application, a package does not have a `src/app.rs` or `src/testing.rs`. Instead, define `configure` and `create` helpers in `tests/package.rs` that build a minimal test application with `for_testing(env!("CARGO_MANIFEST_DIR"))` and register your service provider, then pass `create` to `#[laravel::test(app = create)]`: -->

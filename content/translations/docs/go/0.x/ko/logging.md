@@ -346,24 +346,24 @@ LOG_LEVEL=debug
 | The method, URL, and status (for example, `GET https://api.example.com/rates 200`) | `debug` | Each completed [outgoing request](http-client.md#logging), including `status` or `error` and `duration_ms` |
 | `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | Each key the [cache](cache.md#logging) reads, writes, or removes |
 | `mail sent` | `debug` | Each email sent by a [mailer](mail.md#tracing-and-logging), including `mailer`, `id`, and `mailable` |
-| `SMS sent` | `debug` | Each text message sent by an [SMS](sms.md) sender, including `sender` and `id` |
-| `Slack message posted` | `debug` | Each [Slack](slack.md) message posted, including `route` |
+| `SMS sent` | `debug` | Each text message sent by an [SMS](notifications.md#sms-notifications) sender, including `sender` and `id` |
+| `Slack message posted` | `debug` | Each [Slack](notifications.md#slack-notifications) message posted, including `route` |
 | `process finished` | `debug` | Each [process](processes.md) your application runs, including `program`, `exit_code`, and `duration_ms` |
 | `query` | `debug` | Each [database](database.md#logging-queries) statement, including `sql` and `duration_ms` |
 -->
-| 메시지 | 수준 | 기록하는 내용 |
+| 메시지 | 레벨 | 로그 기록 대상 |
 | --- | --- | --- |
-| 메서드, 경로 및 상태(예: `GET /users/7 200`) | 로컬에서는 `info`, 그 외에는 `debug` | `status` 및 `duration_ms`를 포함한 각 완료된 요청. [health route](routing.md#the-health-route)에 대한 요청은 항상 `debug` 수준으로 기록됩니다. |
-| `command finished` | `debug` | `exit_code` 및 `duration_ms`을 포함한 완료된 각 [console command](console.md) |
-| 작업 또는 태스크의 오류 | `error` | `attempt`을 포함한 [queued job](queues.md)의 각 실패한 시도와 실패한 각 [scheduled task](scheduling.md) |
-| `a workflow step failed and will be tried again` | `warning` | 재시도 예정인 각 실패한 [workflow](workflows.md) 단계 시도. `workflow`, `workflow_run`, `step`, `attempt`, `error` 포함 |
-| 메서드, URL 및 상태(예: `GET https://api.example.com/rates 200`) | `debug` | `status` 또는 `error` 및 `duration_ms`를 포함한 완료된 각 [outgoing request](http-client.md#logging) |
-| `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | [cache](cache.md#logging)이 읽거나 쓰거나 제거하는 각 키 |
-| `mail sent` | `debug` | [mailer](mail.md#tracing-and-logging)에서 보낸 각 이메일. `mailer`, `id`, `mailable` 포함 |
-| `SMS sent` | `debug` | [SMS](sms.md) 발신자가 보낸 각 텍스트 메시지(`sender` 및 `id` 포함) |
-| `Slack message posted` | `debug` | 게시된 각 [Slack](slack.md) 메시지(`route` 포함) |
-| `process finished` | `debug` | `program`, `exit_code`, `duration_ms`을(를) 포함하여 애플리케이션이 실행하는 각 [process](processes.md) |
-| `query` | `debug` | `sql` 및 `duration_ms`을 포함한 각 [database](database.md#logging-queries) 문 |
+| 메서드, 경로, 상태(예: `GET /users/7 200`) | 로컬에서는 `info`, 그 외에는 `debug` | `status`와 `duration_ms`를 포함한 완료된 각 요청. [health route](routing.md#the-health-route)에 대한 요청은 항상 `debug` 레벨로 기록합니다. |
+| `command finished` | `debug` | `exit_code`와 `duration_ms`를 포함한 완료된 각 [console command](console.md) |
+| 잡 또는 작업의 오류 | `error` | `attempt`를 포함한 각 [queued job](queues.md)의 실패한 시도와 실패한 각 [scheduled task](scheduling.md) |
+| `a workflow step failed and will be tried again` | `warning` | `workflow`, `workflow_run`, `step`, `attempt`, `error`를 포함한 재시도 예정인 각 [workflow](workflows.md) 단계의 실패한 시도 |
+| 메서드, URL, 상태(예: `GET https://api.example.com/rates 200`) | `debug` | `status` 또는 `error`와 `duration_ms`를 포함한 완료된 각 [outgoing request](http-client.md#logging) |
+| `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | [cache](cache.md#logging)가 읽거나 쓰거나 제거하는 각 키 |
+| `mail sent` | `debug` | `mailer`, `id`, `mailable`을 포함한 [mailer](mail.md#tracing-and-logging)가 보낸 각 이메일 |
+| `SMS sent` | `debug` | `sender`와 `id`를 포함한 [SMS](notifications.md#sms-notifications) 발신자가 보낸 각 문자 메시지 |
+| `Slack message posted` | `debug` | `route`를 포함한 게시된 각 [Slack](notifications.md#slack-notifications) 메시지 |
+| `process finished` | `debug` | `program`, `exit_code`, `duration_ms`를 포함한 애플리케이션이 실행하는 각 [process](processes.md) |
+| `query` | `debug` | `sql`과 `duration_ms`를 포함한 각 [database](database.md#logging-queries) 구문 |
 
 <!-- While you develop, with `APP_ENV=local` and the `text` format, Laravel shortens the request lines on standard error and standard output to the method, status, path, and duration. The daily files keep every field: -->
 개발 중 `APP_ENV=local`과 `text` 형식을 사용하면 Laravel은 표준 오류와 표준 출력의 요청 로그 줄을 메서드, 상태, 경로, 소요 시간으로 줄여 표시합니다. 일별 파일에는 모든 필드를 유지합니다:

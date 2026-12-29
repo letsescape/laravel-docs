@@ -24,12 +24,11 @@
 <!-- ## Exporting traces -->
 ## Exporting traces
 
-<!-- To export traces, add Laravel's `opentelemetry` feature to `laravel-rust` in your `Cargo.toml`: -->
-トレースをエクスポートするには、`Cargo.toml` の `laravel-rust` にLaravelの `opentelemetry` 機能を追加してください。
+<!-- To export traces, enable Laravel's `opentelemetry` Cargo feature: -->
+トレースをエクスポートするには、Laravelの`opentelemetry` Cargo機能を有効にします。
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["database-postgres", "opentelemetry"] }
+```shell
+cargo add laravel-rust --features opentelemetry
 ```
 
 <!-- Then configure OpenTelemetry's standard environment variables in your `.env` file. Laravel starts exporting traces as soon as an endpoint is configured: -->
@@ -129,25 +128,25 @@ Laravel は OpenTelemetry のセマンティック規約に従って、各スパ
 | Each [cache](cache.md) operation | The operation name (`cache.get`) |
 | Each [Redis](redis.md) command or pipeline | The command name (`GET`) or `PIPELINE` |
 | Each [email](mail.md#tracing-and-logging) rendered and sent | `mail.render` or `mail.send` |
-| Each [SMS](sms.md) sent | `sms.send` |
+| Each [SMS](notifications.md#sms-notifications) sent | `sms.send` |
 -->
 | スパン | 名前 |
 | --- | --- |
-| [health route](routing.md#the-health-route) を除く各 HTTP リクエスト | メソッドとルート（`GET /users/{user}`）。`PURGE` のような非標準のメソッドの代わりに `HTTP` を使用 |
+| [health route](routing.md#the-health-route)を除く各HTTPリクエスト | メソッドとルート（`GET /users/{user}`）。`PURGE`のような非標準メソッドの場合は`HTTP` |
 | [long-running commands](console.md#long-running-commands)を除く各[console command](console.md) | コマンド名（`reports:generate`） |
 | [queued job](queues.md)の各試行 | ジョブ名 |
 | 各[scheduled task](scheduling.md) | タスクの説明 |
-| 各[tick](tasks.md#ticks) | tick の名前 |
-| `task::background` で開始された各 [background task](tasks.md#managed-background-work) | `background` |
-| [workflow run](workflows.md#events) の各進行 | `workflow` とワークフローの名前（`workflow users.onboard`） |
-| [workflow step](workflows.md#steps) の各試行 | `step` とステップ名 (`step charge card`) |
-| [outgoing HTTP request](http-client.md)の各試行 | HTTP メソッド（`GET`）、非標準のメソッドの場合は`HTTP` |
-| 各[database](database.md)クエリ | SQL操作とテーブル（`SELECT orders`）、または該当するテーブルがない場合は操作のみ |
-| 開始、コミット、またはロールバックされた各[database transaction](database.md#transactions) | `BEGIN`、`COMMIT`、または`ROLLBACK`、およびネストされたトランザクションの場合は`SAVEPOINT`または`RELEASE` |
-| 各 [cache](cache.md) 操作 | 操作名（`cache.get`） |
-| 各 [Redis](redis.md) コマンドまたはパイプライン | コマンド名（`GET`）または `PIPELINE` |
-| レンダリングされ送信された各 [email](mail.md#tracing-and-logging) | `mail.render` または `mail.send` |
-| 送信される各[SMS](sms.md) | `sms.send` |
+| 各[tick](tasks.md#ticks) | tickの名前 |
+| `task::background`で開始された各[background task](tasks.md#managed-background-work) | `background` |
+| [workflow run](workflows.md#events)の各進行 | `workflow`とワークフロー名（`workflow users.onboard`） |
+| [workflow step](workflows.md#steps)の各試行 | `step`とステップ名（`step charge card`） |
+| [outgoing HTTP request](http-client.md)の各試行 | HTTPメソッド（`GET`）。非標準メソッドの場合は`HTTP` |
+| 各[database](database.md)クエリ | SQL操作とテーブル（`SELECT orders`）。該当するテーブルがない場合は操作のみ |
+| 開始、コミット、またはロールバックされた各[database transaction](database.md#transactions) | `BEGIN`、`COMMIT`、または`ROLLBACK`。ネストされたトランザクションの場合は`SAVEPOINT`または`RELEASE` |
+| 各[cache](cache.md)操作 | 操作名（`cache.get`） |
+| 各[Redis](redis.md)コマンドまたはパイプライン | コマンド名（`GET`）または`PIPELINE` |
+| レンダリングおよび送信された各[email](mail.md#tracing-and-logging) | `mail.render`または`mail.send` |
+| 送信された各[SMS](notifications.md#sms-notifications) | `sms.send` |
 
 <!-- Laravel marks a span as failed when a request returns a `5xx` status, a command exits with an error, a job attempt, scheduled task, tick, background task, workflow run, or workflow step fails, or a database query, cache operation, Redis command, outgoing request, mail send, or SMS send fails. -->
 Laravel は、リクエストが `5xx` ステータスを返した場合、コマンドがエラーで終了した場合、ジョブの試行、スケジュールされたタスク、tick、バックグラウンドタスク、ワークフローの実行、またはワークフローのステップが失敗した場合、あるいはデータベースクエリ、キャッシュ操作、Redis コマンド、外部へのリクエスト、メール送信、または SMS 送信が失敗した場合に、スパンを失敗としてマークします。

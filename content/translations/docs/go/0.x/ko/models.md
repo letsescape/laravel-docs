@@ -543,7 +543,7 @@ posts, err := model.Query[models.Post]().
 | --- | --- |
 | `WhereEq`, `WhereNe`, `WhereLt`, `WhereLe`, `WhereGt`, `WhereGe` | Compares with `value` using `=`, `<>`, `<`, `<=`, `>`, or `>=` |
 | `Where(column, operator, value)` | Compares with `value` using `=`, `<>`, `<`, `<=`, `>`, `>=`, `like`, or `not like` |
-| `WhereIn(column, values)`, `WhereNotIn` | Is (or isn't) in a slice or [subquery](#comparing-with-subqueries); an empty slice matches no rows |
+| `WhereIn(column, values)`, `WhereNotIn` | Is (or isn't) in a slice or [subquery](#comparing-with-subqueries). An empty slice matches no rows in `WhereIn` and every row in `WhereNotIn` |
 | `WhereBetween(column, low, high)` | Falls between two values |
 | `WhereNull(column)`, `WhereNotNull` | Is (or isn't) `NULL` |
 | `WhereLike(column, pattern, caseSensitive)` | Matches a `like` pattern (`OrWhereLike`, `WhereNotLike`, and `OrWhereNotLike` are also available) |
@@ -551,17 +551,17 @@ posts, err := model.Query[models.Post]().
 | `WherePast(column)`, `WhereFuture` | Is before (or after) the current time |
 | `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | Falls on, before, or after today in UTC |
 -->
-| 메서드 | 열이 다음 조건을 만족하는 모델과 일치 |
+| 메서드 | 다음 조건을 만족하는 컬럼이 있는 모델과 일치 |
 | --- | --- |
 | `WhereEq`, `WhereNe`, `WhereLt`, `WhereLe`, `WhereGt`, `WhereGe` | `=`, `<>`, `<`, `<=`, `>` 또는 `>=`를 사용하여 `value`와 비교 |
 | `Where(column, operator, value)` | `=`, `<>`, `<`, `<=`, `>`, `>=`, `like` 또는 `not like`를 사용하여 `value`와 비교 |
-| `WhereIn(column, values)`, `WhereNotIn` | 슬라이스 또는 [subquery](#comparing-with-subqueries)에 포함됨(또는 포함되지 않음); 빈 슬라이스는 어떤 행과도 일치하지 않음 |
-| `WhereBetween(column, low, high)` | 두 값 사이에 있는 경우 |
-| `WhereNull(column)`, `WhereNotNull` | `NULL`이거나 아님 |
-| `WhereLike(column, pattern, caseSensitive)` | `like` 패턴과 일치함 (`OrWhereLike`, `WhereNotLike`, `OrWhereNotLike`도 사용 가능) |
-| `WhereColumn(first, operator, second)` | 같은 행의 다른 열과 비교 |
-| `WherePast(column)`, `WhereFuture` | 현재 시간 이전(또는 이후)인 경우 |
-| `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | UTC 기준으로 오늘이거나 오늘 이전 또는 이후임 |
+| `WhereIn(column, values)`, `WhereNotIn` | 슬라이스 또는 [subquery](#comparing-with-subqueries)에 포함됨(또는 포함되지 않음). 빈 슬라이스는 `WhereIn`에서 어떤 행과도 일치하지 않고 `WhereNotIn`에서는 모든 행과 일치 |
+| `WhereBetween(column, low, high)` | 두 값 사이에 있음 |
+| `WhereNull(column)`, `WhereNotNull` | `NULL`임(또는 그렇지 않음) |
+| `WhereLike(column, pattern, caseSensitive)` | `like` 패턴과 일치(`OrWhereLike`, `WhereNotLike`, `OrWhereNotLike`도 사용 가능) |
+| `WhereColumn(first, operator, second)` | 같은 행의 다른 컬럼과 비교 |
+| `WherePast(column)`, `WhereFuture` | 현재 시간보다 이전(또는 이후)임 |
+| `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | UTC 기준 오늘이거나 오늘보다 이전 또는 이후임 |
 
 <!-- Use `OrWhere` (and `OrWhereEq`, `OrWhereGt`, and so on) to join conditions with `OR`, and `WhereGroup` to wrap grouped conditions in parentheses: -->
 조건을 `OR`로 연결하려면 `OrWhere`와 `OrWhereEq`, `OrWhereGt` 등을 사용하고, 조건 그룹을 괄호로 감싸려면 `WhereGroup`을 사용하세요.
@@ -1178,8 +1178,8 @@ func Update(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `model.Update` compares each value against the model's current field and skips the query, [`Updating` hook](#hooks), and [`Updated` event](#events) when nothing changed. If the row no longer exists, `Update` returns `*db.NotFoundError`. -->
-`model.Update`는 각 값을 모델의 현재 필드와 비교하며, 변경이 없으면 쿼리, [`Updating` hook](#hooks), [`Updated` event](#events)를 건너뜁니다. 행이 더 이상 없으면 `Update`는 `*db.NotFoundError`를 반환합니다.
+<!-- If `values` is empty (or every [`validation.Sometimes`](#updating-only-the-fields-a-request-sends) entry is absent), `model.Update` skips the query, [`Updating` hook](#hooks), and [`Updated` event](#events). If the row no longer exists, `Update` returns `*db.NotFoundError`. -->
+`values`가 비어 있거나 모든 [`validation.Sometimes`](#updating-only-the-fields-a-request-sends) 항목이 없는 경우, `model.Update`는 쿼리, [`Updating` hook](#hooks), [`Updated` event](#events)를 건너뜁니다. 행이 더 이상 존재하지 않으면 `Update`는 `*db.NotFoundError`를 반환합니다.
 
 <!-- To update many rows in a single statement, check out [Updating many rows](#updating-many-rows). -->
 단일 문장으로 여러 행을 갱신하려면 [Updating many rows](#updating-many-rows)를 확인하세요.

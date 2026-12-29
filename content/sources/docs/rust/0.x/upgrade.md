@@ -6,6 +6,36 @@ When upgrading across multiple versions, apply each version section between your
 
 ---
 
+<a name="v0-7-0"></a>
+## v0.7.0
+
+### Breaking API changes
+
+#### `config::app::App` has a new field
+
+`laravel::config::app::App` now has an `asset_url` field of type `Option<String>`. If you build this struct with a literal that lists every field, add `asset_url: None`, or fill the fields you don't set with `..App::from_env(env)`.
+
+**What to search for:** `App {` across `src/config/` and `tests/`.
+
+---
+
+### Behavioral changes and optional cleanups
+
+- **Asset URLs.** If your environment sets `ASSET_URL`, your pages now load their built Vite assets from that URL. Earlier versions ignored the variable at runtime. Before you deploy, upload `public/build` to [your CDN](templates.md#serving-assets-from-a-cdn), or remove `ASSET_URL`.
+- **Files in AI conversations.** A stored conversation now keeps a reference to each file you attach from a storage disk or a local path, and reads the file again on later turns. If your application deletes those files after the first reply, keep them for as long as the [conversation](ai.md#conversations) may continue. Uploads are still saved with the message.
+- **Files sent to OpenAI-compatible providers.** Laravel now sends PDFs, audio, and other files to these providers. Earlier versions left out everything except images without telling you. A file that isn't an image can't be attached by URL, so `Attachment::from_url` now returns an error for one. Attach the file's contents instead.
+- **Web search domains.** OpenAI and xAI now follow the domains you allow or block on `web_search()`. Gemini can't filter by domain, so a request that includes a domain filter now fails instead of searching every site. Remove the filter from agents that use Gemini.
+- **Null search filters.** Typesense can't filter by `null`, so those searches now return an error. Index a boolean field, such as `has_author`, and filter by it instead. Meilisearch still supports `is_null` and `is_not_null`, but returns an error when you compare a range or a list with `null`.
+- **Workflow recovery.** `workflow:recover` now waits until a run is 15 minutes overdue before it queues the run again, so it doesn't repeat jobs that are still in a busy queue. If you run the command by hand after you clear a queue, run it again after 15 minutes.
+- **SQS region.** If your environment already sets `SQS_REGION`, the `sqs` connection now uses it instead of `AWS_DEFAULT_REGION`.
+- **Agent skills.** New applications now come with updated agent skills. The authentication skill covers two-factor authentication, personal access tokens, and password confirmation. Upgrading the framework doesn't change the skills in your repository, so ask your coding agent to update them:
+
+    ```text
+    Update the skills in .agents/skills to match https://github.com/laravel/rust/tree/v0.7.0/.agents/skills. Keep any changes and skills we added ourselves, and add any new skills to the Skills section of AGENTS.md.
+    ```
+
+---
+
 <a name="v0-6-0"></a>
 ## v0.6.0
 

@@ -108,11 +108,11 @@ A Resend template supplies the body, so the first message has no `View`, `HTML`,
 <a name="amazon-ses"></a>
 ### Amazon SES
 
-To send through Amazon SES, select the `ses` mailer and name your region with `AWS_DEFAULT_REGION`. `SES_CONFIGURATION_SET` is optional, and sends every email with that configuration set:
+To send through Amazon SES, select the `ses` mailer. If you verified your domain in a different region from `AWS_DEFAULT_REGION`, set `SES_REGION` to that region. You may also set `SES_CONFIGURATION_SET` to use a configuration set for every email:
 
 ```ini
 MAIL_MAILER=ses
-AWS_DEFAULT_REGION=us-east-1
+SES_REGION=eu-west-1
 SES_CONFIGURATION_SET=transactional
 ```
 

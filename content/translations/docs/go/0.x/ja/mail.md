@@ -140,12 +140,12 @@ Resendのテンプレートが本文を提供するため、最初のメッセ�
 <!-- ### Amazon SES -->
 ### Amazon SES
 
-<!-- To send through Amazon SES, select the `ses` mailer and name your region with `AWS_DEFAULT_REGION`. `SES_CONFIGURATION_SET` is optional, and sends every email with that configuration set: -->
-Amazon SESで送るには`ses`メーラーを選び、`AWS_DEFAULT_REGION`にリージョンを指定します。`SES_CONFIGURATION_SET`は任意で、指定するとすべてのメールにその設定セットを使用します。
+<!-- To send through Amazon SES, select the `ses` mailer. If you verified your domain in a different region from `AWS_DEFAULT_REGION`, set `SES_REGION` to that region. You may also set `SES_CONFIGURATION_SET` to use a configuration set for every email: -->
+Amazon SESを使用して送信するには、`ses`メーラを選択します。`AWS_DEFAULT_REGION`とは異なるリージョンでドメインを検証した場合は、`SES_REGION`にそのリージョンを設定します。また、`SES_CONFIGURATION_SET`を設定して、すべてのメールに設定セットを使用することもできます：
 
 ```ini
 MAIL_MAILER=ses
-AWS_DEFAULT_REGION=us-east-1
+SES_REGION=eu-west-1
 SES_CONFIGURATION_SET=transactional
 ```
 

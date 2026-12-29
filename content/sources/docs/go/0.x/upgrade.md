@@ -6,6 +6,63 @@ When upgrading across multiple versions, apply each version section between your
 
 ---
 
+<a name="v0-7-0"></a>
+## v0.7.0
+
+### Breaking API changes
+
+#### Decimals can't be compared with `==`
+
+`numeric.Decimal` no longer supports `==`, because it could report two equal amounts as different. Code that compares two decimals this way, or uses one as a map key, no longer compiles. The same goes for any struct that has a `Decimal` field. Compare decimals with `Equal` or `Cmp` instead:
+
+| Before | After |
+| --- | --- |
+| `order.Total == refund.Total` | `order.Total.Equal(refund.Total)` |
+| `order.Total != refund.Total` | `!order.Total.Equal(refund.Total)` |
+
+To use an amount as a map key, use its text, as in `totals[order.Total.String()]`. Amounts with different scales, such as `1.5` and `1.50`, have different text, so call `Round` first if you need them to match.
+
+The compiler can't find a comparison between two `any` values that hold decimals. That comparison now panics, so check any code that compares values of type `any`.
+
+**What to search for:** `numeric.Decimal` in structs that you compare or use as map keys, and `map[numeric.Decimal]`.
+
+#### Chain callbacks need a `Catch` method
+
+If you pass a job without a `Catch` method to a chain's [`Catch`](queues.md#chain-failures), `Dispatch` now returns an error and queues nothing. Earlier versions dispatched the chain, but couldn't run the callback when a job failed. Add the method to the job:
+
+```go
+func (j NotifyImportFailed) Catch(ctx context.Context, err error) error {
+	// Notify the import's owner...
+	return nil
+}
+```
+
+**What to search for:** `queue.NewChain(` followed by `.Catch(`.
+
+<a name="v0-7-0-behavioral-changes"></a>
+### Behavioral changes and optional cleanups
+
+- **Asset URLs.** If your environment sets `ASSET_URL`, your pages now load their built Vite assets from that URL. Earlier versions ignored the variable at runtime. Before you deploy, upload `public/build` to [your CDN](vite.md#serving-assets-from-a-cdn), or remove `ASSET_URL`.
+- **Boolean select menus.** When the current value passed to `selected` is a `bool`, only the option with the same boolean value is selected. Earlier versions selected every option when the value was `true`, and none when it was `false`. An option such as `"pro"` isn't a boolean, so `selected "plan" "pro" .IsPro` now always returns `false` for the current value. Pass the plan's name as the current value instead. A single checkbox with `checked` works as before.
+- **Prompt defaults.** A [prompt](console.md#running-unattended) now checks its default against `console.Required` and `console.Validate`. If a scheduled or deployed command runs unattended with a default that doesn't pass, it now fails. Run those commands once with `--no-interaction` before you deploy.
+- **Missing users.** Your own `Users` provider and request guards may now return a query's error as it is, and Laravel treats a missing row as [no user](authentication.md#stateless-authentication). You may remove calls to `auth.Found` from them. To turn away a user that does exist, return `auth.ErrUserNotFound`. If your own code calls the provider directly, keep `auth.Found` around that call.
+- **Deadlocks on MySQL and MariaDB.** A [deadlock](database.md#handling-deadlocks) rolls back the whole transaction. If your code ignores that error and continues, later queries and `db.Transaction` now return the deadlock instead of saving only the writes that came after it. To retry the transaction, use `db.TransactionWithAttempts`.
+- **Files in AI conversations.** A stored conversation now keeps a reference to each file you attach from a storage disk or a local path, and reads the file again on later turns. If your application deletes those files after the first reply, keep them for as long as the [conversation](ai.md#attachments-in-stored-conversations) may continue. Uploads are still saved with the message.
+- **Files sent to OpenAI-compatible providers.** Laravel now sends PDFs, audio, and other files to these providers. Earlier versions left out everything except images without telling you. A file that isn't an image can't be attached by URL, so `ai.FromURL` now returns an error for one. Attach the file's contents instead.
+- **AI provider options.** Gemini and OpenAI-compatible providers now receive the options you set with `Option`, as OpenAI and Anthropic already did. Earlier versions left them out. If an agent may use several providers, put an option that only one of them accepts under that provider's name, as in `Option("openai", map[string]any{"store": true})`.
+- **Web search domains.** OpenAI and xAI now follow `ai.AllowedDomains` and `ai.BlockedDomains`. Gemini can't filter by domain, so a request that includes a domain filter now fails instead of searching every site. Remove the filter from agents that use Gemini.
+- **Interrupted tool approvals.** Laravel now runs an approved tool call only once, even if two requests approve it. If your server stops while the tool is running, or your database can't save the tool's result, Laravel can't tell whether the tool finished, so the conversation returns a `409` for every new message. To reopen it, check whether the tool did its work. Then replace the conversation's `pending_state` in `agent_conversations` with the JSON under its `running` key, and deny the call if the tool already ran.
+- **Null search filters.** Typesense can't filter by `nil`, so those searches now return an error. Index a boolean field, such as `has_author`, and filter by it instead. On Meilisearch, `WhereEq` and `WhereNe` now find documents with and without a value when you pass `nil`, and a range or a list that contains `nil` returns an error.
+- **Workflow recovery.** `workflow:recover` now waits until a run is 15 minutes overdue before it queues the run again, so it doesn't repeat jobs that are still in a busy queue. If you run the command by hand after you clear a queue, run it again after 15 minutes.
+- **SQS region.** If your environment already sets `SQS_REGION`, the `sqs` connection now uses it instead of `AWS_DEFAULT_REGION`.
+- **Agent skills.** New applications now come with updated agent skills. The authentication skill covers two-factor authentication, personal access tokens, and password confirmation. Upgrading the framework doesn't change the skills in your repository, so ask your coding agent to update them:
+
+    ```text
+    Update the skills in .agents/skills to match https://github.com/laravel/go/tree/v0.7.0/.agents/skills. Keep any changes and skills we added ourselves, and add any new skills to the Skills section of AGENTS.md.
+    ```
+
+---
+
 <a name="v0-6-0"></a>
 ## v0.6.0
 

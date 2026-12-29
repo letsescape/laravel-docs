@@ -24,12 +24,11 @@
 <!-- ## Exporting traces -->
 ## Exporting traces
 
-<!-- To export traces, add Laravel's `opentelemetry` feature to `laravel-rust` in your `Cargo.toml`: -->
-트레이스를 내보내려면 `Cargo.toml`의 `laravel-rust`에 Laravel의 `opentelemetry` 기능을 추가하세요.
+<!-- To export traces, enable Laravel's `opentelemetry` Cargo feature: -->
+트레이스를 내보내려면 Laravel의 `opentelemetry` Cargo 기능을 활성화합니다:
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["database-postgres", "opentelemetry"] }
+```shell
+cargo add laravel-rust --features opentelemetry
 ```
 
 <!-- Then configure OpenTelemetry's standard environment variables in your `.env` file. Laravel starts exporting traces as soon as an endpoint is configured: -->
@@ -129,25 +128,25 @@ Laravel은 OpenTelemetry의 시맨틱 규약에 따라 각 스팬의 이름을 �
 | Each [cache](cache.md) operation | The operation name (`cache.get`) |
 | Each [Redis](redis.md) command or pipeline | The command name (`GET`) or `PIPELINE` |
 | Each [email](mail.md#tracing-and-logging) rendered and sent | `mail.render` or `mail.send` |
-| Each [SMS](sms.md) sent | `sms.send` |
+| Each [SMS](notifications.md#sms-notifications) sent | `sms.send` |
 -->
 | 스팬 | 이름 |
 | --- | --- |
-| [health route](routing.md#the-health-route)을 제외한 각 HTTP 요청 | 메서드와 라우트(`GET /users/{user}`). `PURGE` 같은 비표준 메서드는 `HTTP`로 대체 |
-| [long-running commands](console.md#long-running-commands)을 제외한 각 [console command](console.md) | 명령 이름(`reports:generate`) |
-| [queued job](queues.md)의 각 시도 | 작업 이름 |
+| [health route](routing.md#the-health-route)를 제외한 각 HTTP 요청 | 메서드와 라우트(`GET /users/{user}`). `PURGE`와 같은 비표준 메서드는 `HTTP`로 대체 |
+| [long-running commands](console.md#long-running-commands)를 제외한 각 [console command](console.md) | 명령어의 이름(`reports:generate`) |
+| [queued job](queues.md)의 각 시도 | 잡의 이름 |
 | 각 [scheduled task](scheduling.md) | 작업의 설명 |
 | 각 [tick](tasks.md#ticks) | 틱의 이름 |
 | `task::background`로 시작된 각 [background task](tasks.md#managed-background-work) | `background` |
-| [workflow run](workflows.md#events)의 각 진행 | `workflow` 및 워크플로 이름(`workflow users.onboard`) |
-| [workflow step](workflows.md#steps)의 각 시도 | `step` 및 단계 이름(`step charge card`) |
-| [outgoing HTTP request](http-client.md)의 각 시도 | HTTP 메서드(`GET`), 비표준 메서드인 경우 `HTTP` |
-| 각 [database](database.md) 쿼리 | SQL 작업 및 테이블(`SELECT orders`), 또는 해당하는 테이블이 없으면 작업만 |
-| 시작, 커밋 또는 롤백된 각 [database transaction](database.md#transactions) | `BEGIN`, `COMMIT` 또는 `ROLLBACK`, 중첩 트랜잭션의 경우 `SAVEPOINT` 또는 `RELEASE` |
-| 각 [cache](cache.md) 작업 | 작업 이름(`cache.get`) |
-| 각 [Redis](redis.md) 명령 또는 파이프라인 | 명령 이름(`GET`) 또는 `PIPELINE` |
+| [workflow run](workflows.md#events)의 각 진행 | `workflow`과 워크플로의 이름(`workflow users.onboard`) |
+| [workflow step](workflows.md#steps)의 각 시도 | `step`과 단계의 이름(`step charge card`) |
+| [outgoing HTTP request](http-client.md)의 각 시도 | HTTP 메서드(`GET`). 비표준 메서드의 경우 `HTTP` |
+| 각 [database](database.md) 쿼리 | SQL 연산과 테이블(`SELECT orders`). 해당하는 테이블이 없으면 연산만 표시 |
+| 시작, 커밋 또는 롤백된 각 [database transaction](database.md#transactions) | `BEGIN`, `COMMIT` 또는 `ROLLBACK`. 중첩 트랜잭션의 경우 `SAVEPOINT` 또는 `RELEASE` |
+| 각 [cache](cache.md) 연산 | 연산 이름(`cache.get`) |
+| 각 [Redis](redis.md) 명령어 또는 파이프라인 | 명령어 이름(`GET`) 또는 `PIPELINE` |
 | 렌더링되어 전송된 각 [email](mail.md#tracing-and-logging) | `mail.render` 또는 `mail.send` |
-| 전송된 각 [SMS](sms.md) | `sms.send` |
+| 전송된 각 [SMS](notifications.md#sms-notifications) | `sms.send` |
 
 <!-- Laravel marks a span as failed when a request returns a `5xx` status, a command exits with an error, a job attempt, scheduled task, tick, background task, workflow run, or workflow step fails, or a database query, cache operation, Redis command, outgoing request, mail send, or SMS send fails. -->
 Laravel은 요청이 `5xx` 상태를 반환하거나, 명령이 오류와 함께 종료되거나, 작업 시도, 예약된 작업, 틱, 백그라운드 작업, 워크플로 실행 또는 워크플로 단계가 실패하거나, 데이터베이스 쿼리, 캐시 작업, Redis 명령, 외부로 보내는 요청, 메일 전송 또는 SMS 전송이 실패하면 스팬을 실패로 표시합니다.

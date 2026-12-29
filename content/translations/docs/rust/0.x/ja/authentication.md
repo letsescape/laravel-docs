@@ -212,8 +212,8 @@ pub async fn login(auth: Auth<User>, form: Valid<Login>) -> laravel::Result<Redi
 <!-- On success, `attempt` regenerates the session ID, stores the user in the session, and returns the user. `Redirect::intended` sends the user back to the URL they originally tried to visit before [`Authenticate`](#redirecting-guests) redirected them to login, falling back to the route you specify. -->
 成功すると、`attempt` はセッション ID を再生成し、ユーザーをセッションに保存して返します。`Redirect::intended` は [`Authenticate`](#redirecting-guests) によってログインへ送られる前に訪問しようとしていた URL へユーザーを戻し、その URL がなければ指定したルートへ送ります。
 
-<!-- Laravel hashes passwords using Bcrypt. When you raise `BCRYPT_ROUNDS`, `attempt` automatically rehashes the user's password with the new work factor on their next login, as [Hashing](hashing.md#determining-if-a-password-needs-to-be-rehashed) describes. -->
-Laravel は Bcrypt でパスワードをハッシュ化します。`BCRYPT_ROUNDS` を引き上げると、[Hashing](hashing.md#determining-if-a-password-needs-to-be-rehashed) の説明どおり、次回ログイン時に `attempt` が新しいコストでパスワードを自動的に再ハッシュします。
+<!-- Laravel hashes passwords with bcrypt by default, and also supports Argon2i and Argon2id. When you switch `HASH_DRIVER` or raise your hashing cost settings, `attempt` automatically rehashes the user's password with the new configuration on their next login, as [Hashing](hashing.md#determining-if-a-password-needs-to-be-rehashed) describes. -->
+Laravelはデフォルトでbcryptを使用してパスワードをハッシュ化し、Argon2iとArgon2idもサポートしています。`HASH_DRIVER`を切り替えるか、ハッシュ化のコスト設定を引き上げると、[Hashing](hashing.md#determining-if-a-password-needs-to-be-rehashed)で説明されているように、`attempt`はユーザーの次回のログイン時に、新しい設定でパスワードを自動的に再ハッシュ化します。
 
 <a name="throttling-login-attempts"></a>
 <!-- ### Throttling login attempts -->
@@ -338,8 +338,8 @@ PostgreSQL と SQLite の文字列比較は大文字と小文字を区別する�
 <!-- ### Handling a failed login yourself -->
 ### Handling a failed login yourself
 
-<!-- If you want to handle a failed login yourself, call `validate` before `login`. The `validate` method returns the user if the email and password match, or `None` if they don't. It doesn't sign the user in. -->
-ログインの失敗を自分で処理する場合は、`login`の前に`validate`を呼び出します。`validate`メソッドは、メールアドレスとパスワードが一致すればユーザーを返し、一致しなければ`None`を返します。ユーザーはログインしません。
+<!-- If you want to handle a failed login yourself, call `validate` before `login`. The `validate` method returns the matching user without signing them in. If the email and password don't match, it returns an `InvalidCredentials` validation error. -->
+ログインの失敗を自分で処理する場合は、`login`の前に`validate`を呼び出します。`validate`メソッドは、一致するユーザーをログインさせずに返します。メールアドレスとパスワードが一致しない場合は、`InvalidCredentials`バリデーションエラーを返します。
 
 <!-- Since `login` signs the user in immediately, call `with_two_factor()` to ask for a code if they've enabled [two-factor authentication](two-factor-authentication.md). -->
 `login`はユーザーを直ちにログインさせるため、ユーザーが[two-factor authentication](two-factor-authentication.md)を有効にしている場合は、`with_two_factor()`を呼び出してコードの入力を求めます。
@@ -348,16 +348,16 @@ PostgreSQL と SQLite の文字列比較は大文字と小文字を区別する�
 例えば `users` テーブルに null を許容する `suspended_at` カラムがあるとします。次のハンドラーは [above](#attempting-a-login) の `Login` フォームを処理し、失敗した試行を記録して、停止中のユーザーにアカウントがロックされた理由を伝えます。
 
 ```rust
-use laravel::auth::Auth;
+use laravel::auth::{Auth, InvalidCredentials};
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
 pub async fn login(auth: Auth<User>, form: Valid<Login>) -> laravel::Result<Redirect> {
-    let Some(user) = auth.validate(&form.email, &form.password).await? else {
-        tracing::info!(email = form.email, "failed login");
-
-        invalid!(email => "These credentials do not match our records.");
-    };
+    let user = auth.validate(&form.email, &form.password).await.inspect_err(|error| {
+        if error.is::<InvalidCredentials>() {
+            tracing::info!(email = form.email, "failed login");
+        }
+    })?;
 
     if user.suspended_at.is_some() {
         invalid!(email => "This account has been suspended.");

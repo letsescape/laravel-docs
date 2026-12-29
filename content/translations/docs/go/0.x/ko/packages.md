@@ -121,30 +121,32 @@ Laravel은 애플리케이션 시작 중 요청을 처리하거나 명령을 실
 | `Errors` | Custom [error](#errors) reporting and rendering | `Errors` |
 | `LogHandler` | A [log handler](#logging) that sees every record | `LogHandler` |
 | `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | Custom stores (like a [cache store](cache.md#cache-stores-of-your-own) or [session store](session.md#session-stores-of-your-own)) that the application selects by name | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
-| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | A [mailer](mail.md#writing-a-transport), a [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels), or [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
+| `StorageDriver` | A custom [storage driver](filesystem.md#custom-drivers) for `config.CustomDisk` disks and `storage.Build` | `StorageDrivers` |
+| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | A [mailer](mail.md#writing-a-transport), a [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels), or [Slack actions](notifications.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
 | `SearchEngine` | A [search engine](search.md#custom-engines) that `SEARCH_ENGINE` selects | `SearchEngines` |
 -->
 | 메서드 | 추가하는 항목 | `laravel.Options`의 대응 항목 |
 | --- | --- | --- |
-| `Env()`, `Config()` | 추가하는 항목이 없습니다. [your settings](#configuration)를 읽어 올 환경과 애플리케이션의 최종 설정을 반환합니다. | `Env`, `Config` |
+| `Env()`, `Config()` | 추가하는 항목 없음. [your settings](#configuration)을 읽어올 환경과 애플리케이션의 최종 설정을 반환합니다. | `Env`, `Config` |
 | `Packages` | 패키지에 포함된 [Additional packages](#registering-additional-packages) | `Packages` |
 | `Services` | 패키지의 잡과 애플리케이션의 핸들러가 컨텍스트를 통해 찾는 패키지의 [services](#services) | `Services` |
-| `Web`, `API`, `Bare` | 웹 또는 API 그룹의 [Routes](#routes), 또는 접두사나 그룹 미들웨어가 없는 라우트 | `Routes.Web`, `Routes.API`, `Routes.Bare` |
+| `Web`, `API`, `Bare` | 웹 또는 API 그룹의 [Routes](#routes) 또는 접두사나 그룹 미들웨어가 없는 라우트 | `Routes.Web`, `Routes.API`, `Routes.Bare` |
 | `Channels` | 패키지의 [broadcast channels](#routes)을 구독할 수 있는 대상 | `Routes.Channels` |
-| `Middleware` | 전역, 웹, API [middleware](#middleware) | `Middleware` |
+| `Middleware` | 전역, 웹 및 API [middleware](#middleware) | `Middleware` |
 | `Views`, `ViewFuncs` | [View](#views) 네임스페이스와 모든 뷰에서 호출할 수 있는 [functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
-| `Assets` | `/vendor/<namespace>/`에서 제공되는 임베디드 [assets](#assets) | 없음 |
-| `Migrations`, `Seeders` | `migrate`가 실행하는 [Migrations](#migrations)와 `db:seed`가 실행하는 [seeders](#seeders) | `Migrations`, `Seeders` |
+| `Assets` | `/vendor/<namespace>/`에서 제공되는 내장 [assets](#assets) | 없음 |
+| `Migrations`, `Seeders` | `migrate`가 실행하는 [Migrations](#migrations)과 `db:seed`가 실행하는 [seeders](#seeders) | `Migrations`, `Seeders` |
 | `Commands` | [Console commands](#commands) | `Commands` |
-| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands)와 지속성을 갖춘 [workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
+| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands) 및 내구성 있는 [workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
 | `Listeners` | [Event listeners](events.md#listeners-from-packages) | `Listeners` |
 | `Ticks` | 각 서버 프로세스 내에서 반복되는 [Ticks](tasks.md#ticks) | `Ticks` |
 | `Features` | [Feature flags](#feature-flags) | `Features` |
 | `Errors` | 사용자 정의 [error](#errors) 보고 및 렌더링 | `Errors` |
 | `LogHandler` | 모든 레코드를 확인하는 [log handler](#logging) | `LogHandler` |
 | `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | 애플리케이션이 이름으로 선택하는 사용자 정의 스토어(예: [cache store](cache.md#cache-stores-of-your-own) 또는 [session store](session.md#session-stores-of-your-own)) | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
-| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport), [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels) 또는 [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
-| `SearchEngine` | `SEARCH_ENGINE`가 선택하는 [search engine](search.md#custom-engines) | `SearchEngines` |
+| `StorageDriver` | `config.CustomDisk` 디스크와 `storage.Build`을 위한 사용자 정의 [storage driver](filesystem.md#custom-drivers) | `StorageDrivers` |
+| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport), [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels) 또는 [Slack actions](notifications.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
+| `SearchEngine` | `SEARCH_ENGINE`이 선택하는 [search engine](search.md#custom-engines) | `SearchEngines` |
 
 <!-- When your package adds a store, give it a name of its own, like `vault`. An application then selects it with the same setting used for Laravel's built-in stores (for example, `CACHE_STORE=vault`). -->
 패키지가 저장소를 추가할 때는 `vault`처럼 고유한 이름을 지정하세요. 그러면 애플리케이션은 Laravel의 내장 저장소에 사용하는 것과 동일한 설정(예: `CACHE_STORE=vault`)으로 해당 저장소를 선택합니다.

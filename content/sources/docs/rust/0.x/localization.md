@@ -73,8 +73,6 @@ Name each file after its language, such as `es.json`, `fr.json`, or `pt_BR.json`
 
 When the current language has no translation for a text, or an empty one, Laravel looks in the language without its region, so `pt_BR` reads `pt.json`, and then in `APP_FALLBACK_LOCALE`. When no file translates the text, Laravel uses the English text as written.
 
-Laravel loads your translation files when the application starts, so restart the server after editing them. If a file isn't valid, startup fails and prints an error naming the file.
-
 Your application reads these files from disk, because they aren't compiled into its binary. When you deploy to your own servers, put the `lang` directory next to the binary. If the directory is missing, your application still starts, but it shows your text in English. To learn more, check out the deployment guide's section on [what goes on the server](deployment.md#what-goes-on-the-server).
 
 <a name="translating-text"></a>

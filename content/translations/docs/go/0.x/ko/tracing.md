@@ -119,25 +119,25 @@ Laravel은 OpenTelemetry의 시맨틱 규약에 따라 각 스팬에 이름을 �
 | Each [cache](cache.md) operation | The operation name (`cache.get`) |
 | Each [Redis](redis.md) command, pipeline, or transaction | The command name (`GET`), or `PIPELINE` or `MULTI` |
 | Each [email](mail.md#tracing-and-logging) rendered and sent | `mail.render` or `mail.send` |
-| Each [text message](sms.md) sent | `sms.send` |
+| Each [text message](notifications.md#sms-notifications) sent | `sms.send` |
 -->
 | 스팬 | 이름 |
 | --- | --- |
-| [health route](routing.md#the-health-route)을 제외한 각 HTTP 요청 | 메서드와 경로(`GET /users/{user}`), 또는 표준 메서드 이외의 메서드인 경우 `HTTP`와 경로 |
-| [long-running commands](console.md#long-running-commands)을 제외한 각 [console command](console.md) | 명령어 이름(`reports:generate`) |
-| [queued job](queues.md)의 각 시도 | 작업 이름 |
+| [health route](routing.md#the-health-route)를 제외한 각 HTTP 요청 | 메서드와 라우트(`GET /users/{user}`), 또는 표준 메서드가 아닌 경우 `HTTP`와 라우트 |
+| [long-running commands](console.md#long-running-commands)를 제외한 각 [console command](console.md) | 명령어 이름(`reports:generate`) |
+| [queued job](queues.md)의 각 시도 | 잡 이름 |
 | 각 [scheduled task](scheduling.md) | 작업 이름 |
-| 각 [tick](tasks.md#ticks) | 틱의 이름 |
+| 각 [tick](tasks.md#ticks) | 틱 이름 |
 | `r.Background` 또는 `laravel.Background`로 시작된 각 [background task](tasks.md#background-work) | `background` |
-| [workflow run](workflows.md#how-a-run-advances)의 각 진행 | `workflow` 및 워크플로 이름(`workflow orders.checkout`) |
-| [workflow step](workflows.md#steps)의 각 시도 | `step` 및 단계 이름(`step charge card`) |
+| [workflow run](workflows.md#how-a-run-advances)의 각 진행 | `workflow`와 워크플로 이름(`workflow orders.checkout`) |
+| [workflow step](workflows.md#steps)의 각 시도 | `step`과 단계 이름(`step charge card`) |
 | [outgoing HTTP request](http-client.md)의 각 시도 | HTTP 메서드(`GET`) 또는 `HTTP` |
-| 각 [database](database.md) 쿼리 | SQL 작업과 테이블(`SELECT orders`), 또는 해당하는 테이블이 없으면 작업만 |
+| 각 [database](database.md) 쿼리 | SQL 연산과 테이블(`SELECT orders`), 또는 해당하는 테이블이 없으면 연산만 |
 | 시작, 커밋 또는 롤백된 각 [database transaction](database.md#transactions) | `BEGIN`, `COMMIT` 또는 `ROLLBACK` |
-| 각 [cache](cache.md) 작업 | 작업 이름(`cache.get`) |
-| 각 [Redis](redis.md) 명령, 파이프라인 또는 트랜잭션 | 명령 이름(`GET`), 또는 `PIPELINE` 또는 `MULTI` |
-| 렌더링되어 전송된 각 [email](mail.md#tracing-and-logging) | `mail.render` 또는 `mail.send` |
-| 전송된 각 [text message](sms.md) | `sms.send` |
+| 각 [cache](cache.md) 연산 | 연산 이름(`cache.get`) |
+| 각 [Redis](redis.md) 명령어, 파이프라인 또는 트랜잭션 | 명령어 이름(`GET`), `PIPELINE` 또는 `MULTI` |
+| 렌더링하고 전송한 각 [email](mail.md#tracing-and-logging) | `mail.render` 또는 `mail.send` |
+| 전송한 각 [text message](notifications.md#sms-notifications) | `sms.send` |
 
 <!-- Laravel marks a span as failed when a request returns a `5xx` status, a command exits with an error, a job attempt, scheduled task, tick, background task, workflow run, or workflow step fails, a database query, cache operation, Redis command, email send, or SMS send fails, or an outgoing request gets a `4xx` or `5xx` response or no response at all. A cache read whose value doesn't decode as the type you asked for fails too. -->
 요청이 `5xx` 상태를 반환하거나, 명령이 오류와 함께 종료되거나, 작업 시도, 예약된 작업, 틱, 백그라운드 작업, 워크플로 실행 또는 워크플로 단계가 실패하거나, 데이터베이스 쿼리, 캐시 작업, Redis 명령, 이메일 전송 또는 SMS 전송이 실패하거나, 외부로 보내는 요청이 `4xx` 또는 `5xx` 응답을 받거나 응답을 전혀 받지 못하면 Laravel은 스팬을 실패로 표시합니다. 캐시 읽기에서 값을 요청한 타입으로 디코딩할 수 없는 경우에도 실패로 처리됩니다.

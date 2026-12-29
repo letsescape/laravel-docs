@@ -543,7 +543,7 @@ posts, err := model.Query[models.Post]().
 | --- | --- |
 | `WhereEq`, `WhereNe`, `WhereLt`, `WhereLe`, `WhereGt`, `WhereGe` | Compares with `value` using `=`, `<>`, `<`, `<=`, `>`, or `>=` |
 | `Where(column, operator, value)` | Compares with `value` using `=`, `<>`, `<`, `<=`, `>`, `>=`, `like`, or `not like` |
-| `WhereIn(column, values)`, `WhereNotIn` | Is (or isn't) in a slice or [subquery](#comparing-with-subqueries); an empty slice matches no rows |
+| `WhereIn(column, values)`, `WhereNotIn` | Is (or isn't) in a slice or [subquery](#comparing-with-subqueries). An empty slice matches no rows in `WhereIn` and every row in `WhereNotIn` |
 | `WhereBetween(column, low, high)` | Falls between two values |
 | `WhereNull(column)`, `WhereNotNull` | Is (or isn't) `NULL` |
 | `WhereLike(column, pattern, caseSensitive)` | Matches a `like` pattern (`OrWhereLike`, `WhereNotLike`, and `OrWhereNotLike` are also available) |
@@ -551,17 +551,17 @@ posts, err := model.Query[models.Post]().
 | `WherePast(column)`, `WhereFuture` | Is before (or after) the current time |
 | `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | Falls on, before, or after today in UTC |
 -->
-| メソッド | カラムが次の条件に一致するモデル |
+| メソッド | カラムが次の条件を満たすモデルに一致 |
 | --- | --- |
-| `WhereEq`, `WhereNe`, `WhereLt`, `WhereLe`, `WhereGt`, `WhereGe` | `=`、`<>`、`<`、`<=`、`>`、または`>=`を使用して`value`と比較する |
-| `Where(column, operator, value)` | `=`、`<>`、`<`、`<=`、`>`、`>=`、`like`、または`not like`を使用して`value`と比較する |
-| `WhereIn(column, values)`, `WhereNotIn` | スライスまたは[subquery](#comparing-with-subqueries)に含まれる（または含まれない）。空のスライスはどの行にも一致しない |
-| `WhereBetween(column, low, high)` | 2つの値の間にある |
-| `WhereNull(column)`, `WhereNotNull` | `NULL` である（または、ではない） |
-| `WhereLike(column, pattern, caseSensitive)` | `like` パターンに一致する（`OrWhereLike`、`WhereNotLike`、`OrWhereNotLike` も使用可能） |
-| `WhereColumn(first, operator, second)` | 同じ行の別のカラムと比較する |
-| `WherePast(column)`, `WhereFuture` | 現在の時刻より前（または後）である |
-| `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | UTCで今日、今日より前、または今日より後の日付である |
+| `WhereEq`、`WhereNe`、`WhereLt`、`WhereLe`、`WhereGt`、`WhereGe` | `=`、`<>`、`<`、`<=`、`>`、または`>=`を使って`value`と比較します |
+| `Where(column, operator, value)` | `=`、`<>`、`<`、`<=`、`>`、`>=`、`like`、または`not like`を使って`value`と比較します |
+| `WhereIn(column, values)`、`WhereNotIn` | スライスまたは[subquery](#comparing-with-subqueries)に含まれます（または含まれません）。空のスライスは、`WhereIn`ではどの行にも一致せず、`WhereNotIn`ではすべての行に一致します |
+| `WhereBetween(column, low, high)` | 2つの値の間にあります |
+| `WhereNull(column)`、`WhereNotNull` | `NULL`です（または、それではありません） |
+| `WhereLike(column, pattern, caseSensitive)` | `like`パターンに一致します（`OrWhereLike`、`WhereNotLike`、`OrWhereNotLike`も利用できます） |
+| `WhereColumn(first, operator, second)` | 同じ行の別のカラムと比較します |
+| `WherePast(column)`、`WhereFuture` | 現在時刻より前です（または後です） |
+| `WhereToday(column)`、`WhereBeforeToday`、`WhereAfterToday` | UTCで今日、今日より前、または今日より後です |
 
 <!-- Use `OrWhere` (and `OrWhereEq`, `OrWhereGt`, and so on) to join conditions with `OR`, and `WhereGroup` to wrap grouped conditions in parentheses: -->
 条件を `OR` で結合するには `OrWhere`（および `OrWhereEq`、`OrWhereGt` など）を使い、条件を括弧でまとめるには `WhereGroup` を使ってください。
@@ -1178,8 +1178,8 @@ func Update(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `model.Update` compares each value against the model's current field and skips the query, [`Updating` hook](#hooks), and [`Updated` event](#events) when nothing changed. If the row no longer exists, `Update` returns `*db.NotFoundError`. -->
-`model.Update` は各値をモデルの現在のフィールドと比較し、変更がなければクエリ、[`Updating` hook](#hooks)、[`Updated` event](#events) をスキップします。行がすでに存在しない場合、`Update` は `*db.NotFoundError` を返します。
+<!-- If `values` is empty (or every [`validation.Sometimes`](#updating-only-the-fields-a-request-sends) entry is absent), `model.Update` skips the query, [`Updating` hook](#hooks), and [`Updated` event](#events). If the row no longer exists, `Update` returns `*db.NotFoundError`. -->
+`values`が空の場合（またはすべての[`validation.Sometimes`](#updating-only-the-fields-a-request-sends)エントリが存在しない場合）、`model.Update`はクエリ、[`Updating` hook](#hooks)、[`Updated` event](#events)をスキップします。行がすでに存在しない場合、`Update`は`*db.NotFoundError`を返します。
 
 <!-- To update many rows in a single statement, check out [Updating many rows](#updating-many-rows). -->
 1つの文で複数行を更新するには、[Updating many rows](#updating-many-rows) を参照してください。

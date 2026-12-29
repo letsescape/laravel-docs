@@ -194,11 +194,11 @@ pub async fn reset_password(
 <!-- ### Checking a link before showing the form -->
 ### Checking a link before showing the form
 
-<!-- A user may open an expired or already-used link. To notify them before they enter a new password, call `validate` on the reset page. It returns the matching user, or `None`, without consuming the reset token: -->
-사용자는 만료되었거나 이미 사용한 링크를 열 수도 있습니다. 새 비밀번호를 입력하기 전에 이를 알리려면 재설정 페이지에서 `validate`를 호출합니다. 토큰을 소비하지 않고 일치하는 사용자 또는 `None`을 반환합니다.
+<!-- A user may open an expired or already-used link. To notify them before they enter a new password, call `validate` on the reset page. It returns the matching user without consuming the reset token. If the link is invalid, you can check for `InvalidResetToken`: -->
+사용자가 만료되었거나 이미 사용된 링크를 열 수 있습니다. 새 비밀번호를 입력하기 전에 이를 알리려면 비밀번호 재설정 페이지에서 `validate`를 호출합니다. 이 메서드는 재설정 토큰을 소비하지 않고 일치하는 사용자를 반환합니다. 링크가 유효하지 않은 경우 `InvalidResetToken`을 확인할 수 있습니다:
 
 ```rust
-use laravel::auth::Passwords;
+use laravel::auth::{InvalidResetToken, Passwords};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
@@ -208,8 +208,12 @@ pub async fn show_reset_password(
     Params(token): Params<String>,
     Query(ResetLink { email }): Query<ResetLink>,
 ) -> laravel::Result<Page> {
-    if passwords.validate(&email, &token).await?.is_none() {
-        return Ok(inertia::render("Auth/ResetLinkExpired", props! {}));
+    if let Err(error) = passwords.validate(&email, &token).await {
+        if error.is::<InvalidResetToken>() {
+            return Ok(inertia::render("Auth/ResetLinkExpired", props! {}));
+        }
+
+        return Err(error);
     }
 
     Ok(inertia::render(

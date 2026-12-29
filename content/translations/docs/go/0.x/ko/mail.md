@@ -140,12 +140,12 @@ Resend 템플릿이 본문을 제공하므로 첫 메시지에는 `View`, `HTML`
 <!-- ### Amazon SES -->
 ### Amazon SES
 
-<!-- To send through Amazon SES, select the `ses` mailer and name your region with `AWS_DEFAULT_REGION`. `SES_CONFIGURATION_SET` is optional, and sends every email with that configuration set: -->
-Amazon SES로 보내려면 `ses` 메일러를 선택하고 `AWS_DEFAULT_REGION`에 리전을 지정하세요. 선택 사항인 `SES_CONFIGURATION_SET`를 지정하면 모든 메일에 해당 구성 세트를 사용합니다.
+<!-- To send through Amazon SES, select the `ses` mailer. If you verified your domain in a different region from `AWS_DEFAULT_REGION`, set `SES_REGION` to that region. You may also set `SES_CONFIGURATION_SET` to use a configuration set for every email: -->
+Amazon SES를 통해 메일을 보내려면 `ses` 메일러를 선택합니다. `AWS_DEFAULT_REGION`과 다른 리전에서 도메인을 확인했다면 `SES_REGION`를 해당 리전으로 설정합니다. 모든 이메일에 설정 세트를 사용하도록 `SES_CONFIGURATION_SET`을 설정할 수도 있습니다:
 
 ```ini
 MAIL_MAILER=ses
-AWS_DEFAULT_REGION=us-east-1
+SES_REGION=eu-west-1
 SES_CONFIGURATION_SET=transactional
 ```
 

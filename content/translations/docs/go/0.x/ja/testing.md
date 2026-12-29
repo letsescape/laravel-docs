@@ -1145,7 +1145,6 @@ func TestPlacingAnOrder(t *testing.T) {
 <!-- Each subsystem's guide covers its fake and assertions: -->
 各サブシステムのガイドでフェイクとアサーションを説明しています。
 
-<!--
 - [Broadcasting](broadcasting.md#testing) (`broadcasttest.New`)
 - [Events](events.md#testing-events) (`eventtest.New`)
 - [HTTP client](http-client.md#testing) (`httpclienttest.New`)
@@ -1153,18 +1152,8 @@ func TestPlacingAnOrder(t *testing.T) {
 - [Notifications](notifications.md#testing) (`notificationtest.New`)
 - [Processes](processes.md#testing) (`processtest.New`)
 - [Queues](queues.md#faking-the-queue) (`queuetest.New`)
-- [Slack](slack.md#testing) (`slacktest.New`)
-- [SMS](sms.md#testing) (`smstest.New`)
--->
-- [Broadcasting](broadcasting.md#testing) (`broadcasttest.New`)
-- [Events](events.md#testing-events) (`eventtest.New`)
-- [HTTP client](http-client.md#testing) (`httpclienttest.New`)
-- [Mail](mail.md#testing) (`mailtest.New`)
-- [Notifications](notifications.md#testing) (`notificationtest.New`)
-- [Processes](processes.md#testing) (`processtest.New`)
-- [Queues](queues.md#faking-the-queue) (`queuetest.New`)
-- [Slack](slack.md#testing) (`slacktest.New`)
-- [SMS](sms.md#testing) (`smstest.New`)
+- [Slack](notifications.md#testing-slack-notifications) (`slacktest.New`)
+- [SMS](notifications.md#sending-a-text-without-a-notification) (`smstest.New`)
 
 <!-- A few fakes change what a request reads rather than what it sends. The `laraveltest.FakeDisk("public")` option replaces [storage disks](filesystem.md#testing) with temporary directories, and `feature.Fake(client.Context(), features.NewAPI, true)` pins a [feature flag](feature-flags.md#testing) to a value. -->
 一部のフェイクは送信内容ではなく、リクエストが読む内容を変更します。`laraveltest.FakeDisk("public")` は [storage disks](filesystem.md#testing) を一時ディレクトリに置き換え、`feature.Fake(client.Context(), features.NewAPI, true)` は [feature flag](feature-flags.md#testing) を値に固定します。

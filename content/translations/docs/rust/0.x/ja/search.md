@@ -78,12 +78,11 @@ let posts = Post::search(terms)
 <!-- ## Configuration -->
 ## Configuration
 
-<!-- Search is an optional Cargo feature. Enable `search` on `laravel-rust` in your application's `Cargo.toml`: -->
-検索は任意の Cargo 機能です。アプリケーションの `Cargo.toml` で `laravel-rust` の `search` を有効にしてください:
+<!-- To search your models, enable Laravel's `search` Cargo feature alongside your [database driver](database.md#drivers): -->
+モデルを検索するには、[database driver](database.md#drivers)とともにLaravelの`search` Cargo機能を有効にします。
 
-```toml
-[dependencies]
-laravel-rust = { version = "1", features = ["database-postgres", "search"] }
+```shell
+cargo add laravel-rust --features search
 ```
 
 <!-- Laravel reads your search settings from environment variables. The defaults work for most applications: -->

@@ -3,6 +3,8 @@
 
 - [Introduction](#introduction)
 - [Configuration](#configuration)
+    - [Bcrypt options](#bcrypt-options)
+    - [Argon2 options](#argon2-options)
 - [Basic usage](#basic-usage)
     - [Hashing passwords](#hashing-passwords)
     - [Storing hashes](#storing-hashes)
@@ -13,8 +15,8 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- The `laravel::hash` module hashes your users' passwords with bcrypt. Bcrypt is a great choice for passwords because you can tune how long a hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash. -->
-`laravel::hash` モジュールは、bcrypt を使ってユーザーのパスワードをハッシュ化します。Bcrypt はハッシュ化にかかる時間を調整でき、ハードウェアの高速化に合わせてその時間を増やせるため、パスワードに適しています。パスワードのハッシュ化では、時間がかかることが利点になります。推測を1回試すのに時間がかかるほど、攻撃者が盗んだハッシュを解読するのに必要な時間も長くなります。
+<!-- The `laravel::hash` module hashes your users' passwords with bcrypt, Argon2i, or Argon2id. These algorithms are a great choice for passwords because you can tune how long each hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash. -->
+`laravel::hash`モジュールは、bcrypt、Argon2i、またはArgon2idを使用してユーザーのパスワードをハッシュ化します。これらのアルゴリズムでは、各ハッシュの処理時間を調整でき、ハードウェアの高速化に合わせて処理時間を長くできるため、パスワードに適しています。パスワードのハッシュ化は遅いほど有利です。推測の試行にかかる時間が長いほど、攻撃者が盗んだハッシュを解読するために必要な時間も長くなります。
 
 <!-- In most applications, you won't need to call this module directly. [Authentication](authentication.md) verifies and updates password hashes automatically, and [`create!` and `update!`](models.md#creating-models) hash plain passwords assigned to `PasswordHash` columns. Call `hash::make` directly when you need a hash outside a model write. -->
 ほとんどのアプリケーションでは、このモジュールを直接呼び出す必要はありません。[Authentication](authentication.md) がパスワードハッシュを自動的に検証・更新し、[`create!` and `update!`](models.md#creating-models) が `PasswordHash` カラムに代入した平文のパスワードをハッシュ化します。モデルの書き込み処理以外でハッシュが必要な場合は、`hash::make` を直接呼び出してください。
@@ -23,15 +25,47 @@
 <!-- ## Configuration -->
 ## Configuration
 
-<!-- By default, Laravel hashes passwords with a bcrypt cost factor of `12`. You can adjust the work factor with `BCRYPT_ROUNDS`, where each increment doubles the hashing time: -->
-デフォルトでは、Laravel は bcrypt のコスト係数 `12` でパスワードをハッシュ化します。`BCRYPT_ROUNDS` で処理量を調整でき、値を 1 増やすごとにハッシュ化の時間が 2 倍になります。
+<!-- By default, Laravel hashes passwords with the `bcrypt` driver, which is fine for most applications. You may switch to Argon2id or Argon2i with the `HASH_DRIVER` environment variable, setting it to `bcrypt`, `argon2id`, or `argon`: -->
+デフォルトでは、Laravelは`bcrypt`ドライバを使用してパスワードをハッシュ化します。これはほとんどのアプリケーションに適しています。環境変数`HASH_DRIVER`に`bcrypt`、`argon2id`、または`argon`を設定することで、Argon2idまたはArgon2iに切り替えることができます。
+
+```ini
+HASH_DRIVER=argon2id
+```
+
+<!-- Tests using [`for_testing`](testing.md#configuring-your-tests) automatically lower both bcrypt and Argon2 cost settings so password hashing stays fast. -->
+[`for_testing`](testing.md#configuring-your-tests)を使用するテストでは、パスワードのハッシュ化が高速に行われるように、bcryptとArgon2の両方のコスト設定が自動的に引き下げられます。
+
+<a name="bcrypt-options"></a>
+<!-- ### Bcrypt options -->
+### Bcrypt options
+
+<!-- When using the `bcrypt` driver, Laravel hashes passwords with a cost factor of `12`. You may adjust the work factor with `BCRYPT_ROUNDS` (between `4` and `31`), where each increment doubles the hashing time: -->
+`bcrypt`ドライバを使用する場合、Laravelはコスト係数`12`でパスワードをハッシュ化します。`BCRYPT_ROUNDS`を使用して作業係数を`4`から`31`の範囲で調整できます。値を1増やすごとに、ハッシュ化にかかる時間は2倍になります。
 
 ```ini
 BCRYPT_ROUNDS=12
 ```
 
-<!-- Tests using [`for_testing`](testing.md#configuring-your-tests) automatically hash with fewer rounds to stay fast. -->
-[`for_testing`](testing.md#configuring-your-tests) を使うテストは、高速に実行できるよう自動的に少ないラウンド数でハッシュ化します。
+<a name="argon2-options"></a>
+<!-- ### Argon2 options -->
+### Argon2 options
+
+<!-- When using the `argon2id` or `argon` driver, you may tune the memory cost (in kibibytes), iteration count, and thread count with environment variables: -->
+`argon2id`または`argon`ドライバを使用する場合は、環境変数を使用してメモリコスト（キビバイト単位）、反復回数、スレッド数を調整できます。
+
+```ini
+HASH_DRIVER=argon2id
+ARGON_MEMORY=65536
+ARGON_TIME=4
+ARGON_THREADS=1
+```
+
+<!--
+> [!NOTE]
+> Each concurrent Argon2 hash allocates `ARGON_MEMORY` kibibytes while it runs. At the default of `65536` (64 MiB), 16 simultaneous logins use about 1 GiB of memory. Lower `ARGON_MEMORY` if your server runs with tight memory limits.
+-->
+> [!NOTE]
+> 同時に実行されるArgon2のハッシュ処理は、それぞれ実行中に`ARGON_MEMORY`キビバイトを割り当てます。デフォルトの`65536`（64 MiB）では、16件の同時ログインで約1 GiBのメモリを使用します。サーバのメモリ制限が厳しい場合は、`ARGON_MEMORY`を引き下げてください。
 
 <a name="basic-usage"></a>
 <!-- ## Basic usage -->
@@ -41,8 +75,8 @@ BCRYPT_ROUNDS=12
 <!-- ### Hashing passwords -->
 ### Hashing passwords
 
-<!-- You may hash a password by calling `make`. It returns a [`PasswordHash`](#storing-hashes) to store in your users table. This sign-up handler hashes the password from its form and creates the user: -->
-`make`を呼び出してパスワードをハッシュできます。ユーザーテーブルに保存する[`PasswordHash`](#storing-hashes)が返されます。このサインアップハンドラは、フォームのパスワードをハッシュしてユーザーを作成します。
+<!-- You may hash a password by calling `make`. It hashes with the configured driver and cost settings, and returns a [`PasswordHash`](#storing-hashes) to store in your users table. This sign-up handler hashes the password from its form and creates the user: -->
+`make`を呼び出すことでパスワードをハッシュ化できます。設定されたドライバとコスト設定でハッシュ化を行い、ユーザーテーブルに保存するための[`PasswordHash`](#storing-hashes)を返します。このサインアップハンドラは、フォームから取得したパスワードをハッシュ化し、ユーザーを作成します。
 
 ```rust
 use laravel::hash::{self, Password};
@@ -80,8 +114,8 @@ pub async fn sign_up(Valid(form): Valid<SignUp>) -> laravel::Result<Redirect> {
 <!-- Declare password fields in your forms as `Password` rather than `String`. Its debug output is `Password([redacted])`, so the plain-text password stays out of your logs. -->
 フォームのパスワードフィールドは `String` ではなく `Password` として宣言してください。デバッグ出力が `Password([redacted])` になるため、平文のパスワードがログに残りません。
 
-<!-- `Password` also enforces bcrypt's length limit. Bcrypt uses only the first 72 bytes of a password, so `make` rejects longer inputs with a `422` error. A `Password` field instead fails validation and attaches an error message to that field for display to the user. -->
-`Password` は bcrypt の長さ制限も適用します。Bcrypt はパスワードの先頭 72 バイトだけを使うため、`make` はそれより長い入力を `422` エラーで拒否します。`Password` フィールドの場合はバリデーションに失敗し、ユーザーに表示するエラーメッセージがそのフィールドに関連付けられます。
+<!-- When using the `bcrypt` driver, `Password` also enforces bcrypt's length limit. Bcrypt uses only the first 72 bytes of a password, so `make` rejects longer inputs with a `422` error. A `Password` field instead fails validation and attaches an error message to that field for display to the user. Under `argon` and `argon2id`, passwords of any length are accepted. -->
+`bcrypt`ドライバを使用する場合、`Password`はbcryptの長さ制限も適用します。bcryptはパスワードの先頭72バイトのみを使用するため、`make`はそれより長い入力を`422`エラーで拒否します。一方、`Password`フィールドではバリデーションが失敗し、ユーザーに表示するためのエラーメッセージがそのフィールドに付加されます。`argon`と`argon2id`では、任意の長さのパスワードが受け入れられます。
 
 <a name="storing-hashes"></a>
 <!-- ### Storing hashes -->
@@ -111,8 +145,8 @@ pub struct User {
 <!-- ### Verifying that a password matches a hash -->
 ### Verifying that a password matches a hash
 
-<!-- The `hash::check` function verifies that a given plain-text password matches a stored bcrypt hash, returning `false` if the password does not match or the hash is malformed: -->
-`hash::check` 関数は指定した平文のパスワードが保存済みの bcrypt ハッシュと一致するかを検証し、パスワードが一致しない場合やハッシュの形式が不正な場合は `false` を返します。
+<!-- The `hash::check` function verifies that a given plain-text password matches a stored hash. It verifies bcrypt, Argon2i, and Argon2id hashes regardless of your current `HASH_DRIVER`, returning `false` if the password does not match or the hash is malformed: -->
+`hash::check` 関数は、指定された平文のパスワードが保存済みのハッシュと一致するかを検証します。現在の `HASH_DRIVER` に関係なく、bcrypt、Argon2i、Argon2id のハッシュを検証し、パスワードが一致しない場合やハッシュの形式が不正な場合は `false` を返します。
 
 ```rust
 use laravel::hash;
@@ -129,8 +163,8 @@ if hash::check(&form.password, &user.password).await {
 <!-- ### Determining if a password needs to be rehashed -->
 ### Determining if a password needs to be rehashed
 
-<!-- `needs_rehash` returns `true` when a stored hash uses a different cost factor than your current configuration. Rehash the password right after `check` succeeds while you still have the plain text: -->
-`needs_rehash` は保存済みのハッシュのコスト係数が現在の設定と異なる場合に `true` を返します。`check` の成功直後、まだ平文がある間にパスワードを再ハッシュしてください。
+<!-- `needs_rehash` returns `true` when a stored hash uses a different driver or different cost parameters than your current configuration. Rehash the password right after `check` succeeds while you still have the plain text: -->
+`needs_rehash` は、保存済みのハッシュが現在の設定と異なるドライバまたはコストパラメータを使用している場合に `true` を返します。`check` が成功した直後、平文のパスワードがまだ利用できるうちに再ハッシュします。
 
 ```rust
 use laravel::hash;
@@ -145,5 +179,5 @@ if hash::check(&form.password, &user.password).await {
 }
 ```
 
-<!-- `Auth::attempt` does this for you, so after you raise `BCRYPT_ROUNDS`, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so raising the rounds logs each user out of their other devices once. -->
-`Auth::attempt` がこの処理を行うため、`BCRYPT_ROUNDS` を増やすと、各ユーザーの次回ログイン時にハッシュが更新されます。新しいハッシュはユーザーを [other devices](authentication.md#changing-a-password) からもログアウトさせるため、ラウンド数を増やすと各ユーザーはほかのデバイスから一度ログアウトします。
+<!-- `Auth::attempt` does this for you, so after you change `HASH_DRIVER` or raise your cost settings, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so changing your hashing configuration logs each user out of their other devices once. -->
+`Auth::attempt` がこれを自動的に行うため、`HASH_DRIVER` を変更するかコスト設定を引き上げると、各ユーザーのハッシュは次回のログイン時に更新されます。新しいハッシュが生成されると、ユーザーは[other devices](authentication.md#changing-a-password)からもログアウトされるため、ハッシュ設定を変更すると、各ユーザーは他のデバイスから一度ログアウトされます。

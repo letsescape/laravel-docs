@@ -221,19 +221,21 @@ func ResetPassword(r *web.Request) *web.Response {
 <!-- ### Checking a link before showing the form -->
 ### Checking a link before showing the form
 
-<!-- A user may open an expired or already-used link. To notify them before they enter a new password, call `auth.ValidateResetToken` in the reset page's handler. It returns the matching user, or `nil`, without consuming the reset token: -->
-사용자는 만료되거나 이미 사용한 링크를 열 수도 있습니다. 새 비밀번호를 입력하기 전에 알리려면 재설정 페이지 핸들러에서 `auth.ValidateResetToken`을 호출하세요. 토큰을 소모하지 않고 일치하는 사용자나 `nil`을 반환합니다.
+<!-- A user may open an expired or already-used link. To notify them before they enter a new password, call `auth.ValidateResetToken` in the reset page's handler. It returns the matching user without consuming the token. If the link is invalid, check for `auth.ErrInvalidResetToken` with `errors.Is`: -->
+사용자가 만료되었거나 이미 사용된 링크를 열 수 있습니다. 새 비밀번호를 입력하기 전에 이를 알리려면 재설정 페이지의 핸들러에서 `auth.ValidateResetToken`을 호출합니다. 이 함수는 토큰을 소비하지 않고 일치하는 사용자를 반환합니다. 링크가 유효하지 않으면 `errors.Is`로 `auth.ErrInvalidResetToken`을 확인합니다:
 
 ```go
+import "errors"
+
 func ShowResetPassword(r *web.Request) *web.Response {
 	token, email := r.PathValue("token"), r.URL.Query().Get("email")
 
-	user, err := auth.ValidateResetToken[models.User](r, email, token)
+	_, err := auth.ValidateResetToken[models.User](r, email, token)
+	if errors.Is(err, auth.ErrInvalidResetToken) {
+		return inertia.Render("auth/ResetLinkExpired")
+	}
 	if err != nil {
 		return web.Fail(err)
-	}
-	if user == nil {
-		return inertia.Render("auth/ResetLinkExpired")
 	}
 
 	return inertia.Render("auth/ResetPassword", inertia.Props{"token": token, "email": email})

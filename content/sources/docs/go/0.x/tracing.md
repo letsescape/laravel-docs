@@ -91,7 +91,7 @@ Laravel names each span and attaches attributes following OpenTelemetry's semant
 | Each [cache](cache.md) operation | The operation name (`cache.get`) |
 | Each [Redis](redis.md) command, pipeline, or transaction | The command name (`GET`), or `PIPELINE` or `MULTI` |
 | Each [email](mail.md#tracing-and-logging) rendered and sent | `mail.render` or `mail.send` |
-| Each [text message](sms.md) sent | `sms.send` |
+| Each [text message](notifications.md#sms-notifications) sent | `sms.send` |
 
 Laravel marks a span as failed when a request returns a `5xx` status, a command exits with an error, a job attempt, scheduled task, tick, background task, workflow run, or workflow step fails, a database query, cache operation, Redis command, email send, or SMS send fails, or an outgoing request gets a `4xx` or `5xx` response or no response at all. A cache read whose value doesn't decode as the type you asked for fails too.
 

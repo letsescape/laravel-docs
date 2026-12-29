@@ -44,10 +44,14 @@ cargo add laravel-rust --no-default-features
 
 Because Cargo unifies enabled features across the dependency graph, keeping default features enabled in a package would force Inertia and MiniJinja onto every application that installs it. Enable `inertia` only if your package uses `laravel::inertia`, `minijinja` only if it calls the MiniJinja engine directly, and `database` if it ships [migrations](#migrations):
 
-```toml
-# Cargo.toml
-[dependencies]
-laravel-rust = { version = "0.1", default-features = false, features = ["database"] }
+```shell
+cargo add laravel-rust --no-default-features --features database
+```
+
+Let the application choose its [database driver](database.md#drivers). To run your package's tests with SQLite, enable the driver as a development dependency:
+
+```shell
+cargo add --dev laravel-rust --no-default-features --features database-sqlite
 ```
 
 <a name="service-providers"></a>
@@ -110,7 +114,7 @@ Inside `register`, `Registrar` exposes builders corresponding to the callbacks i
 | `logging()` | Custom [`tracing` layers](#logging) | `with_logging` |
 | `head()` | Default [`<head>` tags](head.md) | `with_head` |
 | `migrations()` | Package [migrations](#migrations) | `with_migrations` |
-| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | Custom drivers, like a [session store](session.md#session-stores-of-your-own) or [cache store](cache.md#custom-drivers) | `with_services` |
+| `sessions()`, `cache()`, `storage()`, `mail()`, `queue()`, `features()` | Custom drivers, like a [session store](session.md#session-stores-of-your-own), [cache store](cache.md#custom-drivers), or [storage driver](filesystem.md#custom-drivers) | `with_services` |
 
 Packages cannot register [authentication guards](authentication.md#registering-a-guard); only the application registers guards via `with_auth`.
 
@@ -694,12 +698,10 @@ The startup error names your provider so developers can immediately identify the
 
 Place your package's integration tests in the `tests/` directory at the root of your package crate (for example, `tests/package.rs`). Because Cargo compiles files in `tests/` as separate crates, your tests exercise your package through its public API as a consuming application will.
 
-If your tests need a Laravel feature your package does not enable in `[dependencies]` (for instance, `minijinja` for rendering `.html` views), add it under `[dev-dependencies]` in `Cargo.toml` so it is never pulled into applications that install your package:
+If only your tests need a Laravel feature, enable it with `--dev` so applications that install your package don't have to compile it. For example, to render `.html` views in your tests, enable `minijinja`:
 
-```toml
-# Cargo.toml
-[dev-dependencies]
-laravel-rust = { version = "0.1", default-features = false, features = ["minijinja"] }
+```shell
+cargo add --dev laravel-rust --no-default-features --features minijinja
 ```
 
 Unlike an application, a package does not have a `src/app.rs` or `src/testing.rs`. Instead, define `configure` and `create` helpers in `tests/package.rs` that build a minimal test application with `for_testing(env!("CARGO_MANIFEST_DIR"))` and register your service provider, then pass `create` to `#[laravel::test(app = create)]`:

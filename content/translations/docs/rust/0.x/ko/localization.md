@@ -88,9 +88,6 @@ APP_FALLBACK_LOCALE=en
 <!-- When the current language has no translation for a text, or an empty one, Laravel looks in the language without its region, so `pt_BR` reads `pt.json`, and then in `APP_FALLBACK_LOCALE`. When no file translates the text, Laravel uses the English text as written. -->
 현재 언어에 해당 텍스트의 번역이 없거나 번역이 비어 있으면 Laravel은 지역이 없는 언어에서 먼저 찾습니다. 따라서 `pt_BR`의 경우 `pt.json`을 읽은 다음 `APP_FALLBACK_LOCALE`에서 찾습니다. 어떤 파일에도 해당 텍스트의 번역이 없으면 Laravel은 작성된 영어 텍스트를 그대로 사용합니다.
 
-<!-- Laravel loads your translation files when the application starts, so restart the server after editing them. If a file isn't valid, startup fails and prints an error naming the file. -->
-Laravel은 애플리케이션이 시작될 때 번역 파일을 로드하므로 파일을 수정한 후에는 서버를 다시 시작해야 합니다. 파일이 유효하지 않으면 시작에 실패하고 해당 파일의 이름이 포함된 오류가 출력됩니다.
-
 <!-- Your application reads these files from disk, because they aren't compiled into its binary. When you deploy to your own servers, put the `lang` directory next to the binary. If the directory is missing, your application still starts, but it shows your text in English. To learn more, check out the deployment guide's section on [what goes on the server](deployment.md#what-goes-on-the-server). -->
 이 파일들은 바이너리에 컴파일되지 않으므로 애플리케이션이 디스크에서 읽습니다. 자체 서버에 배포할 때는 `lang` 디렉터리를 바이너리 옆에 배치합니다. 디렉터리가 없어도 애플리케이션은 시작되지만 텍스트가 영어로 표시됩니다. 자세한 내용은 배포 가이드의 [what goes on the server](deployment.md#what-goes-on-the-server) 섹션을 참고하세요.
 

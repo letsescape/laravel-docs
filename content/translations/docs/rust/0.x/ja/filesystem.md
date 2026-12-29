@@ -21,6 +21,7 @@
     - [File uploads](#file-uploads)
 - [Deleting files](#deleting-files)
 - [Directories](#directories)
+- [Custom drivers](#custom-drivers)
 - [Testing](#testing)
 
 <a name="introduction"></a>
@@ -139,12 +140,11 @@ filesystems.add_disk(
 <!-- ### S3-compatible disks -->
 ### S3-compatible disks
 
-<!-- To store files in Amazon S3 or any S3-compatible object store, enable Laravel's `s3` Cargo feature in `Cargo.toml`: -->
-Amazon S3やS3互換ストレージへ保存するには、`Cargo.toml` でLaravelの `s3` Cargo機能を有効にしてください。
+<!-- To store files in Amazon S3 or any S3-compatible object store, enable Laravel's `s3` Cargo feature: -->
+Amazon S3またはS3互換のオブジェクトストアにファイルを保存するには、LaravelのCargo機能`s3`を有効にします。
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["s3"] }
+```shell
+cargo add laravel-rust --features s3
 ```
 
 <!-- Next, set the `AWS_*` variables in your `.env` file. If you omit the access key and secret, the disk falls back to the AWS SDK's default credential chain, such as an EC2 or ECS IAM role: -->
@@ -346,8 +346,8 @@ let imports = storage::build(LocalDisk::new("/var/imports"))?;
 let orders = imports.get("orders.csv").await?;
 ```
 
-<!-- On-demand local disks are not registered as HTTP mounts and cannot generate URLs, though they can still serve [downloads](#downloading-files). On-demand S3 disks can generate both public and temporary URLs as usual. -->
-オンデマンドのローカルディスクはHTTPマウントとして登録されず、URLを生成できませんが、[downloads](#downloading-files) は提供できます。オンデマンドのS3ディスクは通常どおり公開URLと一時URLの両方を生成できます。
+<!-- On-demand local disks are not registered as HTTP mounts and cannot generate URLs, though they can still serve [downloads](#downloading-files). On-demand S3 and custom disks can generate public and temporary URLs when their driver supports them. -->
+オンデマンドのローカルディスクはHTTPマウントとして登録されず、URLを生成できませんが、[downloads](#downloading-files)を提供することはできます。オンデマンドのS3ディスクとカスタムディスクは、ドライバが対応していれば公開URLと一時URLを生成できます。
 
 <a name="retrieving-files"></a>
 <!-- ## Retrieving files -->
@@ -510,8 +510,8 @@ let upload = storage::temporary_upload_url_with_type(
 <!-- ### File paths -->
 ### File paths
 
-<!-- Some tools only work with a real file on disk, like an image library or a command-line program. On a local disk, the `path` method returns where a file lives on the filesystem, and an empty path returns the disk's root. It returns `None` for non-local disks like S3 or Laravel Cloud buckets, where you should read the file's bytes instead: -->
-画像ライブラリやコマンドラインプログラムなど、ディスク上の実際のファイルでしか動作しないツールもあります。ローカルディスクでは、`path` メソッドはファイルシステム上のファイルの場所を返し、空のパスを指定するとディスクのルートを返します。S3 や Laravel Cloud のバケットなどの非ローカルディスクでは `None` を返します。この場合は代わりにファイルのバイトを読み取ってください。
+<!-- Some tools only work with a real file on disk, like an image library or a command-line program. On a local disk, the `path` method returns where a file lives on the filesystem, and an empty path returns the disk's root. It returns `None` for non-local disks like S3, Laravel Cloud, or custom drivers, where you should read the file's bytes instead: -->
+画像ライブラリやコマンドラインプログラムなど、一部のツールはディスク上の実際のファイルでしか動作しません。ローカルディスクでは、`path`メソッドはファイルシステム上のファイルの場所を返し、空のパスを指定するとディスクのルートを返します。S3、Laravel Cloud、カスタムドライバなどの非ローカルディスクでは`None`を返すため、代わりにファイルのバイトを読み取る必要があります。
 
 ```rust
 use laravel::storage;
@@ -735,6 +735,158 @@ storage::make_directory("reports/2026").await?;
 
 storage::delete_directory("reports/2025").await?;
 ```
+
+<a name="custom-drivers"></a>
+<!-- ## Custom drivers -->
+## Custom drivers
+
+<!-- To store files in a backend without a built-in driver, such as Google Cloud Storage, Azure Blob Storage, or SFTP, implement the `laravel::storage::Driver` trait. Laravel validates paths, applies read limits, serves downloads, and coordinates [read-through disks](#read-through-disks) for you, so your driver only needs to implement six core operations: -->
+Google Cloud Storage、Azure Blob Storage、SFTPなど、組み込みドライバのないバックエンドにファイルを保存するには、`laravel::storage::Driver`トレイトを実装します。Laravelがパスのバリデーション、読み取り制限の適用、ダウンロードの提供、[read-through disks](#read-through-disks)の調整を行うため、ドライバには中核となる6つの操作を実装するだけで済みます。
+
+```rust
+use laravel::storage::{
+    ByteStream, Driver, EntryKind, EntryStream, Metadata, NotFound, ReadFile,
+};
+
+pub struct GcsDriver {
+    pub bucket: String,
+}
+
+impl Driver for GcsDriver {
+    async fn read(&self, path: &str) -> laravel::Result<ReadFile> {
+        // Open the object for streaming, or return `Err(NotFound::new(path).into())`...
+        todo!()
+    }
+
+    async fn write(&self, path: &str, contents: ByteStream) -> laravel::Result<()> {
+        // Stream `contents` to `path`, replacing any existing object...
+        todo!()
+    }
+
+    async fn metadata(&self, path: &str) -> laravel::Result<Metadata> {
+        // Return `Metadata::new(size)` with optional `content_type` and `last_modified`...
+        todo!()
+    }
+
+    async fn delete(&self, path: &str) -> laravel::Result<()> {
+        // Delete `path`, succeeding when the file is already missing...
+        todo!()
+    }
+
+    async fn list(
+        &self,
+        directory: &str,
+        kind: EntryKind,
+        recursive: bool,
+    ) -> laravel::Result<EntryStream> {
+        // Yield paths relative to the disk root, or an empty stream when missing...
+        todo!()
+    }
+
+    async fn delete_directory(&self, path: &str) -> laravel::Result<()> {
+        // Delete `path` and every file inside it, succeeding when missing...
+        todo!()
+    }
+}
+```
+
+<!-- Use `Metadata::new(size)`, `ReadFile::new(metadata, stream)`, `NotFound::new(path)`, and `DeleteFailed::new(failures)` to build return values and errors from your driver. Laravel re-exports `laravel::stream` (`empty`, `once`, `iter`, `try_stream`, and `TryStreamExt`), `laravel::storage::Bytes`, and `laravel::http::{HeaderMap, Method}`, so a driver package doesn't need to depend on `futures-util`, `bytes`, or `http` directly. -->
+`Metadata::new(size)`、`ReadFile::new(metadata, stream)`、`NotFound::new(path)`、`DeleteFailed::new(failures)`を使用して、ドライバの戻り値とエラーを作成します。Laravelは`laravel::stream`（`empty`、`once`、`iter`、`try_stream`、`TryStreamExt`）、`laravel::storage::Bytes`、`laravel::http::{HeaderMap, Method}`を再エクスポートしているため、ドライバパッケージは`futures-util`、`bytes`、`http`に直接依存する必要はありません。
+
+<!-- Optional capabilities have defaults on `Driver`, so you only override the ones your backend supports natively. Override `copy`, `rename`, `delete_many`, `read_range`, `make_directory`, or `directory_exists` when your service offers native operations instead of Laravel's streaming or sequential fallbacks. Override `url`, `temporary_url`, and `temporary_upload_url` to generate public and signed URLs, and override `location` to give each object a canonical identifier (such as `gs://bucket/path`) that prevents moves between two disk configurations pointing at the same bucket from deleting the file: -->
+オプション機能には`Driver`でデフォルトが用意されているため、バックエンドがネイティブにサポートする機能だけをオーバーライドします。サービスがネイティブ操作を提供している場合は、Laravelのストリーミングまたは逐次処理によるフォールバックの代わりに、`copy`、`rename`、`delete_many`、`read_range`、`make_directory`、`directory_exists`をオーバーライドします。公開URLと署名付きURLを生成するには`url`、`temporary_url`、`temporary_upload_url`をオーバーライドします。また、`location`をオーバーライドして各オブジェクトに正規識別子（`gs://bucket/path`など）を付与し、同じバケットを参照する2つのディスク設定間で移動するときにファイルが削除されないようにします。
+
+```rust
+use std::time::SystemTime;
+
+use laravel::storage::{SignedRequest, TemporaryUrlOptions};
+
+async fn url(&self, path: &str) -> laravel::Result<Option<String>> {
+    Ok(Some(format!("https://storage.googleapis.com/{}/{path}", self.bucket)))
+}
+
+async fn temporary_url(
+    &self,
+    path: &str,
+    expires: SystemTime,
+    options: TemporaryUrlOptions<'_>,
+) -> laravel::Result<Option<String>> {
+    // Sign a download URL that expires at `expires`...
+    todo!()
+}
+
+async fn temporary_upload_url(
+    &self,
+    path: &str,
+    expires: SystemTime,
+    content_type: Option<&str>,
+) -> laravel::Result<Option<SignedRequest>> {
+    // Return `SignedRequest::new(url, method, headers)` for a direct upload...
+    todo!()
+}
+
+fn location(&self, path: &str) -> Option<String> {
+    Some(format!("gs://{}/{path}", self.bucket))
+}
+```
+
+<!-- Register your driver by name in `src/app.rs`. Laravel calls the factory lazily on the disk's first operation, passing the [container](container.md) and the disk's configuration: -->
+`src/app.rs`でドライバを名前で登録します。Laravelはディスクの最初の操作時にファクトリを遅延呼び出しし、[container](container.md)とディスクの設定を渡します。
+
+```rust
+use laravel::Application;
+
+#[derive(Debug)]
+pub struct GcsSettings {
+    pub bucket: String,
+}
+
+Application::configure()
+    .with_services(|app| {
+        app.storage().extend("gcs", async |_app, definition| {
+            let settings = definition.settings::<GcsSettings>()?;
+
+            Ok(GcsDriver {
+                bucket: settings.bucket.clone(),
+            })
+        });
+    });
+```
+
+<!-- A package can register its driver inside its [service provider's](packages.md#service-providers) `register` method. Next, define a disk in `src/config/filesystems.rs` referencing your driver name with `DiskConfig::custom` and attach per-disk settings when several disks share one driver: -->
+パッケージは、[service provider's](packages.md#service-providers)の`register`メソッド内でドライバを登録できます。次に、`src/config/filesystems.rs`で`DiskConfig::custom`を使ってドライバ名を参照するディスクを定義し、複数のディスクが1つのドライバを共有する場合は、ディスクごとの設定を付加します。
+
+```rust
+// src/config/filesystems.rs
+use laravel::config::filesystems::{DiskConfig, Filesystems};
+use laravel::config::{self, Env};
+
+use crate::storage::GcsSettings;
+
+#[config::section]
+fn filesystems(env: &Env) -> Filesystems {
+    let mut filesystems = Filesystems::from_env(env);
+
+    filesystems.add_disk(
+        "gcs",
+        DiskConfig::custom("gcs").settings(GcsSettings {
+            bucket: env.get::<String>("GCS_BUCKET").unwrap_or_default(),
+        }),
+    );
+
+    filesystems
+}
+```
+
+<!-- Select the disk in `.env` to make it your default, or access it by name with `storage::disk("gcs")?`: -->
+`.env`でディスクを選択してデフォルトにするか、`storage::disk("gcs")?`で名前を指定してアクセスします：
+
+```ini
+FILESYSTEM_DISK=gcs
+```
+
+<!-- You can also create unnamed disks on demand with `storage::build(DiskConfig::custom("gcs").settings(..))` once the driver is registered. -->
+ドライバを登録すると、`storage::build(DiskConfig::custom("gcs").settings(..))`を使用して名前のないディスクを必要に応じて作成することもできます。
 
 <a name="testing"></a>
 <!-- ## Testing -->

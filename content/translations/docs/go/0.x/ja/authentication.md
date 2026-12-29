@@ -179,13 +179,13 @@ type Users struct {
 func (Users) Find(ctx context.Context, id string) (*User, error) {
 	user, err := model.Query[User]().WhereNull("suspended_at").Find(ctx, id)
 
-	return auth.Found(&user, err)
+	return &user, err
 }
 
 func (Users) FindForLogin(ctx context.Context, email string) (*User, error) {
 	user, err := model.Query[User]().WhereNull("suspended_at").WhereEq("email", email).First(ctx)
 
-	return auth.Found(&user, err)
+	return &user, err
 }
 
 func (u Users) FindByEmail(ctx context.Context, email string) (*User, error) {
@@ -202,6 +202,23 @@ Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 
 <!-- Laravel then uses your type everywhere it finds users: logins through `auth.Session`, routes authenticated by a [request guard](#stateless-authentication), [password resets](passwords.md), and [email verification](verification.md). A suspended user who was already logged in is logged out on their next request. -->
 以降、Laravelはユーザーを探すすべての場所で、この型を使用します。対象は、`auth.Session`によるログイン、[request guard](#stateless-authentication)で認証するルート、[password resets](passwords.md)、[email verification](verification.md)です。すでにログインしている停止中のユーザーは、次のリクエストでログアウトします。
+
+<!-- When a query matches no row, return its error as it is, and Laravel treats the user as missing. To turn away a user your query did find, return `auth.ErrUserNotFound`. For example, this version of `Find` checks a `Suspended` method on the model instead of a column: -->
+クエリに一致する行がない場合は、エラーをそのまま返してください。Laravelはユーザーが存在しないものとして扱います。クエリで見つかったユーザーを拒否するには、`auth.ErrUserNotFound`を返します。たとえば、次の`Find`は、カラムの代わりにモデルの`Suspended`メソッドを確認します。
+
+```go
+func (Users) Find(ctx context.Context, id string) (*User, error) {
+	user, err := model.Find[User](ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if user.Suspended() {
+		return nil, auth.ErrUserNotFound
+	}
+
+	return &user, nil
+}
+```
 
 <a name="naming-pages"></a>
 <!-- ### Naming pages -->
@@ -301,8 +318,8 @@ func Store(r *web.Request) *web.Response {
 <!-- On success, `Attempt` gives the session a new ID and stores the user in it. `auth.RedirectIntendedRoute` sends the user to the page they tried to visit before [`Authenticate`](#redirecting-guests) sent them to log in, or else to the named route you give it (`auth.RedirectIntended` falls back to a path string instead). -->
 成功すると、`Attempt`はセッションに新しいIDを割り当て、ユーザーを保存します。`auth.RedirectIntendedRoute`は、[`Authenticate`](#redirecting-guests)がログインに送る前にユーザーが訪れようとしたページへ移動します。そのページがない場合は、指定した名前のルートへ移動します（`auth.RedirectIntended`は、代わりにパス文字列をフォールバック先に使います）。
 
-<!-- Laravel hashes passwords with bcrypt. When you raise `BCRYPT_ROUNDS`, `Attempt` hashes the user's password again with the new rounds the next time they log in, as [Hashing](hashing.md#determining-if-a-password-needs-to-be-rehashed) describes. -->
-Laravelはbcryptでパスワードをハッシュ化します。`BCRYPT_ROUNDS`を引き上げると、[Hashing](hashing.md#determining-if-a-password-needs-to-be-rehashed)で説明するように、次のログイン時に`Attempt`が新しいラウンド数でパスワードを再ハッシュします。
+<!-- Laravel hashes passwords with bcrypt by default, and also supports Argon2i and Argon2id. When you switch `HASH_DRIVER` or raise your hashing cost settings, `Attempt` hashes the user's password again with the new configuration the next time they log in, as [Hashing](hashing.md#determining-if-a-password-needs-to-be-rehashed) describes. -->
+Laravelはデフォルトでbcryptを使用してパスワードをハッシュ化します。また、Argon2iとArgon2idもサポートしています。[Hashing](hashing.md#determining-if-a-password-needs-to-be-rehashed)で説明されているように、`HASH_DRIVER`を切り替えるかハッシュ化のコスト設定を引き上げると、`Attempt`はユーザーが次にログインしたときに、新しい設定でパスワードを再ハッシュ化します。
 
 <a name="throttling-login-attempts"></a>
 <!-- ### Throttling login attempts -->
@@ -458,8 +475,8 @@ PostgreSQLとSQLiteでは、テキストの比較で大文字と小文字を区�
 <!-- ### Handling a failed login yourself -->
 ### Handling a failed login yourself
 
-<!-- If you want to handle a failed login yourself, call `auth.Validate` before logging the user in. `Validate` returns the user if the email and password match, or `nil` if they don't. It doesn't sign the user in. Only `auth.Attempt` and `auth.AttemptThrottled` dispatch the `LoginFailed` event. -->
-ログインの失敗を自分で処理したい場合は、ユーザーをログインさせる前に`auth.Validate`を呼び出します。`Validate`はメールアドレスとパスワードが一致すればユーザーを返し、一致しなければ`nil`を返します。ユーザーのログインは行いません。`LoginFailed`イベントをディスパッチするのは、`auth.Attempt`と`auth.AttemptThrottled`だけです。
+<!-- If you want to handle a failed login yourself, call `auth.Validate` before logging the user in. `Validate` returns the matching user without signing them in. If the email and password don't match, you can check for `auth.ErrInvalidCredentials` with `errors.Is`. Only `auth.Attempt` and `auth.AttemptThrottled` dispatch the `LoginFailed` event. -->
+ログインの失敗を自分で処理する場合は、ユーザーをログインさせる前に`auth.Validate`を呼び出します。`Validate`は、一致するユーザーをログインさせずに返します。メールアドレスとパスワードが一致しない場合は、`errors.Is`で`auth.ErrInvalidCredentials`を確認できます。`LoginFailed`イベントをディスパッチするのは、`auth.Attempt`と`auth.AttemptThrottled`だけです。
 
 <!-- Since `auth.Login` signs the user in immediately, call `auth.LoginWithTwoFactor` to ask for a code if they've enabled [two-factor authentication](two-factor-authentication.md). -->
 `auth.Login`はユーザーをすぐにログインさせるため、ユーザーが[two-factor authentication](two-factor-authentication.md)を有効にしている場合は、`auth.LoginWithTwoFactor`を呼び出してコードの入力を求めてください。
@@ -469,6 +486,7 @@ PostgreSQLとSQLiteでは、テキストの比較で大文字と小文字を区�
 
 ```go
 import (
+	"errors"
 	"log/slog"
 
 	"go.laravel.com/auth"
@@ -484,13 +502,11 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	user, err := auth.Validate[models.User](r, form.Email, form.Password)
+	if errors.Is(err, auth.ErrInvalidCredentials) {
+		slog.InfoContext(r, "failed login", "email", form.Email)
+	}
 	if err != nil {
 		return web.Fail(err)
-	}
-	if user == nil {
-		slog.InfoContext(r, "failed login", "email", form.Email)
-
-		return web.Invalid("email", "These credentials do not match our records.")
 	}
 	if user.SuspendedAt != nil {
 		return web.Invalid("email", "This account has been suspended.")
@@ -894,8 +910,8 @@ func Update(r *web.Request) *web.Response {
 <!-- ## Stateless authentication -->
 ## Stateless authentication
 
-<!-- For most mobile apps and integrations, [personal access tokens](api-authentication.md) are all you need. If your application already issues its own credentials, you may write a request guard. A request guard is a function that inspects the incoming `*web.Request` and returns the matching user, or `nil` if the request cannot be authenticated. -->
-ほとんどのモバイルアプリや連携では、[personal access tokens](api-authentication.md)だけで十分です。アプリケーションがすでに独自の認証情報を発行している場合は、リクエストガードを作成できます。リクエストガードは、受信した`*web.Request`を検査し、一致するユーザを返す関数です。リクエストを認証できない場合は`nil`を返します。
+<!-- For most mobile apps and integrations, [personal access tokens](api-authentication.md) are all you need. If your application already issues its own credentials, you may write a request guard. A request guard is a function that inspects the incoming `*web.Request` and returns the matching user, or `auth.ErrUserNotFound` if the request cannot be authenticated. -->
+ほとんどのモバイルアプリや連携では、[personal access tokens](api-authentication.md)だけで十分です。アプリケーションがすでに独自の認証情報を発行している場合は、リクエストガードを作成できます。リクエストガードは、受信した`*web.Request`を検査し、一致するユーザーを返す関数です。リクエストを認証できない場合は`auth.ErrUserNotFound`を返します。
 
 <!-- Store a hash of each API token rather than the API token itself, so a leaked database doesn't leak working tokens. A SHA-256 hash is enough for a long random token, and unlike a bcrypt hash, the database can look a row up by it. For example, say your `users` table has an `api_token` column that holds the SHA-256 hash. This guard, in `handlers/apitokens/apitokens.go`, reads the API token from the `Authorization: Bearer` header: -->
 データベースが漏えいしても有効なトークンが漏れないように、APIトークン自体ではなく、各トークンのハッシュを保存してください。長いランダムなトークンにはSHA-256ハッシュで十分であり、bcryptハッシュと異なり、データベースはそのハッシュで行を検索できます。たとえば、`users`テーブルにSHA-256ハッシュを保持する`api_token`カラムがあるとします。`handlers/apitokens/apitokens.go`の次のガードは、`Authorization: Bearer`ヘッダからAPIトークンを読み取ります。
@@ -917,13 +933,13 @@ import (
 func User(r *web.Request) (*models.User, error) {
 	token := r.BearerToken()
 	if token == "" {
-		return nil, nil
+		return nil, auth.ErrUserNotFound
 	}
 	sum := sha256.Sum256([]byte(token))
 
 	user, err := model.Query[models.User]().WhereEq("api_token", hex.EncodeToString(sum[:])).First(r)
 
-	return auth.Found(&user, err)
+	return &user, err
 }
 ```
 
@@ -936,8 +952,8 @@ func API(route *routing.Router, cfg *config.Config) {
 }
 ```
 
-<!-- If the guard returns nil, the request gets what `Authenticate` gives a guest: a `401` on an API route. Otherwise, `r.User`, `auth.Can`, and the other functions return the guard's user in your handlers: -->
-ガードがnilを返すと、`Authenticate`がゲストに返すレスポンスになります。APIルートでは`401`です。それ以外の場合、ハンドラ内の`r.User`、`auth.Can`、その他の関数は、ガードのユーザーを返します。
+<!-- If the guard finds no user, the request gets what `Authenticate` gives a guest: a `401` on an API route. Otherwise, `r.User`, `auth.Can`, and the other functions return the guard's user in your handlers: -->
+ガードがユーザーを見つけられない場合、リクエストには`Authenticate`がゲストに返すものが返されます。APIルートでは`401`です。それ以外の場合、ハンドラ内の`r.User`、`auth.Can`、その他の関数はガードのユーザーを返します。
 
 ```go
 func Me(r *web.Request) *web.Response {

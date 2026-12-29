@@ -9,6 +9,100 @@
 
 ---
 
+<a name="v0-7-0"></a>
+<!-- ## v0.7.0 -->
+## v0.7.0
+
+<!-- ### Breaking API changes -->
+### Breaking API changes
+
+<!-- #### Decimals can't be compared with `==` -->
+#### Decimals can't be compared with `==`
+
+<!-- `numeric.Decimal` no longer supports `==`, because it could report two equal amounts as different. Code that compares two decimals this way, or uses one as a map key, no longer compiles. The same goes for any struct that has a `Decimal` field. Compare decimals with `Equal` or `Cmp` instead: -->
+`numeric.Decimal`は、等しい金額を異なると判定する可能性があったため、`==`をサポートしなくなりました。この方法で2つの小数を比較するコードや、小数をマップのキーとして使用するコードは、コンパイルできなくなります。`Decimal`フィールドを持つ構造体も同様です。代わりに`Equal`または`Cmp`で小数を比較してください。
+
+<!--
+| Before | After |
+| --- | --- |
+| `order.Total == refund.Total` | `order.Total.Equal(refund.Total)` |
+| `order.Total != refund.Total` | `!order.Total.Equal(refund.Total)` |
+-->
+| 変更前 | 変更後 |
+| --- | --- |
+| `order.Total == refund.Total` | `order.Total.Equal(refund.Total)` |
+| `order.Total != refund.Total` | `!order.Total.Equal(refund.Total)` |
+
+<!-- To use an amount as a map key, use its text, as in `totals[order.Total.String()]`. Amounts with different scales, such as `1.5` and `1.50`, have different text, so call `Round` first if you need them to match. -->
+金額をマップのキーとして使用するには、`totals[order.Total.String()]`のようにそのテキストを使用します。`1.5`と`1.50`のようにスケールが異なる金額はテキストも異なるため、一致させる必要がある場合は、先に`Round`を呼び出してください。
+
+<!-- The compiler can't find a comparison between two `any` values that hold decimals. That comparison now panics, so check any code that compares values of type `any`. -->
+コンパイラは、小数を保持する2つの`any`値の比較を検出できません。この比較はパニックを引き起こすようになったため、`any`型の値を比較するコードをすべて確認してください。
+
+<!-- **What to search for:** `numeric.Decimal` in structs that you compare or use as map keys, and `map[numeric.Decimal]`. -->
+**検索対象:** 比較またはマップのキーとして使用する構造体内の`numeric.Decimal`と、`map[numeric.Decimal]`。
+
+<!-- #### Chain callbacks need a `Catch` method -->
+#### Chain callbacks need a `Catch` method
+
+<!-- If you pass a job without a `Catch` method to a chain's [`Catch`](queues.md#chain-failures), `Dispatch` now returns an error and queues nothing. Earlier versions dispatched the chain, but couldn't run the callback when a job failed. Add the method to the job: -->
+`Catch`メソッドを持たないジョブをチェーンの[`Catch`](queues.md#chain-failures)に渡すと、`Dispatch`はエラーを返し、何もキューに入れなくなりました。以前のバージョンではチェーンがディスパッチされましたが、ジョブが失敗したときにコールバックを実行できませんでした。ジョブにメソッドを追加してください。
+
+```go
+func (j NotifyImportFailed) Catch(ctx context.Context, err error) error {
+	// Notify the import's owner...
+	return nil
+}
+```
+
+<!-- **What to search for:** `queue.NewChain(` followed by `.Catch(`. -->
+**検索対象:** `queue.NewChain(`の後に`.Catch(`が続く箇所。
+
+<a name="v0-7-0-behavioral-changes"></a>
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Asset URLs.** If your environment sets `ASSET_URL`, your pages now load their built Vite assets from that URL. Earlier versions ignored the variable at runtime. Before you deploy, upload `public/build` to [your CDN](vite.md#serving-assets-from-a-cdn), or remove `ASSET_URL`.
+- **Boolean select menus.** When the current value passed to `selected` is a `bool`, only the option with the same boolean value is selected. Earlier versions selected every option when the value was `true`, and none when it was `false`. An option such as `"pro"` isn't a boolean, so `selected "plan" "pro" .IsPro` now always returns `false` for the current value. Pass the plan's name as the current value instead. A single checkbox with `checked` works as before.
+- **Prompt defaults.** A [prompt](console.md#running-unattended) now checks its default against `console.Required` and `console.Validate`. If a scheduled or deployed command runs unattended with a default that doesn't pass, it now fails. Run those commands once with `--no-interaction` before you deploy.
+- **Missing users.** Your own `Users` provider and request guards may now return a query's error as it is, and Laravel treats a missing row as [no user](authentication.md#stateless-authentication). You may remove calls to `auth.Found` from them. To turn away a user that does exist, return `auth.ErrUserNotFound`. If your own code calls the provider directly, keep `auth.Found` around that call.
+- **Deadlocks on MySQL and MariaDB.** A [deadlock](database.md#handling-deadlocks) rolls back the whole transaction. If your code ignores that error and continues, later queries and `db.Transaction` now return the deadlock instead of saving only the writes that came after it. To retry the transaction, use `db.TransactionWithAttempts`.
+- **Files in AI conversations.** A stored conversation now keeps a reference to each file you attach from a storage disk or a local path, and reads the file again on later turns. If your application deletes those files after the first reply, keep them for as long as the [conversation](ai.md#attachments-in-stored-conversations) may continue. Uploads are still saved with the message.
+- **Files sent to OpenAI-compatible providers.** Laravel now sends PDFs, audio, and other files to these providers. Earlier versions left out everything except images without telling you. A file that isn't an image can't be attached by URL, so `ai.FromURL` now returns an error for one. Attach the file's contents instead.
+- **AI provider options.** Gemini and OpenAI-compatible providers now receive the options you set with `Option`, as OpenAI and Anthropic already did. Earlier versions left them out. If an agent may use several providers, put an option that only one of them accepts under that provider's name, as in `Option("openai", map[string]any{"store": true})`.
+- **Web search domains.** OpenAI and xAI now follow `ai.AllowedDomains` and `ai.BlockedDomains`. Gemini can't filter by domain, so a request that includes a domain filter now fails instead of searching every site. Remove the filter from agents that use Gemini.
+- **Interrupted tool approvals.** Laravel now runs an approved tool call only once, even if two requests approve it. If your server stops while the tool is running, or your database can't save the tool's result, Laravel can't tell whether the tool finished, so the conversation returns a `409` for every new message. To reopen it, check whether the tool did its work. Then replace the conversation's `pending_state` in `agent_conversations` with the JSON under its `running` key, and deny the call if the tool already ran.
+- **Null search filters.** Typesense can't filter by `nil`, so those searches now return an error. Index a boolean field, such as `has_author`, and filter by it instead. On Meilisearch, `WhereEq` and `WhereNe` now find documents with and without a value when you pass `nil`, and a range or a list that contains `nil` returns an error.
+- **Workflow recovery.** `workflow:recover` now waits until a run is 15 minutes overdue before it queues the run again, so it doesn't repeat jobs that are still in a busy queue. If you run the command by hand after you clear a queue, run it again after 15 minutes.
+- **SQS region.** If your environment already sets `SQS_REGION`, the `sqs` connection now uses it instead of `AWS_DEFAULT_REGION`.
+- **Agent skills.** New applications now come with updated agent skills. The authentication skill covers two-factor authentication, personal access tokens, and password confirmation. Upgrading the framework doesn't change the skills in your repository, so ask your coding agent to update them:
+
+    ```text
+    Update the skills in .agents/skills to match https://github.com/laravel/go/tree/v0.7.0/.agents/skills. Keep any changes and skills we added ourselves, and add any new skills to the Skills section of AGENTS.md.
+    ```
+-->
+- **アセットURL。** 環境に`ASSET_URL`が設定されている場合、ページはビルド済みのViteアセットをそのURLから読み込むようになりました。以前のバージョンでは、実行時にこの変数は無視されていました。デプロイする前に、`public/build`を[your CDN](vite.md#serving-assets-from-a-cdn)にアップロードするか、`ASSET_URL`を削除してください。
+- **真偽値の選択メニュー。** `selected`に渡される現在の値が`bool`の場合、同じ真偽値を持つ選択肢のみが選択されます。以前のバージョンでは、値が`true`の場合はすべての選択肢が選択され、`false`の場合はどれも選択されませんでした。`"pro"`のような選択肢は真偽値ではないため、`selected "plan" "pro" .IsPro`は現在の値に対して常に`false`を返すようになりました。代わりにプラン名を現在の値として渡してください。`checked`を使用する単一のチェックボックスは、これまでどおり動作します。
+- **プロンプトのデフォルト値。** プロンプト（[prompt](console.md#running-unattended)）は、デフォルト値を`console.Required`と`console.Validate`に照らしてチェックするようになりました。スケジュールされたコマンドやデプロイされたコマンドが、チェックに合格しないデフォルト値を使って無人で実行されると、失敗するようになりました。デプロイする前に、それらのコマンドを`--no-interaction`を指定して一度実行してください。
+- **存在しないユーザー。** 独自の`Users`プロバイダとリクエストガードは、クエリのエラーをそのまま返せるようになり、Laravelは行が存在しない場合をユーザーなし（[no user](authentication.md#stateless-authentication)）として扱います。それらから`auth.Found`の呼び出しを削除できます。存在するユーザーを拒否するには、`auth.ErrUserNotFound`を返してください。独自のコードがプロバイダを直接呼び出している場合は、その呼び出しを囲む`auth.Found`を残してください。
+- **MySQLとMariaDBのデッドロック。** デッドロック（[deadlock](database.md#handling-deadlocks)）はトランザクション全体をロールバックします。コードがそのエラーを無視して処理を続行した場合、それ以降のクエリと`db.Transaction`は、デッドロック後の書き込みだけを保存するのではなく、デッドロックを返すようになりました。トランザクションを再試行するには、`db.TransactionWithAttempts`を使用してください。
+- **AIの会話内のファイル。** 保存された会話は、ストレージディスクまたはローカルパスから添付された各ファイルへの参照を保持し、後続のターンでファイルを再度読み込むようになりました。アプリケーションが最初の応答後にそれらのファイルを削除する場合は、会話（[conversation](ai.md#attachments-in-stored-conversations)）が続く可能性のある間はファイルを保持してください。アップロードされたファイルは引き続きメッセージとともに保存されます。
+- **OpenAI互換プロバイダに送信されるファイル。** Laravelは、PDF、音声、その他のファイルをこれらのプロバイダに送信するようになりました。以前のバージョンでは、画像以外はすべて通知なく省略されていました。画像以外のファイルはURLで添付できないため、そのようなファイルに対しては`ai.FromURL`がエラーを返すようになりました。代わりにファイルの内容を添付してください。
+- **AIプロバイダのオプション。** GeminiとOpenAI互換プロバイダは、OpenAIとAnthropicと同様に、`Option`で設定したオプションを受け取るようになりました。以前のバージョンでは、これらのオプションは省略されていました。エージェントが複数のプロバイダを使用する可能性がある場合、そのうち1つだけが受け付けるオプションは、`Option("openai", map[string]any{"store": true})`のようにそのプロバイダ名の下に指定してください。
+- **Web検索のドメイン。** OpenAIとxAIは、`ai.AllowedDomains`と`ai.BlockedDomains`に従うようになりました。Geminiはドメインによるフィルタリングができないため、ドメインフィルタを含むリクエストは、すべてのサイトを検索する代わりに失敗するようになりました。Geminiを使用するエージェントからフィルタを削除してください。
+- **中断されたツールの承認。** Laravelは、2つのリクエストが同じツール呼び出しを承認した場合でも、承認された呼び出しを1回だけ実行するようになりました。ツールの実行中にサーバが停止した場合や、データベースがツールの結果を保存できない場合、Laravelはツールが完了したかどうかを判断できないため、会話は新しいメッセージごとに`409`を返します。会話を再開するには、ツールが処理を実行したかどうかを確認してください。その後、`agent_conversations`にある会話の`pending_state`を、その`running`キーの下にあるJSONに置き換え、ツールがすでに実行されていた場合は呼び出しを拒否してください。
+- **nullの検索フィルタ。** Typesenseは`nil`によるフィルタリングができないため、そのような検索はエラーを返すようになりました。代わりに、`has_author`のような真偽値フィールドをインデックスに登録し、それを使ってフィルタリングしてください。Meilisearchでは、`WhereEq`と`WhereNe`に`nil`を渡すと、それぞれ値があるドキュメントと値がないドキュメントが見つかるようになり、`nil`を含む範囲またはリストはエラーを返します。
+- **ワークフローの復旧。** `workflow:recover`は、実行が期限を15分過ぎるまで待ってから再びキューに入れるようになりました。これにより、混雑したキューでまだ待機しているジョブを繰り返し実行しません。キューを空にした後でコマンドを手動で実行する場合は、15分後にもう一度実行してください。
+- **SQSリージョン。** 環境にすでに`SQS_REGION`が設定されている場合、`sqs`接続は`AWS_DEFAULT_REGION`の代わりにその値を使用するようになりました。
+- **エージェントスキル。** 新しいアプリケーションには、更新されたエージェントスキルが付属するようになりました。認証スキルは、二要素認証、パーソナルアクセストークン、パスワード確認をカバーしています。フレームワークをアップグレードしてもリポジトリ内のスキルは変更されないため、コーディングエージェントに更新を依頼してください。
+
+    ```text
+    Update the skills in .agents/skills to match https://github.com/laravel/go/tree/v0.7.0/.agents/skills. Keep any changes and skills we added ourselves, and add any new skills to the Skills section of AGENTS.md.
+    ```
+
+---
+
 <a name="v0-6-0"></a>
 <!-- ## v0.6.0 -->
 ## v0.6.0

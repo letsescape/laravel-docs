@@ -3,6 +3,8 @@
 
 - [Introduction](#introduction)
 - [Configuration](#configuration)
+    - [Bcrypt options](#bcrypt-options)
+    - [Argon2 options](#argon2-options)
 - [Basic usage](#basic-usage)
     - [Hashing passwords](#hashing-passwords)
     - [Storing hashes](#storing-hashes)
@@ -13,8 +15,8 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- The `hash` package hashes your users' passwords with bcrypt. Bcrypt is a great choice for passwords because you can tune how long a hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash. -->
-`hash` パッケージは、bcrypt を使ってユーザーのパスワードをハッシュ化します。Bcrypt はハッシュ化にかかる時間を調整でき、ハードウェアの高速化に合わせてその時間を延ばせるため、パスワードに適しています。パスワードのハッシュ化では、処理が遅いことが利点になります。推測を1回試すのに時間がかかるほど、攻撃者が盗んだハッシュを解読するのに必要な時間も長くなります。
+<!-- The `hash` package hashes your users' passwords with bcrypt, Argon2i, or Argon2id. These algorithms are a great choice for passwords because you can tune how much work each hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash. -->
+`hash` パッケージは、bcrypt、Argon2i、または Argon2id を使ってユーザーのパスワードをハッシュ化します。これらのアルゴリズムは、ハッシュ化にかかる処理量を調整でき、ハードウェアの高速化に合わせて処理量を増やせるため、パスワードに適しています。パスワードのハッシュ化では、処理が遅いことは利点です。推測の試行ごとに時間がかかるほど、攻撃者が盗んだハッシュを解読するのに必要な時間も長くなります。
 
 <!-- In most applications, you won't need to call the `hash` package often. [Authentication](authentication.md) checks password hashes when users log in, upgrades them automatically, and hashes new passwords when users change them. Call `hash.Make` yourself when you create a user, such as in a sign-up handler or a seeder. -->
 通常は `hash` パッケージを頻繁に呼ぶ必要はありません。[Authentication](authentication.md) がログイン時にハッシュを確認して自動更新し、パスワード変更時には新しい値をハッシュ化します。登録ハンドラーやシーダなどでユーザーを作成するときに `hash.Make` を直接呼び出してください。
@@ -23,15 +25,47 @@
 <!-- ## Configuration -->
 ## Configuration
 
-<!-- By default, Laravel hashes passwords with 12 rounds of bcrypt, which is fine for most applications. You may change the work factor with `BCRYPT_ROUNDS`. Each extra round doubles the time a hash takes: -->
-Laravel はデフォルトで、多くのアプリケーションに適した bcrypt の 12 ラウンドでハッシュ化します。`BCRYPT_ROUNDS` でコストを変更できます。ラウンドを1つ増やすたびに、処理時間は2倍になります。
+<!-- By default, Laravel hashes passwords with the `bcrypt` driver, which is fine for most applications. You may switch to Argon2id or Argon2i with the `HASH_DRIVER` environment variable, setting it to `bcrypt`, `argon2id`, or `argon`: -->
+デフォルトでは、Laravel は `bcrypt` ドライバを使ってパスワードをハッシュ化します。これはほとんどのアプリケーションに適しています。`HASH_DRIVER` 環境変数に `bcrypt`、`argon2id`、または `argon` を設定することで、Argon2id または Argon2i に切り替えることができます。
+
+```ini
+HASH_DRIVER=argon2id
+```
+
+<!-- Tests that use [`laraveltest.New`](testing.md#configuring-your-tests), as the tests in new applications do, automatically lower both bcrypt and Argon2 cost settings so password hashing stays fast. -->
+新しいアプリケーションのテストのように、[`laraveltest.New`](testing.md#configuring-your-tests) を使うテストでは、パスワードのハッシュ化を高速に保つため、bcrypt と Argon2 の両方のコスト設定が自動的に引き下げられます。
+
+<a name="bcrypt-options"></a>
+<!-- ### Bcrypt options -->
+### Bcrypt options
+
+<!-- When using the `bcrypt` driver, Laravel hashes passwords with 12 rounds by default. You may change the work factor with `BCRYPT_ROUNDS` (between `4` and `31`). Each extra round doubles the time a hash takes: -->
+`bcrypt` ドライバを使う場合、Laravel はデフォルトで 12 ラウンドの処理でパスワードをハッシュ化します。`BCRYPT_ROUNDS` でワークファクターを `4` から `31` の間で変更できます。ラウンドが1回増えるごとに、ハッシュ化にかかる時間は2倍になります。
 
 ```ini
 BCRYPT_ROUNDS=12
 ```
 
-<!-- Tests that use [`laraveltest.New`](testing.md#configuring-your-tests), as the tests in new applications do, automatically hash with 4 rounds to stay fast. -->
-新しいアプリケーションのテストと同様に [`laraveltest.New`](testing.md#configuring-your-tests) を使うテストでは、高速に実行するため自動的に4ラウンドを使用します。
+<a name="argon2-options"></a>
+<!-- ### Argon2 options -->
+### Argon2 options
+
+<!-- When using the `argon2id` or `argon` driver, you may tune the memory cost (in kibibytes), iteration count, and thread count with environment variables: -->
+`argon2id` または `argon` ドライバを使う場合、環境変数でメモリコスト（キビバイト単位）、反復回数、スレッド数を調整できます。
+
+```ini
+HASH_DRIVER=argon2id
+ARGON_MEMORY=65536
+ARGON_TIME=4
+ARGON_THREADS=1
+```
+
+<!--
+> [!NOTE]
+> Each concurrent Argon2 hash allocates `ARGON_MEMORY` kibibytes while it runs. At the default of `65536` (64 MiB), 16 simultaneous logins use about 1 GiB of memory. Lower `ARGON_MEMORY` if your server runs with tight memory limits.
+-->
+> [!NOTE]
+> 同時に実行される Argon2 のハッシュ化処理は、それぞれの実行中に `ARGON_MEMORY` キビバイトのメモリを割り当てます。デフォルトの `65536`（64 MiB）では、16 件の同時ログインで約 1 GiB のメモリを使用します。サーバーのメモリ制限が厳しい場合は、`ARGON_MEMORY` を引き下げてください。
 
 <a name="basic-usage"></a>
 <!-- ## Basic usage -->
@@ -41,8 +75,8 @@ BCRYPT_ROUNDS=12
 <!-- ### Hashing passwords -->
 ### Hashing passwords
 
-<!-- You may hash a password by calling `hash.Make` with the context and the password. It hashes with the rounds that `BCRYPT_ROUNDS` sets, and returns the hash to store in your users table. This sign-up handler hashes the password from its form and creates the user: -->
-コンテキストとパスワードを渡して `hash.Make` を呼び出すと、パスワードをハッシュ化できます。`BCRYPT_ROUNDS` で設定されたラウンド数でハッシュ化し、users テーブルに保存するハッシュを返します。このサインアップハンドラーは、フォームから受け取ったパスワードをハッシュ化し、ユーザーを作成します。
+<!-- You may hash a password by calling `hash.Make` with the context and the password. It hashes with the configured driver and cost settings, and returns the hash to store in your users table. This sign-up handler hashes the password from its form and creates the user: -->
+コンテキストとパスワードを指定して `hash.Make` を呼び出すことで、パスワードをハッシュ化できます。設定されたドライバとコスト設定でハッシュ化し、ユーザーテーブルに保存するハッシュを返します。このサインアップハンドラは、フォームから取得したパスワードをハッシュ化してユーザーを作成します。
 
 ```go
 package registrations
@@ -98,11 +132,11 @@ func Store(r *web.Request) *web.Response {
 <!-- #### Password length -->
 #### Password length
 
-<!-- Bcrypt uses only the first 72 bytes of a password, so `Make` refuses a longer one with `hash.ErrTooLong`, which responds with a `422` error page rather than sending the user back to the form. Give your password fields the `hash.Password` rule, as the sign-up form above does. A long password then fails validation instead, and the user sees "The password field must not be greater than 72 bytes." on the password field. -->
-Bcrypt はパスワードの先頭 72 バイトだけを使用するため、`Make` は長すぎる値を `hash.ErrTooLong` で拒否します。このエラーはユーザーをフォームに戻さず、`422` エラーページを返します。上の登録フォームのように、パスワードフィールドへ `hash.Password` ルールを指定してください。すると長いパスワードはバリデーションで失敗し、パスワードフィールドに「The password field must not be greater than 72 bytes.」と表示されます。
+<!-- Bcrypt uses only the first 72 bytes of a password, so `Make` refuses a longer one with `hash.ErrTooLong` when using the `bcrypt` driver, which responds with a `422` error page rather than sending the user back to the form. Give your password fields the `hash.Password` rule, as the sign-up form above does. Under `bcrypt`, a long password then fails validation instead, and the user sees "The password field must not be greater than 72 bytes." on the password field. Under `argon` and `argon2id`, `hash.Password` accepts passwords of any length. -->
+Bcrypt はパスワードの先頭 72 バイトのみを使用するため、`bcrypt` ドライバを使う場合、`Make` はそれより長いパスワードを `hash.ErrTooLong` で拒否します。この場合、ユーザーをフォームに戻す代わりに `422` エラーページが返されます。上記のサインアップフォームのように、パスワードフィールドに `hash.Password` ルールを指定してください。`bcrypt` では、長いパスワードは代わりにバリデーションに失敗し、パスワードフィールドに "The password field must not be greater than 72 bytes." と表示されます。`argon` と `argon2id` では、`hash.Password` は長さを問わずパスワードを受け入れます。
 
-<!-- `rule.Max(72)` isn't enough, because it counts characters, and a character outside ASCII takes more than one byte. For example, a passphrase of 25 Japanese characters passes `rule.Max(72)`, but it takes 75 bytes. -->
-`rule.Max(72)` は文字数を数えるため不十分です。ASCII 以外の文字は複数バイトになります。たとえば日本語25文字のパスフレーズは `rule.Max(72)` を通過しますが、75バイトです。
+<!-- `rule.Max(72)` isn't enough for bcrypt, because it counts characters, and a character outside ASCII takes more than one byte. For example, a passphrase of 25 Japanese characters passes `rule.Max(72)`, but it takes 75 bytes. -->
+`rule.Max(72)`は文字数を数えますが、ASCII以外の文字は1文字あたり複数バイトを使用するため、bcryptには十分ではありません。例えば、25文字の日本語のパスフレーズは`rule.Max(72)`を通過しますが、75バイトを使用します。
 
 <a name="storing-hashes"></a>
 <!-- ### Storing hashes -->
@@ -129,8 +163,8 @@ type User struct {
 <!-- ### Verifying that a password matches a hash -->
 ### Verifying that a password matches a hash
 
-<!-- `hash.Check` verifies that a plain-text password, such as the one from your form, matches the user's stored hash. It returns `false` for a wrong password, and for a hash it can't read: -->
-`hash.Check` は、フォームから受け取った平文パスワードなどが保存済みハッシュに一致するかを検証します。誤ったパスワードや読み取れないハッシュには `false` を返します。
+<!-- `hash.Check` verifies that a plain-text password, such as the one from your form, matches the user's stored hash. It verifies bcrypt, Argon2i, and Argon2id hashes regardless of your current `HASH_DRIVER`, and returns `false` for a wrong password or a hash it can't read: -->
+`hash.Check`は、フォームから取得したものなどの平文パスワードが、ユーザーの保存済みハッシュと一致するかを検証します。現在の`HASH_DRIVER`に関係なく、bcrypt、Argon2i、Argon2idのハッシュを検証し、パスワードが間違っている場合やハッシュを読み取れない場合は`false`を返します。
 
 ```go
 import "go.laravel.com/hash"
@@ -147,8 +181,8 @@ if hash.Check(form.Password, user.Password) {
 <!-- ### Determining if a password needs to be rehashed -->
 ### Determining if a password needs to be rehashed
 
-<!-- When you raise `BCRYPT_ROUNDS`, the hashes already in your database keep their old rounds. `hash.NeedsRehash` returns `true` for a hash made with rounds other than your current setting. Hash the password again right after `Check` accepts it, while you still have the plain text: -->
-`BCRYPT_ROUNDS` を増やしても保存済みのハッシュは以前のラウンド数のままです。`hash.NeedsRehash` は現在と異なるラウンド数のハッシュに `true` を返します。`Check` が成功した直後、平文を保持している間に再度ハッシュ化してください。
+<!-- When you switch `HASH_DRIVER` or change cost settings such as `BCRYPT_ROUNDS` or `ARGON_MEMORY`, the hashes already in your database keep their old algorithm and parameters. `hash.NeedsRehash` returns `true` for a hash that doesn't match your current configuration. Hash the password again right after `Check` accepts it, while you still have the plain text: -->
+`HASH_DRIVER`を切り替えたり、`BCRYPT_ROUNDS`や`ARGON_MEMORY`などのコスト設定を変更したりしても、データベースに保存済みのハッシュは古いアルゴリズムとパラメータのままです。`hash.NeedsRehash`は、現在の設定と一致しないハッシュに対して`true`を返します。`Check`がパスワードを受け入れた直後に、平文がまだ利用できるうちにパスワードを再ハッシュします。
 
 ```go
 import (
@@ -174,5 +208,5 @@ if hash.Check(form.Password, user.Password) {
 }
 ```
 
-<!-- `auth.Attempt` does this for you, so after you raise `BCRYPT_ROUNDS`, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so raising the rounds logs each user out of their other devices once. -->
-`auth.Attempt` がこれを行うため、`BCRYPT_ROUNDS` を引き上げると、各ユーザーのハッシュは次回のログイン時に更新されます。新しいハッシュはユーザーをその [other devices](authentication.md#changing-a-password) からもログアウトさせるため、ラウンド数を引き上げると、各ユーザーはほかのデバイスから一度ログアウトされます。
+<!-- `auth.Attempt` does this for you, so after you change `HASH_DRIVER` or raise your cost settings, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so changing your hashing configuration logs each user out of their other devices once. -->
+`auth.Attempt`がこれを自動的に行うため、`HASH_DRIVER`を変更したりコスト設定を引き上げたりすると、各ユーザーのハッシュは次回のログイン時に更新されます。新しいハッシュによってユーザーは[other devices](authentication.md#changing-a-password)からもログアウトするため、ハッシュ設定を変更すると、各ユーザーはほかのデバイスから一度ログアウトします。

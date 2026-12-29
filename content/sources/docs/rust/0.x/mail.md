@@ -103,17 +103,17 @@ A Resend template supplies the body, so the first message has no `view`, `html`,
 <a name="amazon-ses"></a>
 ### Amazon SES
 
-To send through Amazon SES, enable Laravel's `ses` feature in your `Cargo.toml`:
+To send mail through Amazon SES, enable Laravel's `ses` Cargo feature:
 
-```toml
-laravel-rust = { version = "0.1", features = ["ses"] }
+```shell
+cargo add laravel-rust --features ses
 ```
 
-The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, like a server's IAM role. `SES_CONFIGURATION_SET` sends every email with that configuration set:
+The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, like a server's IAM role. If you verified your domain in a different region from `AWS_DEFAULT_REGION`, set `SES_REGION` to that region. You may also set `SES_CONFIGURATION_SET` to use a configuration set for every email:
 
 ```ini
 MAIL_MAILER=ses
-AWS_DEFAULT_REGION=us-east-1
+SES_REGION=eu-west-1
 SES_CONFIGURATION_SET=transactional
 ```
 

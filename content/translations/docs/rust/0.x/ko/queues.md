@@ -234,12 +234,15 @@ queue.failed = FailedJobs::Discard;
 <!-- ### Redis -->
 ### Redis
 
-<!-- To store queued jobs in Redis, enable Laravel's `redis` feature in `Cargo.toml`, configure a [Redis connection](redis.md), and set `QUEUE_CONNECTION=redis`: -->
-Redis에 큐 잡을 저장하려면 `Cargo.toml`에서 Laravel의 `redis` 기능을 활성화하고 [Redis connection](redis.md)을 구성한 뒤 `QUEUE_CONNECTION=redis`를 설정하세요.
+<!-- To store queued jobs in Redis, enable Laravel's `redis` Cargo feature: -->
+큐에 등록된 잡을 Redis에 저장하려면 Laravel의 `redis` Cargo 기능을 활성화합니다:
 
-```toml
-laravel-rust = { version = "0.1", features = ["database-postgres", "redis"] }
+```shell
+cargo add laravel-rust --features redis
 ```
+
+<!-- Then configure a [Redis connection](redis.md) and set `QUEUE_CONNECTION=redis` in your `.env` file. -->
+그런 다음 [Redis connection](redis.md)을 설정하고 `.env` 파일에 `QUEUE_CONNECTION=redis`를 지정합니다.
 
 <!-- Store queued jobs in a separate Redis database from your [cache](cache.md), since flushing the cache clears every key in that database. By default, the `default` Redis connection uses database 0 and the `cache` connection uses database 1. If your `REDIS_URL` specifies a database number, both connections share it, so you should configure a dedicated Redis connection for queues. Because Laravel does not prefix queue keys, separate applications should use their own Redis servers. -->
 캐시를 비우면 해당 데이터베이스의 모든 키가 삭제되므로 큐 잡은 [cache](cache.md)와 별도 Redis 데이터베이스에 저장하세요. 기본적으로 `default` Redis 연결은 데이터베이스 0을, `cache` 연결은 데이터베이스 1을 사용합니다. `REDIS_URL`에 데이터베이스 번호를 지정하면 두 연결이 공유하므로 큐 전용 Redis 연결을 구성해야 합니다. Laravel은 큐 키에 접두사를 붙이지 않으므로 애플리케이션마다 별도 Redis 서버를 사용해야 합니다.
@@ -264,15 +267,15 @@ Redis Cluster에서는 `block_for`를 지원하지 않습니다.
 <!-- ### Amazon SQS -->
 ### Amazon SQS
 
-<!-- To use [Amazon SQS](https://aws.amazon.com/sqs/) for your queues, enable Laravel's `sqs` feature in `Cargo.toml` and set `QUEUE_CONNECTION=sqs`: -->
-큐에 [Amazon SQS](https://aws.amazon.com/sqs/)를 사용하려면 `Cargo.toml`에서 Laravel의 `sqs` 기능을 활성화하고 `QUEUE_CONNECTION=sqs`를 설정하세요.
+<!-- To use [Amazon SQS](https://aws.amazon.com/sqs/) for your queues, enable Laravel's `sqs` Cargo feature: -->
+큐에 [Amazon SQS](https://aws.amazon.com/sqs/)를 사용하려면 Laravel의 `sqs` Cargo 기능을 활성화합니다:
 
-```toml
-laravel-rust = { version = "0.1", features = ["database-postgres", "sqs"] }
+```shell
+cargo add laravel-rust --features sqs
 ```
 
-<!-- You can configure the `sqs` connection using these environment variables: -->
-다음 환경 변수를 사용하여 `sqs` 연결을 구성할 수 있습니다:
+<!-- Then set `QUEUE_CONNECTION=sqs` in your `.env` file. You can configure the `sqs` connection using these environment variables: -->
+그런 다음 `.env` 파일에 `QUEUE_CONNECTION=sqs`를 지정합니다. 다음 환경 변수로 `sqs` 연결을 설정할 수 있습니다:
 
 <!--
 | Variable | Description | Default |

@@ -197,18 +197,20 @@ func ResetPassword(r *web.Request) *web.Response {
 <a name="checking-a-link-before-showing-the-form"></a>
 ### Checking a link before showing the form
 
-A user may open an expired or already-used link. To notify them before they enter a new password, call `auth.ValidateResetToken` in the reset page's handler. It returns the matching user, or `nil`, without consuming the reset token:
+A user may open an expired or already-used link. To notify them before they enter a new password, call `auth.ValidateResetToken` in the reset page's handler. It returns the matching user without consuming the token. If the link is invalid, check for `auth.ErrInvalidResetToken` with `errors.Is`:
 
 ```go
+import "errors"
+
 func ShowResetPassword(r *web.Request) *web.Response {
 	token, email := r.PathValue("token"), r.URL.Query().Get("email")
 
-	user, err := auth.ValidateResetToken[models.User](r, email, token)
+	_, err := auth.ValidateResetToken[models.User](r, email, token)
+	if errors.Is(err, auth.ErrInvalidResetToken) {
+		return inertia.Render("auth/ResetLinkExpired")
+	}
 	if err != nil {
 		return web.Fail(err)
-	}
-	if user == nil {
-		return inertia.Render("auth/ResetLinkExpired")
 	}
 
 	return inertia.Render("auth/ResetPassword", inertia.Props{"token": token, "email": email})

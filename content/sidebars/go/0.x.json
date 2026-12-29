@@ -470,18 +470,6 @@
           "key": "doc:notifications",
           "label": "Notifications",
           "type": "doc"
-        },
-        {
-          "id": "slack",
-          "key": "doc:slack",
-          "label": "Slack",
-          "type": "doc"
-        },
-        {
-          "id": "sms",
-          "key": "doc:sms",
-          "label": "SMS",
-          "type": "doc"
         }
       ],
       "key": "category:Communication",

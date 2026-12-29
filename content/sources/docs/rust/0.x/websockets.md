@@ -44,11 +44,10 @@ Reverb doesn't need access to your database or sessions. When a browser subscrib
 <a name="installation"></a>
 ## Installation
 
-The local Reverb server is enabled through the optional `reverb` Cargo feature, which is off by default so applications that don't run it don't compile its dependencies. Add `reverb` to the features your application already enables for `laravel-rust` in `Cargo.toml`:
+To run a local Reverb server, enable Laravel's `reverb` Cargo feature:
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["database-postgres", "redis", "sqs", "reverb"] }
+```shell
+cargo add laravel-rust --features reverb
 ```
 
 Enabling the `reverb` feature registers the `reverb:start` console command in your application. You need this feature only to run `reverb:start` locally. Publishing broadcasts to managed Reverb on [Laravel Cloud](https://laravel.com/cloud) works without it.

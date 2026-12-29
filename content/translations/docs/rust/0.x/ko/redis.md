@@ -21,12 +21,11 @@
 <!-- [Redis](https://redis.io) is an open source, in-memory key-value store that supports strings, hashes, lists, sets, and sorted sets, making it a great fit for shared counters, leaderboards, and distributed locks across multiple application servers. Laravel provides named Redis connections, configured similarly to [database connections](database.md), on top of the [`redis`](https://docs.rs/redis) crate. -->
 [Redis](https://redis.io)는 문자열, 해시, 목록, 집합, 정렬 집합을 지원하는 오픈 소스 인메모리 키-값 저장소입니다. 여러 애플리케이션 서버의 공유 카운터, 순위표, 분산 잠금에 적합합니다. Laravel은 [`redis`](https://docs.rs/redis) 크레이트 위에서 [database connections](database.md)와 비슷하게 구성하는 이름 있는 Redis 연결을 제공합니다.
 
-<!-- Redis support is enabled through the `redis` Cargo feature, which is off by default. Enable it in your `Cargo.toml`: -->
-Redis 지원은 기본적으로 꺼져 있는 `redis` Cargo 기능으로 활성화합니다. `Cargo.toml`에서 활성화하세요.
+<!-- New applications already enable Laravel's `redis` Cargo feature. If your application doesn't have it, run: -->
+새 애플리케이션에서는 Laravel의 `redis` Cargo 기능이 이미 활성화되어 있습니다. 애플리케이션에서 이 기능이 활성화되어 있지 않다면 다음 명령어를 실행하세요:
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["redis"] }
+```shell
+cargo add laravel-rust --features redis
 ```
 
 <!-- Without the feature, the `laravel::redis` module is not compiled. Enabling it also allows the [cache](cache.md#the-redis-store), [sessions](session.md#redis-sessions), and [queues](queues.md#redis) to store their data in Redis. -->

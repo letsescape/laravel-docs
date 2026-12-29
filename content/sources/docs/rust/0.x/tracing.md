@@ -19,11 +19,10 @@ You don't need to instrument your application manually to get started. Requests,
 <a name="exporting-traces"></a>
 ## Exporting traces
 
-To export traces, add Laravel's `opentelemetry` feature to `laravel-rust` in your `Cargo.toml`:
+To export traces, enable Laravel's `opentelemetry` Cargo feature:
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["database-postgres", "opentelemetry"] }
+```shell
+cargo add laravel-rust --features opentelemetry
 ```
 
 Then configure OpenTelemetry's standard environment variables in your `.env` file. Laravel starts exporting traces as soon as an endpoint is configured:
@@ -99,7 +98,7 @@ Laravel names each span and attaches attributes following OpenTelemetry's semant
 | Each [cache](cache.md) operation | The operation name (`cache.get`) |
 | Each [Redis](redis.md) command or pipeline | The command name (`GET`) or `PIPELINE` |
 | Each [email](mail.md#tracing-and-logging) rendered and sent | `mail.render` or `mail.send` |
-| Each [SMS](sms.md) sent | `sms.send` |
+| Each [SMS](notifications.md#sms-notifications) sent | `sms.send` |
 
 Laravel marks a span as failed when a request returns a `5xx` status, a command exits with an error, a job attempt, scheduled task, tick, background task, workflow run, or workflow step fails, or a database query, cache operation, Redis command, outgoing request, mail send, or SMS send fails.
 

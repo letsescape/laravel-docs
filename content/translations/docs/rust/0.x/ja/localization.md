@@ -88,9 +88,6 @@ APP_FALLBACK_LOCALE=en
 <!-- When the current language has no translation for a text, or an empty one, Laravel looks in the language without its region, so `pt_BR` reads `pt.json`, and then in `APP_FALLBACK_LOCALE`. When no file translates the text, Laravel uses the English text as written. -->
 現在の言語にテキストの翻訳がない場合や翻訳が空の場合、Laravel は地域を除いた言語を探します。例えば、`pt_BR` の場合は `pt.json` を読み込み、その後 `APP_FALLBACK_LOCALE` を探します。どのファイルにもテキストの翻訳がない場合、Laravel は記述された英語のテキストをそのまま使用します。
 
-<!-- Laravel loads your translation files when the application starts, so restart the server after editing them. If a file isn't valid, startup fails and prints an error naming the file. -->
-Laravel はアプリケーションの起動時に翻訳ファイルを読み込むため、編集後はサーバを再起動してください。ファイルが無効な場合、起動に失敗し、ファイル名を示すエラーが出力されます。
-
 <!-- Your application reads these files from disk, because they aren't compiled into its binary. When you deploy to your own servers, put the `lang` directory next to the binary. If the directory is missing, your application still starts, but it shows your text in English. To learn more, check out the deployment guide's section on [what goes on the server](deployment.md#what-goes-on-the-server). -->
 これらのファイルはバイナリにコンパイルされないため、アプリケーションはディスクから読み込みます。自分のサーバにデプロイする場合は、`lang` ディレクトリをバイナリの隣に配置してください。ディレクトリがない場合でもアプリケーションは起動しますが、テキストは英語で表示されます。詳しくは、デプロイガイドの [what goes on the server](deployment.md#what-goes-on-the-server) のセクションを参照してください。
 

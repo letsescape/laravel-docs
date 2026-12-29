@@ -37,6 +37,9 @@ func main() {
 }
 ```
 
+<!-- Before it builds your application, `laravel.Run` copies variables from your `.env` file into the process's environment. That way, a library that calls `os.Getenv` can read them as soon as `services.New` runs. -->
+`laravel.Run`은 애플리케이션을 빌드하기 전에 `.env` 파일의 변수들을 프로세스 환경에 복사합니다. 따라서 `os.Getenv`을 호출하는 라이브러리는 `services.New`가 실행되는 즉시 해당 변수들을 읽을 수 있습니다.
+
 <!-- Your tests build the same application from the same options, through the `tests.New` function in `tests/tests.go`. -->
 테스트도 `tests/tests.go`의 `tests.New`를 통해 같은 옵션으로 같은 애플리케이션을 만듭니다.
 
@@ -64,8 +67,8 @@ Laravel은 애플리케이션 상태를 전역 변수에 두지 않습니다. �
 <!-- ### Running a command -->
 ### Running a command
 
-<!-- Once the application is built, `laravel.Run` makes your application's logger the default `slog` logger, and copies the variables from your `.env` file into the process's environment, so a library that reads the environment itself sees them too. Then it reads the command name from the command line. -->
-구성이 끝나면 `laravel.Run`은 애플리케이션 로거를 기본 `slog` 로거로 설정하고 `.env` 변수를 프로세스 환경에 복사해 환경을 직접 읽는 라이브러리도 사용할 수 있게 합니다. 그다음 명령줄에서 명령어 이름을 읽습니다.
+<!-- Once the application is built, `laravel.Run` makes your application's logger the default `slog` logger and reads the command name from the command line. -->
+애플리케이션이 빌드되면 `laravel.Run`은 애플리케이션의 로거를 기본 `slog` 로거로 설정하고 명령줄에서 명령어 이름을 읽습니다.
 
 <!-- With no command name, `laravel.Run` runs `serve`, which serves your application on `127.0.0.1:8000` by default. When you name a [console command](console.md), such as `laravel route:list` or one your application defines, `laravel.Run` runs that command instead, with the same configuration, database, and services. -->
 명령어 이름이 없으면 `laravel.Run`은 `serve`를 실행하고 기본적으로 `127.0.0.1:8000`에서 제공합니다. `laravel route:list`나 자체 [console command](console.md)를 지정하면 `laravel.Run`이 같은 설정, 데이터베이스, 서비스로 해당 명령어를 실행합니다.

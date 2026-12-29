@@ -346,24 +346,24 @@ LOG_LEVEL=debug
 | The method, URL, and status (for example, `GET https://api.example.com/rates 200`) | `debug` | Each completed [outgoing request](http-client.md#logging), including `status` or `error` and `duration_ms` |
 | `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | Each key the [cache](cache.md#logging) reads, writes, or removes |
 | `mail sent` | `debug` | Each email sent by a [mailer](mail.md#tracing-and-logging), including `mailer`, `id`, and `mailable` |
-| `SMS sent` | `debug` | Each text message sent by an [SMS](sms.md) sender, including `sender` and `id` |
-| `Slack message posted` | `debug` | Each [Slack](slack.md) message posted, including `route` |
+| `SMS sent` | `debug` | Each text message sent by an [SMS](notifications.md#sms-notifications) sender, including `sender` and `id` |
+| `Slack message posted` | `debug` | Each [Slack](notifications.md#slack-notifications) message posted, including `route` |
 | `process finished` | `debug` | Each [process](processes.md) your application runs, including `program`, `exit_code`, and `duration_ms` |
 | `query` | `debug` | Each [database](database.md#logging-queries) statement, including `sql` and `duration_ms` |
 -->
-| メッセージ | レベル | 記録する内容 |
+| メッセージ | レベル | ログに記録する内容 |
 | --- | --- | --- |
-| メソッド、パス、ステータス（例：`GET /users/7 200`） | ローカルでは`info`、それ以外では`debug` | 完了した各リクエスト（`status`と`duration_ms`を含む）。[health route](routing.md#the-health-route)へのリクエストは常に`debug`でログに記録されます。 |
-| `command finished` | `debug` | 完了した各[console command](console.md)（`exit_code`と`duration_ms`を含む） |
-| ジョブまたはタスクのエラー | `error` | `attempt`を含む[queued job](queues.md)の各失敗試行、および失敗した各[scheduled task](scheduling.md) |
-| `a workflow step failed and will be tried again` | `warning` | 再試行される、失敗した各 [workflow](workflows.md) ステップの試行。`workflow`、`workflow_run`、`step`、`attempt`、`error` を含む |
-| メソッド、URL、ステータス（例：`GET https://api.example.com/rates 200`） | `debug` | 完了した各[outgoing request](http-client.md#logging)。`status`または`error`、および`duration_ms`を含む |
-| `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | [cache](cache.md#logging) が読み取り、書き込み、または削除する各キー |
-| `mail sent` | `debug` | [mailer](mail.md#tracing-and-logging) によって送信された各メール。`mailer`、`id`、`mailable` を含む |
-| `SMS sent` | `debug` | [SMS](sms.md) 送信者が送信した各テキストメッセージ（`sender` と `id` を含む） |
-| `Slack message posted` | `debug` | 投稿された各[Slack](slack.md)メッセージ（`route`を含む） |
-| `process finished` | `debug` | アプリケーションが実行する各[process](processes.md)（`program`、`exit_code`、`duration_ms`を含む） |
-| `query` | `debug` | `sql` と `duration_ms` を含む各 [database](database.md#logging-queries) 文 |
+| メソッド、パス、ステータス（例：`GET /users/7 200`） | ローカルでは`info`、それ以外では`debug` | 完了した各リクエスト。`status`と`duration_ms`を含みます。[health route](routing.md#the-health-route)へのリクエストは常に`debug`でログに記録します。 |
+| `command finished` | `debug` | 完了した各[console command](console.md)。`exit_code`と`duration_ms`を含みます。 |
+| ジョブまたはタスクのエラー | `error` | [queued job](queues.md)の失敗した各試行と、失敗した各[scheduled task](scheduling.md)。ジョブの試行には`attempt`を含みます。 |
+| `a workflow step failed and will be tried again` | `warning` | 再試行される[workflow](workflows.md)のステップの失敗した各試行。`workflow`、`workflow_run`、`step`、`attempt`、`error`を含みます。 |
+| メソッド、URL、ステータス（例：`GET https://api.example.com/rates 200`） | `debug` | 完了した各[outgoing request](http-client.md#logging)。`status`または`error`と、`duration_ms`を含みます。 |
+| `cache hit`、`cache missed`、`cache written`、`cache forgotten` | `debug` | [cache](cache.md#logging)が読み取り、書き込み、または削除する各キー |
+| `mail sent` | `debug` | [mailer](mail.md#tracing-and-logging)が送信した各メール。`mailer`、`id`、`mailable`を含みます。 |
+| `SMS sent` | `debug` | [SMS](notifications.md#sms-notifications)送信者が送信した各テキストメッセージ。`sender`と`id`を含みます。 |
+| `Slack message posted` | `debug` | 投稿された各[Slack](notifications.md#slack-notifications)メッセージ。`route`を含みます。 |
+| `process finished` | `debug` | アプリケーションが実行する各[process](processes.md)。`program`、`exit_code`、`duration_ms`を含みます。 |
+| `query` | `debug` | 各[database](database.md#logging-queries)文。`sql`と`duration_ms`を含みます。 |
 
 <!-- While you develop, with `APP_ENV=local` and the `text` format, Laravel shortens the request lines on standard error and standard output to the method, status, path, and duration. The daily files keep every field: -->
 開発中に `APP_ENV=local` と `text` 形式を使用すると、Laravel は標準エラー出力と標準出力のリクエスト行をメソッド、ステータス、パス、所要時間だけに短縮します。日別ファイルではすべてのフィールドを保持します：

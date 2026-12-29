@@ -9,6 +9,56 @@
 
 ---
 
+<a name="v0-7-0"></a>
+<!-- ## v0.7.0 -->
+## v0.7.0
+
+<!-- ### Breaking API changes -->
+### Breaking API changes
+
+<!-- #### `config::app::App` has a new field -->
+#### `config::app::App` has a new field
+
+<!-- `laravel::config::app::App` now has an `asset_url` field of type `Option<String>`. If you build this struct with a literal that lists every field, add `asset_url: None`, or fill the fields you don't set with `..App::from_env(env)`. -->
+`laravel::config::app::App`에 `Option<String>` 타입의 `asset_url` 필드가 추가되었습니다. 모든 필드를 나열하는 리터럴로 이 구조체를 생성한다면 `asset_url: None`을 추가하거나, 설정하지 않은 필드를 `..App::from_env(env)`로 채우세요.
+
+<!-- **What to search for:** `App {` across `src/config/` and `tests/`. -->
+**검색할 항목:** `src/config/`와 `tests/` 전체에서 `App {`을 검색합니다.
+
+---
+
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Asset URLs.** If your environment sets `ASSET_URL`, your pages now load their built Vite assets from that URL. Earlier versions ignored the variable at runtime. Before you deploy, upload `public/build` to [your CDN](templates.md#serving-assets-from-a-cdn), or remove `ASSET_URL`.
+- **Files in AI conversations.** A stored conversation now keeps a reference to each file you attach from a storage disk or a local path, and reads the file again on later turns. If your application deletes those files after the first reply, keep them for as long as the [conversation](ai.md#conversations) may continue. Uploads are still saved with the message.
+- **Files sent to OpenAI-compatible providers.** Laravel now sends PDFs, audio, and other files to these providers. Earlier versions left out everything except images without telling you. A file that isn't an image can't be attached by URL, so `Attachment::from_url` now returns an error for one. Attach the file's contents instead.
+- **Web search domains.** OpenAI and xAI now follow the domains you allow or block on `web_search()`. Gemini can't filter by domain, so a request that includes a domain filter now fails instead of searching every site. Remove the filter from agents that use Gemini.
+- **Null search filters.** Typesense can't filter by `null`, so those searches now return an error. Index a boolean field, such as `has_author`, and filter by it instead. Meilisearch still supports `is_null` and `is_not_null`, but returns an error when you compare a range or a list with `null`.
+- **Workflow recovery.** `workflow:recover` now waits until a run is 15 minutes overdue before it queues the run again, so it doesn't repeat jobs that are still in a busy queue. If you run the command by hand after you clear a queue, run it again after 15 minutes.
+- **SQS region.** If your environment already sets `SQS_REGION`, the `sqs` connection now uses it instead of `AWS_DEFAULT_REGION`.
+- **Agent skills.** New applications now come with updated agent skills. The authentication skill covers two-factor authentication, personal access tokens, and password confirmation. Upgrading the framework doesn't change the skills in your repository, so ask your coding agent to update them:
+
+    ```text
+    Update the skills in .agents/skills to match https://github.com/laravel/rust/tree/v0.7.0/.agents/skills. Keep any changes and skills we added ourselves, and add any new skills to the Skills section of AGENTS.md.
+    ```
+-->
+- **애셋 URL.** 환경에 `ASSET_URL`가 설정되어 있으면 이제 페이지에서 해당 URL을 통해 빌드된 Vite 애셋을 로드합니다. 이전 버전에서는 런타임에 이 변수를 무시했습니다. 배포하기 전에 `public/build`를 [your CDN](templates.md#serving-assets-from-a-cdn)에 업로드하거나 `ASSET_URL`를 제거하세요.
+- **AI 대화의 파일.** 이제 저장된 대화는 스토리지 디스크나 로컬 경로에서 첨부한 각 파일의 참조를 유지하고, 이후 대화 턴에서 파일을 다시 읽습니다. 애플리케이션이 첫 번째 응답 후 해당 파일을 삭제한다면 [conversation](ai.md#conversations)이 계속될 수 있는 동안 파일을 유지하세요. 업로드된 파일은 이전과 같이 메시지와 함께 저장됩니다.
+- **OpenAI 호환 프로바이더에 전송되는 파일.** 이제 Laravel은 PDF, 오디오 및 기타 파일을 이러한 프로바이더에 전송합니다. 이전 버전에서는 이미지 외의 모든 파일을 알림 없이 제외했습니다. 이미지가 아닌 파일은 URL로 첨부할 수 없으므로 이제 `Attachment::from_url`는 이러한 파일에 대해 오류를 반환합니다. 대신 파일의 내용을 첨부하세요.
+- **웹 검색 도메인.** 이제 OpenAI와 xAI는 `web_search()`에서 허용하거나 차단한 도메인을 따릅니다. Gemini는 도메인별 필터링을 지원하지 않으므로, 도메인 필터가 포함된 요청은 이제 모든 사이트를 검색하는 대신 실패합니다. Gemini를 사용하는 에이전트에서 필터를 제거하세요.
+- **Null 검색 필터.** Typesense는 `null`로 필터링할 수 없으므로 이제 해당 검색은 오류를 반환합니다. 대신 `has_author`와 같은 불리언 필드를 인덱싱하고 해당 필드로 필터링하세요. Meilisearch는 여전히 `is_null`과 `is_not_null`을 지원하지만, 범위나 리스트를 `null`과 비교하면 오류를 반환합니다.
+- **워크플로 복구.** 이제 `workflow:recover`는 실행을 다시 큐에 넣기 전에 예정 시간이 15분 지날 때까지 기다리므로, 처리가 밀린 큐에 아직 남아 있는 잡을 반복하지 않습니다. 큐를 비운 후 명령어를 수동으로 실행한다면 15분 후에 다시 실행하세요.
+- **SQS 리전.** 환경에 이미 `SQS_REGION`이 설정되어 있으면 이제 `sqs` 연결은 `AWS_DEFAULT_REGION` 대신 해당 값을 사용합니다.
+- **에이전트 스킬.** 이제 새 애플리케이션에는 업데이트된 에이전트 스킬이 포함됩니다. 인증 스킬은 2단계 인증, 개인 액세스 토큰, 비밀번호 확인을 다룹니다. 프레임워크를 업그레이드해도 저장소의 스킬은 변경되지 않으므로 코딩 에이전트에 업데이트를 요청하세요.
+
+    ```text
+    Update the skills in .agents/skills to match https://github.com/laravel/rust/tree/v0.7.0/.agents/skills. Keep any changes and skills we added ourselves, and add any new skills to the Skills section of AGENTS.md.
+    ```
+
+---
+
 <a name="v0-6-0"></a>
 <!-- ## v0.6.0 -->
 ## v0.6.0

@@ -24,6 +24,7 @@
     - [File uploads](#file-uploads)
 - [Deleting files](#deleting-files)
 - [Directories](#directories)
+- [Custom drivers](#custom-drivers)
 - [Testing](#testing)
 
 <a name="introduction"></a>
@@ -310,8 +311,8 @@ if err != nil {
 orders, err := imports.Get(ctx, "orders.csv")
 ```
 
-<!-- Laravel doesn't serve a built local disk, so it has no mount and can't generate URLs, though it can still send [downloads](#downloading-files). A built S3 or Laravel Cloud disk generates both public and temporary URLs as usual. -->
-Laravelは作成されたローカルディスクを配信しないため、そのディスクにはマウントがなく、URLを生成できません。ただし、[downloads](#downloading-files)を送信することはできます。作成されたS3ディスクまたはLaravel Cloudディスクは、通常どおり公開URLと一時URLの両方を生成します。
+<!-- Laravel doesn't serve a built local disk, so it has no mount and can't generate URLs, though it can still send [downloads](#downloading-files). A built S3, Laravel Cloud, or custom disk generates public and temporary URLs when its driver supports them. -->
+Laravel は構築されたローカルディスクを配信しないため、マウント先がなく、URL を生成できません。ただし、ダウンロード（[downloads](#downloading-files)）を送信することはできます。構築された S3、Laravel Cloud、またはカスタムディスクは、ドライバが対応していれば公開 URL と一時 URL を生成します。
 
 <a name="retrieving-files"></a>
 <!-- ## Retrieving files -->
@@ -483,8 +484,8 @@ upload, err := storage.TemporaryUploadURLWithType(r, "incoming/video.mp4", 5*tim
 <!-- ### File paths -->
 ### File paths
 
-<!-- Some tools only work with a real file on disk, like an image library or a command-line program. On a local disk, `Path` returns where a file lives on the filesystem, and an empty path returns the disk's root. For non-local disks like S3 or Laravel Cloud buckets, `Path` returns an error matching `errors.ErrUnsupported`, so read the file's bytes there instead: -->
-画像ライブラリやコマンドラインプログラムなど、ディスク上の実際のファイルでしか動作しないツールもあります。ローカルディスクでは、`Path`はファイルシステム上のファイルの場所を返し、空のパスを指定するとディスクのルートを返します。S3 や Laravel Cloud のバケットなど、ローカルではないディスクの場合、`Path`は`errors.ErrUnsupported`に一致するエラーを返すため、代わりにそこからファイルのバイト列を読み取ります。
+<!-- Some tools only work with a real file on disk, like an image library or a command-line program. On a local disk, `Path` returns where a file lives on the filesystem, and an empty path returns the disk's root. For non-local disks like S3, Laravel Cloud, or custom drivers, `Path` returns an error matching `errors.ErrUnsupported`, so read the file's bytes there instead: -->
+画像ライブラリやコマンドラインプログラムのように、ディスク上の実際のファイルでしか動作しないツールもあります。ローカルディスクでは、`Path` はファイルシステム上のファイルの場所を返し、空のパスを指定するとディスクのルートを返します。S3、Laravel Cloud、カスタムドライバなどの非ローカルディスクでは、`Path` は `errors.ErrUnsupported` に一致するエラーを返すため、代わりにそこでファイルのバイト列を読み取ってください。
 
 ```go
 path, err := storage.Use("local").Path(r, "imports/orders.csv")
@@ -731,6 +732,147 @@ exists, err := storage.DirectoryExists(r, "reports/2026")
 err = storage.DeleteDirectory(r, "reports/2025")
 ```
 
+<a name="custom-drivers"></a>
+<!-- ## Custom drivers -->
+## Custom drivers
+
+<!-- To store files in a backend without a built-in driver, such as Google Cloud Storage, Azure Blob Storage, or SFTP, implement the `storage.Driver` interface. Laravel validates paths, enforces read limits, serves downloads, and coordinates [read-through disks](#read-through-disks) for you, so your driver only needs to implement six core methods: -->
+Google Cloud Storage、Azure Blob Storage、SFTP など、組み込みドライバがないバックエンドにファイルを保存するには、`storage.Driver` インターフェースを実装します。Laravel がパスの検証、読み取り制限の適用、ダウンロードの配信、リードスルーディスク（[read-through disks](#read-through-disks)）の調整を行うため、ドライバにはコアとなるメソッドを6つ実装するだけで済みます。
+
+```go
+package gcs
+
+import (
+	"context"
+	"io"
+	"io/fs"
+	"iter"
+
+	"go.laravel.com/storage"
+)
+
+type Driver struct {
+	Bucket string
+}
+
+func (d *Driver) Open(ctx context.Context, path string) (io.ReadCloser, storage.Metadata, error) {
+	// Open the object for streaming, or return an error matching fs.ErrNotExist...
+	return nil, storage.Metadata{}, &fs.PathError{Op: "open", Path: path, Err: fs.ErrNotExist}
+}
+
+func (d *Driver) Write(ctx context.Context, path string, r io.Reader) error {
+	// Stream r to path, replacing any existing object...
+	return nil
+}
+
+func (d *Driver) Stat(ctx context.Context, path string) (storage.Metadata, error) {
+	// Return storage.Metadata{Size, ContentType, LastModified}, or fs.ErrNotExist...
+	return storage.Metadata{}, &fs.PathError{Op: "stat", Path: path, Err: fs.ErrNotExist}
+}
+
+func (d *Driver) Delete(ctx context.Context, path string) error {
+	// Delete path, returning nil when the file is already missing...
+	return nil
+}
+
+func (d *Driver) List(
+	ctx context.Context,
+	directory string,
+	kind storage.EntryKind,
+	recursive bool,
+) iter.Seq2[string, error] {
+	// Yield paths relative to the disk root, or nothing when missing...
+	return func(yield func(string, error) bool) {}
+}
+
+func (d *Driver) DeleteDirectory(ctx context.Context, path string) error {
+	// Delete path and every file inside it, returning nil when missing...
+	return nil
+}
+```
+
+<!-- Return an error matching `fs.ErrNotExist` from `Open` and `Stat` when a file doesn't exist, and return `*storage.DeleteError` from `DeleteDirectory` when some files couldn't be deleted. If the `io.ReadCloser` returned by `Open` also implements `io.Seeker`, Laravel delegates `Seek` calls to it directly. Otherwise, Laravel supports seeking using `Metadata.Size`. -->
+ファイルが存在しない場合は、`Open` と `Stat` から `fs.ErrNotExist` に一致するエラーを返し、一部のファイルを削除できなかった場合は、`DeleteDirectory` から `*storage.DeleteError` を返します。`Open` が返す `io.ReadCloser` が `io.Seeker` も実装している場合、Laravel は `Seek` の呼び出しを直接それに委譲します。そうでない場合、Laravel は `Metadata.Size` を使用したシークをサポートします。
+
+<!-- Optional capabilities are defined as small interfaces in the `storage` package, so you only implement the ones your backend supports natively. Implement `storage.Copier`, `storage.Renamer`, `storage.BatchDeleter`, `storage.RangeReader`, `storage.DirectoryMaker`, or `storage.DirectoryChecker` when your service offers native operations instead of Laravel's streaming or sequential fallbacks. Implement `storage.URLGenerator`, `storage.TemporaryURLGenerator`, and `storage.TemporaryUploadURLGenerator` to generate public and signed URLs, and implement `storage.Locator` to give each object a canonical identifier (such as `gs://bucket/path`) that prevents moves between two disk configurations pointing at the same bucket from deleting the file: -->
+オプションの機能は `storage` パッケージ内で小さなインターフェースとして定義されているため、バックエンドがネイティブにサポートするものだけを実装します。サービスが Laravel のストリーミングまたは逐次処理によるフォールバックの代わりにネイティブな操作を提供する場合は、`storage.Copier`、`storage.Renamer`、`storage.BatchDeleter`、`storage.RangeReader`、`storage.DirectoryMaker`、または `storage.DirectoryChecker` を実装します。公開 URL と署名付き URL を生成するには `storage.URLGenerator`、`storage.TemporaryURLGenerator`、`storage.TemporaryUploadURLGenerator` を実装します。また、各オブジェクトに正規の識別子（`gs://bucket/path` など）を付与し、同じバケットを指す2つのディスク設定間での移動によってファイルが削除されるのを防ぐには、`storage.Locator` を実装します。
+
+```go
+func (d *Driver) URL(ctx context.Context, path string) (string, error) {
+	return "https://storage.googleapis.com/" + d.Bucket + "/" + path, nil
+}
+
+func (d *Driver) TemporaryURL(
+	ctx context.Context,
+	path string,
+	lifetime time.Duration,
+	options storage.TemporaryURLOptions,
+) (string, error) {
+	// Sign a download URL that expires after lifetime...
+	return "", nil
+}
+
+func (d *Driver) TemporaryUploadURL(
+	ctx context.Context,
+	path string,
+	lifetime time.Duration,
+	contentType string,
+) (storage.SignedRequest, error) {
+	// Return storage.SignedRequest{URL, Method, Header} for a direct upload...
+	return storage.SignedRequest{}, nil
+}
+
+func (d *Driver) Location(path string) string {
+	return "gs://" + d.Bucket + "/" + path
+}
+```
+
+<!-- Register your driver by name in the `Register` option of `bootstrap/app.go`: -->
+`bootstrap/app.go` の `Register` オプションで、ドライバを名前を付けて登録します。
+
+```go
+// bootstrap/app.go
+return laravel.Options{
+	Configure: configure,
+	// ...
+
+	Register: func(app *laravel.Registrar) error {
+		app.StorageDriver("gcs", func(settings any) (storage.Driver, error) {
+			cfg, ok := settings.(gcs.Settings)
+			if !ok {
+				return nil, fmt.Errorf("expected gcs.Settings, got %T", settings)
+			}
+
+			return &gcs.Driver{Bucket: cfg.Bucket}, nil
+		})
+
+		return nil
+	},
+}
+```
+
+<!-- A [package](packages.md#what-a-package-can-add) registers a driver inside its `Register` method with `app.StorageDriver`. Next, define a disk in your `configure` function referencing your driver name with `config.CustomDisk` and attach per-disk `Settings` when several disks share one driver: -->
+パッケージ（[package](packages.md#what-a-package-can-add)）は、その `Register` メソッド内で `app.StorageDriver` を使ってドライバを登録します。次に、`configure` 関数内で `config.CustomDisk` を使ってドライバ名を参照するディスクを定義し、複数のディスクが1つのドライバを共有する場合は、ディスクごとに `Settings` を設定します。
+
+```go
+func configure(cfg *config.Config, env *config.Env) {
+	cfg.Filesystems.Disks["gcs"] = config.CustomDisk{
+		Driver:   "gcs",
+		Settings: gcs.Settings{Bucket: env.String("GCS_BUCKET")},
+	}
+}
+```
+
+<!-- Select the disk in `.env` to make it your default, or access it by name with `storage.Use("gcs")`: -->
+`.env` でディスクを選択してデフォルトにするか、`storage.Use("gcs")` を使って名前でアクセスします。
+
+```ini
+FILESYSTEM_DISK=gcs
+```
+
+<!-- You can also create unnamed disks on demand with `storage.Build(ctx, config.CustomDisk{Driver: "gcs", Settings: ...})` once the driver is registered. -->
+ドライバを登録すると、`storage.Build(ctx, config.CustomDisk{Driver: "gcs", Settings: ...})`を使って名前のないディスクを必要に応じて作成することもできます。
+
 <a name="testing"></a>
 <!-- ## Testing -->
 ## Testing
@@ -772,5 +914,5 @@ func TestUsersCanUploadAnAvatar(t *testing.T) {
 }
 ```
 
-<!-- The faked disk also provides `AssertMissing` and `AssertContents` for checking that a file is absent or has exact contents. A faked disk keeps its mount, so its URLs still work, and a faked S3 disk serves its files at `/<name>`. Each test's fake is a directory of its own, so tests that run at the same time never share files. To learn more about sending files in tests, check out the testing guide's section on [uploading files](testing.md#uploading-files). -->
-フェイクディスクには、ファイルがないことや内容が完全に一致することを確認する`AssertMissing`と`AssertContents`もあります。フェイクディスクはマウントを保持するため、URLは引き続き動作し、フェイクS3ディスクは`/<name>`でファイルを配信します。各テストのフェイクは独自のディレクトリなので、同時に実行するテスト間でもファイルを共有しません。テストでのファイル送信については、テストガイドの[uploading files](testing.md#uploading-files)を参照してください。
+<!-- The faked disk also provides `AssertMissing` and `AssertContents` for checking that a file is absent or has exact contents. A faked disk keeps its mount, so its URLs still work, and a faked S3 or custom disk serves its files at `/<name>`. Each test's fake is a directory of its own, so tests that run at the same time never share files. To learn more about sending files in tests, check out the testing guide's section on [uploading files](testing.md#uploading-files). -->
+フェイクディスクは、ファイルが存在しないことや内容が完全に一致することを確認するための`AssertMissing`と`AssertContents`も提供します。フェイクディスクはマウントを保持するため、URLは引き続き機能します。また、フェイクの S3 ディスクやカスタムディスクは`/<name>`でファイルを配信します。各テストのフェイクはそれぞれ独自のディレクトリを持つため、同時に実行されるテスト間でファイルが共有されることはありません。テストでのファイル送信について詳しくは、テストガイドのファイルのアップロードに関するセクション（[uploading files](testing.md#uploading-files)）を参照してください。

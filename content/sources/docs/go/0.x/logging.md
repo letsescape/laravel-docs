@@ -280,8 +280,8 @@ LOG_LEVEL=debug
 | The method, URL, and status (for example, `GET https://api.example.com/rates 200`) | `debug` | Each completed [outgoing request](http-client.md#logging), including `status` or `error` and `duration_ms` |
 | `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | Each key the [cache](cache.md#logging) reads, writes, or removes |
 | `mail sent` | `debug` | Each email sent by a [mailer](mail.md#tracing-and-logging), including `mailer`, `id`, and `mailable` |
-| `SMS sent` | `debug` | Each text message sent by an [SMS](sms.md) sender, including `sender` and `id` |
-| `Slack message posted` | `debug` | Each [Slack](slack.md) message posted, including `route` |
+| `SMS sent` | `debug` | Each text message sent by an [SMS](notifications.md#sms-notifications) sender, including `sender` and `id` |
+| `Slack message posted` | `debug` | Each [Slack](notifications.md#slack-notifications) message posted, including `route` |
 | `process finished` | `debug` | Each [process](processes.md) your application runs, including `program`, `exit_code`, and `duration_ms` |
 | `query` | `debug` | Each [database](database.md#logging-queries) statement, including `sql` and `duration_ms` |
 

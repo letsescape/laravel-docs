@@ -20,6 +20,7 @@
     - [File uploads](#file-uploads)
 - [Deleting files](#deleting-files)
 - [Directories](#directories)
+- [Custom drivers](#custom-drivers)
 - [Testing](#testing)
 
 <a name="introduction"></a>
@@ -114,11 +115,10 @@ filesystems.add_disk(
 <a name="s3-compatible-disks"></a>
 ### S3-compatible disks
 
-To store files in Amazon S3 or any S3-compatible object store, enable Laravel's `s3` Cargo feature in `Cargo.toml`:
+To store files in Amazon S3 or any S3-compatible object store, enable Laravel's `s3` Cargo feature:
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["s3"] }
+```shell
+cargo add laravel-rust --features s3
 ```
 
 Next, set the `AWS_*` variables in your `.env` file. If you omit the access key and secret, the disk falls back to the AWS SDK's default credential chain, such as an EC2 or ECS IAM role:
@@ -294,7 +294,7 @@ let imports = storage::build(LocalDisk::new("/var/imports"))?;
 let orders = imports.get("orders.csv").await?;
 ```
 
-On-demand local disks are not registered as HTTP mounts and cannot generate URLs, though they can still serve [downloads](#downloading-files). On-demand S3 disks can generate both public and temporary URLs as usual.
+On-demand local disks are not registered as HTTP mounts and cannot generate URLs, though they can still serve [downloads](#downloading-files). On-demand S3 and custom disks can generate public and temporary URLs when their driver supports them.
 
 <a name="retrieving-files"></a>
 ## Retrieving files
@@ -437,7 +437,7 @@ This URL requires the `Content-Type: video/mp4` header, but a client can send th
 <a name="file-paths"></a>
 ### File paths
 
-Some tools only work with a real file on disk, like an image library or a command-line program. On a local disk, the `path` method returns where a file lives on the filesystem, and an empty path returns the disk's root. It returns `None` for non-local disks like S3 or Laravel Cloud buckets, where you should read the file's bytes instead:
+Some tools only work with a real file on disk, like an image library or a command-line program. On a local disk, the `path` method returns where a file lives on the filesystem, and an empty path returns the disk's root. It returns `None` for non-local disks like S3, Laravel Cloud, or custom drivers, where you should read the file's bytes instead:
 
 ```rust
 use laravel::storage;
@@ -636,6 +636,150 @@ storage::make_directory("reports/2026").await?;
 
 storage::delete_directory("reports/2025").await?;
 ```
+
+<a name="custom-drivers"></a>
+## Custom drivers
+
+To store files in a backend without a built-in driver, such as Google Cloud Storage, Azure Blob Storage, or SFTP, implement the `laravel::storage::Driver` trait. Laravel validates paths, applies read limits, serves downloads, and coordinates [read-through disks](#read-through-disks) for you, so your driver only needs to implement six core operations:
+
+```rust
+use laravel::storage::{
+    ByteStream, Driver, EntryKind, EntryStream, Metadata, NotFound, ReadFile,
+};
+
+pub struct GcsDriver {
+    pub bucket: String,
+}
+
+impl Driver for GcsDriver {
+    async fn read(&self, path: &str) -> laravel::Result<ReadFile> {
+        // Open the object for streaming, or return `Err(NotFound::new(path).into())`...
+        todo!()
+    }
+
+    async fn write(&self, path: &str, contents: ByteStream) -> laravel::Result<()> {
+        // Stream `contents` to `path`, replacing any existing object...
+        todo!()
+    }
+
+    async fn metadata(&self, path: &str) -> laravel::Result<Metadata> {
+        // Return `Metadata::new(size)` with optional `content_type` and `last_modified`...
+        todo!()
+    }
+
+    async fn delete(&self, path: &str) -> laravel::Result<()> {
+        // Delete `path`, succeeding when the file is already missing...
+        todo!()
+    }
+
+    async fn list(
+        &self,
+        directory: &str,
+        kind: EntryKind,
+        recursive: bool,
+    ) -> laravel::Result<EntryStream> {
+        // Yield paths relative to the disk root, or an empty stream when missing...
+        todo!()
+    }
+
+    async fn delete_directory(&self, path: &str) -> laravel::Result<()> {
+        // Delete `path` and every file inside it, succeeding when missing...
+        todo!()
+    }
+}
+```
+
+Use `Metadata::new(size)`, `ReadFile::new(metadata, stream)`, `NotFound::new(path)`, and `DeleteFailed::new(failures)` to build return values and errors from your driver. Laravel re-exports `laravel::stream` (`empty`, `once`, `iter`, `try_stream`, and `TryStreamExt`), `laravel::storage::Bytes`, and `laravel::http::{HeaderMap, Method}`, so a driver package doesn't need to depend on `futures-util`, `bytes`, or `http` directly.
+
+Optional capabilities have defaults on `Driver`, so you only override the ones your backend supports natively. Override `copy`, `rename`, `delete_many`, `read_range`, `make_directory`, or `directory_exists` when your service offers native operations instead of Laravel's streaming or sequential fallbacks. Override `url`, `temporary_url`, and `temporary_upload_url` to generate public and signed URLs, and override `location` to give each object a canonical identifier (such as `gs://bucket/path`) that prevents moves between two disk configurations pointing at the same bucket from deleting the file:
+
+```rust
+use std::time::SystemTime;
+
+use laravel::storage::{SignedRequest, TemporaryUrlOptions};
+
+async fn url(&self, path: &str) -> laravel::Result<Option<String>> {
+    Ok(Some(format!("https://storage.googleapis.com/{}/{path}", self.bucket)))
+}
+
+async fn temporary_url(
+    &self,
+    path: &str,
+    expires: SystemTime,
+    options: TemporaryUrlOptions<'_>,
+) -> laravel::Result<Option<String>> {
+    // Sign a download URL that expires at `expires`...
+    todo!()
+}
+
+async fn temporary_upload_url(
+    &self,
+    path: &str,
+    expires: SystemTime,
+    content_type: Option<&str>,
+) -> laravel::Result<Option<SignedRequest>> {
+    // Return `SignedRequest::new(url, method, headers)` for a direct upload...
+    todo!()
+}
+
+fn location(&self, path: &str) -> Option<String> {
+    Some(format!("gs://{}/{path}", self.bucket))
+}
+```
+
+Register your driver by name in `src/app.rs`. Laravel calls the factory lazily on the disk's first operation, passing the [container](container.md) and the disk's configuration:
+
+```rust
+use laravel::Application;
+
+#[derive(Debug)]
+pub struct GcsSettings {
+    pub bucket: String,
+}
+
+Application::configure()
+    .with_services(|app| {
+        app.storage().extend("gcs", async |_app, definition| {
+            let settings = definition.settings::<GcsSettings>()?;
+
+            Ok(GcsDriver {
+                bucket: settings.bucket.clone(),
+            })
+        });
+    });
+```
+
+A package can register its driver inside its [service provider's](packages.md#service-providers) `register` method. Next, define a disk in `src/config/filesystems.rs` referencing your driver name with `DiskConfig::custom` and attach per-disk settings when several disks share one driver:
+
+```rust
+// src/config/filesystems.rs
+use laravel::config::filesystems::{DiskConfig, Filesystems};
+use laravel::config::{self, Env};
+
+use crate::storage::GcsSettings;
+
+#[config::section]
+fn filesystems(env: &Env) -> Filesystems {
+    let mut filesystems = Filesystems::from_env(env);
+
+    filesystems.add_disk(
+        "gcs",
+        DiskConfig::custom("gcs").settings(GcsSettings {
+            bucket: env.get::<String>("GCS_BUCKET").unwrap_or_default(),
+        }),
+    );
+
+    filesystems
+}
+```
+
+Select the disk in `.env` to make it your default, or access it by name with `storage::disk("gcs")?`:
+
+```ini
+FILESYSTEM_DISK=gcs
+```
+
+You can also create unnamed disks on demand with `storage::build(DiskConfig::custom("gcs").settings(..))` once the driver is registered.
 
 <a name="testing"></a>
 ## Testing

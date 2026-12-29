@@ -66,12 +66,11 @@ Laravel은 URL 스킴 `postgres://`, `mysql://`, `mariadb://`, `sqlite:`로 드�
 <!-- ### Drivers -->
 ### Drivers
 
-<!-- Each database driver is enabled via a Cargo feature on `laravel-rust` so your application only compiles the drivers it uses. New applications enable `database-postgres` in `Cargo.toml`. To switch drivers or add another database engine, update the feature list in `Cargo.toml`: -->
-각 드라이버는 `laravel-rust`의 Cargo 기능으로 활성화되므로 사용하는 드라이버만 컴파일합니다. 새 애플리케이션은 `Cargo.toml`에서 `database-postgres`를 활성화합니다. 드라이버를 바꾸거나 다른 엔진을 추가하려면 `Cargo.toml`의 기능 목록을 갱신하세요.
+<!-- Laravel uses Cargo features to compile only the database drivers you need. New applications enable `database-postgres`. To add SQLite alongside PostgreSQL, enable `database-sqlite`: -->
+Laravel은 Cargo 기능을 사용하여 필요한 데이터베이스 드라이버만 컴파일합니다. 새 애플리케이션에서는 `database-postgres`가 활성화됩니다. PostgreSQL과 함께 SQLite를 추가하려면 `database-sqlite`을 활성화합니다:
 
-```toml
-[dependencies]
-laravel-rust = { version = "0.1", features = ["database-postgres", "database-sqlite"] }
+```shell
+cargo add laravel-rust --features database-sqlite
 ```
 
 <!--

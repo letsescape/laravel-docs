@@ -119,25 +119,25 @@ Laravel は OpenTelemetry のセマンティック規約に従って、各スパ
 | Each [cache](cache.md) operation | The operation name (`cache.get`) |
 | Each [Redis](redis.md) command, pipeline, or transaction | The command name (`GET`), or `PIPELINE` or `MULTI` |
 | Each [email](mail.md#tracing-and-logging) rendered and sent | `mail.render` or `mail.send` |
-| Each [text message](sms.md) sent | `sms.send` |
+| Each [text message](notifications.md#sms-notifications) sent | `sms.send` |
 -->
 | スパン | 名前 |
 | --- | --- |
-| [health route](routing.md#the-health-route)を除く各 HTTP リクエスト | メソッドとルート（`GET /users/{user}`）、または標準以外のメソッドの場合は `HTTP` とルート |
-| [long-running commands](console.md#long-running-commands)を除く各[console command](console.md) | コマンド名（`reports:generate`） |
+| [health route](routing.md#the-health-route)を除く各 HTTP リクエスト | メソッドとルート（`GET /users/{user}`）。標準外のメソッドの場合は`HTTP`とルート |
+| [long-running commands](console.md#long-running-commands)を除く各[console command](console.md) | コマンドの名前（`reports:generate`） |
 | [queued job](queues.md)の各試行 | ジョブの名前 |
 | 各[scheduled task](scheduling.md) | タスクの名前 |
-| 各[tick](tasks.md#ticks) | tick の名前 |
-| `r.Background` または `laravel.Background` で開始された各 [background task](tasks.md#background-work) | `background` |
+| 各[tick](tasks.md#ticks) | Tick の名前 |
+| `r.Background`または`laravel.Background`で開始された各[background task](tasks.md#background-work) | `background` |
 | [workflow run](workflows.md#how-a-run-advances)の各進行 | `workflow`とワークフローの名前（`workflow orders.checkout`） |
-| [workflow step](workflows.md#steps) の各試行 | `step` とステップ名（`step charge card`） |
-| [outgoing HTTP request](http-client.md)の各試行 | HTTP メソッド（`GET`）、または `HTTP` |
-| 各[database](database.md)クエリ | SQL操作とテーブル（`SELECT orders`）、または該当するテーブルがない場合は操作のみ |
+| [workflow step](workflows.md#steps)の各試行 | `step`とステップの名前（`step charge card`） |
+| [outgoing HTTP request](http-client.md)の各試行 | HTTP メソッド（`GET`）、または`HTTP` |
+| 各[database](database.md)クエリ | SQL 操作とテーブル（`SELECT orders`）。該当するテーブルがない場合は操作のみ |
 | 開始、コミット、またはロールバックされた各[database transaction](database.md#transactions) | `BEGIN`、`COMMIT`、または`ROLLBACK` |
-| 各 [cache](cache.md) 操作 | 操作名（`cache.get`） |
-| 各[Redis](redis.md)コマンド、パイプライン、またはトランザクション | コマンド名（`GET`）、または`PIPELINE`または`MULTI` |
-| レンダリングされ送信された各 [email](mail.md#tracing-and-logging) | `mail.render` または `mail.send` |
-| 送信された各 [text message](sms.md) | `sms.send` |
+| 各[cache](cache.md)操作 | 操作名（`cache.get`） |
+| 各[Redis](redis.md)コマンド、パイプライン、またはトランザクション | コマンド名（`GET`）、`PIPELINE`、または`MULTI` |
+| レンダリングおよび送信された各[email](mail.md#tracing-and-logging) | `mail.render`または`mail.send` |
+| 送信された各[text message](notifications.md#sms-notifications) | `sms.send` |
 
 <!-- Laravel marks a span as failed when a request returns a `5xx` status, a command exits with an error, a job attempt, scheduled task, tick, background task, workflow run, or workflow step fails, a database query, cache operation, Redis command, email send, or SMS send fails, or an outgoing request gets a `4xx` or `5xx` response or no response at all. A cache read whose value doesn't decode as the type you asked for fails too. -->
 Laravel は、リクエストが `5xx` ステータスを返した場合、コマンドがエラーで終了した場合、ジョブの試行、スケジュールされたタスク、ティック、バックグラウンドタスク、ワークフローの実行、またはワークフローのステップが失敗した場合、データベースクエリ、キャッシュ操作、Redis コマンド、メール送信、または SMS 送信が失敗した場合、あるいは外向きリクエストが `4xx` または `5xx` のレスポンスを受け取った場合やレスポンスをまったく受け取れなかった場合に、スパンを失敗としてマークします。値を指定した型にデコードできないキャッシュの読み取りも失敗になります。

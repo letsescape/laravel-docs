@@ -952,8 +952,8 @@ Each subsystem's guide covers its fake and assertions:
 - [Notifications](notifications.md#testing) (`notificationtest.New`)
 - [Processes](processes.md#testing) (`processtest.New`)
 - [Queues](queues.md#faking-the-queue) (`queuetest.New`)
-- [Slack](slack.md#testing) (`slacktest.New`)
-- [SMS](sms.md#testing) (`smstest.New`)
+- [Slack](notifications.md#testing-slack-notifications) (`slacktest.New`)
+- [SMS](notifications.md#sending-a-text-without-a-notification) (`smstest.New`)
 
 A few fakes change what a request reads rather than what it sends. The `laraveltest.FakeDisk("public")` option replaces [storage disks](filesystem.md#testing) with temporary directories, and `feature.Fake(client.Context(), features.NewAPI, true)` pins a [feature flag](feature-flags.md#testing) to a value.
 

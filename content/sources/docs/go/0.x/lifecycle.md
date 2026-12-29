@@ -31,6 +31,8 @@ func main() {
 }
 ```
 
+Before it builds your application, `laravel.Run` copies variables from your `.env` file into the process's environment. That way, a library that calls `os.Getenv` can read them as soon as `services.New` runs.
+
 Your tests build the same application from the same options, through the `tests.New` function in `tests/tests.go`.
 
 Whether your application is serving requests or running a test, Laravel puts it together in this order:
@@ -47,7 +49,7 @@ Laravel keeps none of the application's state in global variables. Instead, it p
 <a name="running-a-command"></a>
 ### Running a command
 
-Once the application is built, `laravel.Run` makes your application's logger the default `slog` logger, and copies the variables from your `.env` file into the process's environment, so a library that reads the environment itself sees them too. Then it reads the command name from the command line.
+Once the application is built, `laravel.Run` makes your application's logger the default `slog` logger and reads the command name from the command line.
 
 With no command name, `laravel.Run` runs `serve`, which serves your application on `127.0.0.1:8000` by default. When you name a [console command](console.md), such as `laravel route:list` or one your application defines, `laravel.Run` runs that command instead, with the same configuration, database, and services.
 

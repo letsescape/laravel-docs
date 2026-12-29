@@ -71,11 +71,10 @@ When your application outgrows database search (for example, when readers expect
 <a name="configuration"></a>
 ## Configuration
 
-Search is an optional Cargo feature. Enable `search` on `laravel-rust` in your application's `Cargo.toml`:
+To search your models, enable Laravel's `search` Cargo feature alongside your [database driver](database.md#drivers):
 
-```toml
-[dependencies]
-laravel-rust = { version = "1", features = ["database-postgres", "search"] }
+```shell
+cargo add laravel-rust --features search
 ```
 
 Laravel reads your search settings from environment variables. The defaults work for most applications:

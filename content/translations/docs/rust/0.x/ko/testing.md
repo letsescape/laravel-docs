@@ -1083,7 +1083,7 @@ Laravel은 테스트에서 외부 API를 호출하거나 실제 이메일을 전
 - [Pauses](tasks.md#testing-pauses) (`task::fake_sleep`)
 - [Processes](processes.md#testing) (`process::fake`)
 - [Queues](queues.md#testing) (`queue::fake`)
-- [SMS](sms.md#testing) (`sms::fake`)
+- [SMS](notifications.md#sending-a-text-without-a-notification) (`sms::fake`)
 
 <a name="swapping-services"></a>
 <!-- ## Swapping services -->

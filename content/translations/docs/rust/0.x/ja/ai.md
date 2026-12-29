@@ -128,12 +128,11 @@ let response = SupportAgent.prompt("Where is order #42?").await?;
 <!-- ## Configuration -->
 ## Configuration
 
-<!-- AI support is an optional Cargo feature so applications that do not use it pay zero compile time. Enable `ai` on `laravel-rust` in your `Cargo.toml`: -->
-AIサポートはオプションのCargo機能であるため、使用しないアプリケーションではコンパイル時間の増加はありません。`Cargo.toml`で`laravel-rust`の`ai`を有効にします。
+<!-- To use the AI SDK, enable Laravel's `ai` Cargo feature: -->
+AI SDKを使用するには、Laravelの`ai` Cargo機能を有効にします。
 
-```toml
-[dependencies]
-laravel-rust = { version = "1", features = ["ai"] }
+```shell
+cargo add laravel-rust --features ai
 ```
 
 <!-- Laravel reads provider settings from your `.env` file. Set `AI_PROVIDER` to choose the default text provider (`laravel-cloud`, `anthropic`, `openai`, `gemini`, `xai`, `ollama`, or a custom name you register in configuration). You may also choose separate default providers for embeddings (`AI_EMBEDDINGS_PROVIDER`), classification (`AI_CLASSIFICATION_PROVIDER`), image generation (`AI_IMAGES_PROVIDER`), audio generation (`AI_AUDIO_PROVIDER`), and transcription (`AI_TRANSCRIPTION_PROVIDER`): -->
@@ -1012,8 +1011,8 @@ pub async fn chat(message: String) -> Stream<String> {
 }
 ```
 
-<!-- By default, Laravel emits named SSE events (`stream_start`, `text_delta`, `tool_call`, `tool_result`, `step_finish`, `finished`) with JSON payloads: -->
-デフォルトでは、Laravel は JSON ペイロードを持つ名前付き SSE イベント（`stream_start`、`text_delta`、`tool_call`、`tool_result`、`step_finish`、`finished`）を出力します。
+<!-- By default, Laravel emits named SSE events (`stream_start`, `text_delta`, `tool_call`, `tool_result`, `step_finish`, `stream_end`) with JSON payloads: -->
+デフォルトでは、LaravelはJSONペイロードを含む名前付きSSEイベント（`stream_start`、`text_delta`、`tool_call`、`tool_result`、`step_finish`、`stream_end`）を送出します。
 
 ```text
 event: stream_start
@@ -1025,8 +1024,8 @@ data: {"type":"text_delta","id":"text-0","delta":"Hello"}
 event: text_delta
 data: {"type":"text_delta","id":"text-0","delta":", world!"}
 
-event: finished
-data: {"type":"finished","output":"Hello, world!","usage":{"input_tokens":18,"output_tokens":4}}
+event: stream_end
+data: {"type":"stream_end","output":"Hello, world!","usage":{"input_tokens":18,"output_tokens":4}}
 ```
 
 <!-- To integrate with an existing frontend chat library without writing a custom SSE parser, switch the wire format to the [Vercel AI SDK stream protocol](https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol) with `.vercel()` (compatible with `useChat`) or the [Agent User Interaction (AG-UI) protocol](https://docs.ag-ui.com) with `.ag_ui()` (compatible with AG-UI clients like CopilotKit): -->
@@ -1150,8 +1149,8 @@ let response = ai::prompt("Generate the quarterly summary.")
     .await?;
 ```
 
-<!-- Each stream event is published immediately to the channel under its event name (such as `text_delta` and `finished`), and `broadcast` resolves to the final `Response<T>` once generation completes. -->
-各ストリームイベントは、イベント名（`text_delta`や`finished`など）でチャネルに直ちに配信され、生成が完了すると`broadcast`は最終的な`Response<T>`を返します。
+<!-- Each stream event is published immediately to the channel under its event name (such as `text_delta` and `stream_end`), and `broadcast` resolves to the final `Response<T>` once generation completes. -->
+各ストリームイベントは、そのイベント名（`text_delta`や`stream_end`など）でチャネルに直ちに公開されます。また、生成が完了すると、`broadcast`は最終的な`Response<T>`に解決されます。
 
 <a name="conversations"></a>
 <!-- ## Storing conversations -->

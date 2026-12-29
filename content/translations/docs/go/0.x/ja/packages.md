@@ -121,29 +121,31 @@ Laravel はアプリケーションの起動中、リクエストの処理やコ
 | `Errors` | Custom [error](#errors) reporting and rendering | `Errors` |
 | `LogHandler` | A [log handler](#logging) that sees every record | `LogHandler` |
 | `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | Custom stores (like a [cache store](cache.md#cache-stores-of-your-own) or [session store](session.md#session-stores-of-your-own)) that the application selects by name | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
-| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | A [mailer](mail.md#writing-a-transport), a [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels), or [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
+| `StorageDriver` | A custom [storage driver](filesystem.md#custom-drivers) for `config.CustomDisk` disks and `storage.Build` | `StorageDrivers` |
+| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | A [mailer](mail.md#writing-a-transport), a [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels), or [Slack actions](notifications.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
 | `SearchEngine` | A [search engine](search.md#custom-engines) that `SEARCH_ENGINE` selects | `SearchEngines` |
 -->
-| メソッド | 追加するもの | `laravel.Options`の対応項目 |
+| メソッド | 追加されるもの | `laravel.Options`の対応項目 |
 | --- | --- | --- |
 | `Env()`, `Config()` | 何も追加しません。[your settings](#configuration)の読み取り元となる環境と、アプリケーションの最終的な設定を返します。 | `Env`, `Config` |
 | `Packages` | パッケージに同梱された[Additional packages](#registering-additional-packages) | `Packages` |
-| `Services` | パッケージの[services](#services)。パッケージのジョブとアプリケーションのハンドラはコンテキストを通じてこれを取得します | `Services` |
-| `Web`, `API`, `Bare` | webまたはAPIグループの[Routes](#routes)、またはプレフィックスやグループミドルウェアのないルート | `Routes.Web`, `Routes.API`, `Routes.Bare` |
+| `Services` | パッケージの[services](#services)。パッケージのジョブとアプリケーションのハンドラはコンテキストを通じてこれらを取得します | `Services` |
+| `Web`, `API`, `Bare` | WebまたはAPIグループ内の[Routes](#routes)、またはプレフィックスやグループミドルウェアのないルート | `Routes.Web`, `Routes.API`, `Routes.Bare` |
 | `Channels` | パッケージの[broadcast channels](#routes)を購読できるユーザー | `Routes.Channels` |
-| `Middleware` | グローバル、web、APIの[middleware](#middleware) | `Middleware` |
+| `Middleware` | グローバル、Web、APIの[middleware](#middleware) | `Middleware` |
 | `Views`, `ViewFuncs` | [View](#views)の名前空間と、すべてのビューから呼び出せる[functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
 | `Assets` | `/vendor/<namespace>/`で配信される埋め込み[assets](#assets) | なし |
 | `Migrations`, `Seeders` | `migrate`が実行する[Migrations](#migrations)と、`db:seed`が実行する[seeders](#seeders) | `Migrations`, `Seeders` |
 | `Commands` | [Console commands](#commands) | `Commands` |
 | `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands)と、永続的な[workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
 | `Listeners` | [Event listeners](events.md#listeners-from-packages) | `Listeners` |
-| `Ticks` | 各サーバープロセス内で繰り返される[Ticks](tasks.md#ticks) | `Ticks` |
+| `Ticks` | 各サーバプロセス内で繰り返される[Ticks](tasks.md#ticks) | `Ticks` |
 | `Features` | [Feature flags](#feature-flags) | `Features` |
-| `Errors` | [error](#errors)のカスタム報告とレンダリング | `Errors` |
-| `LogHandler` | すべてのレコードを確認する[log handler](#logging) | `LogHandler` |
+| `Errors` | [error](#errors)のカスタムレポートとレンダリング | `Errors` |
+| `LogHandler` | すべてのレコードを参照する[log handler](#logging) | `LogHandler` |
 | `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | アプリケーションが名前で選択するカスタムストア（[cache store](cache.md#cache-stores-of-your-own)や[session store](session.md#session-stores-of-your-own)など） | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
-| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport)、[queue connection](queues.md#writing-a-driver)、[notification channels](notifications.md#package-channels)、または[Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
+| `StorageDriver` | `config.CustomDisk`ディスクと`storage.Build`用のカスタム[storage driver](filesystem.md#custom-drivers) | `StorageDrivers` |
+| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport)、[queue connection](queues.md#writing-a-driver)、[notification channels](notifications.md#package-channels)、または[Slack actions](notifications.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
 | `SearchEngine` | `SEARCH_ENGINE`が選択する[search engine](search.md#custom-engines) | `SearchEngines` |
 
 <!-- When your package adds a store, give it a name of its own, like `vault`. An application then selects it with the same setting used for Laravel's built-in stores (for example, `CACHE_STORE=vault`). -->

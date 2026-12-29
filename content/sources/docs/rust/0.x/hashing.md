@@ -2,6 +2,8 @@
 
 - [Introduction](#introduction)
 - [Configuration](#configuration)
+    - [Bcrypt options](#bcrypt-options)
+    - [Argon2 options](#argon2-options)
 - [Basic usage](#basic-usage)
     - [Hashing passwords](#hashing-passwords)
     - [Storing hashes](#storing-hashes)
@@ -11,20 +13,44 @@
 <a name="introduction"></a>
 ## Introduction
 
-The `laravel::hash` module hashes your users' passwords with bcrypt. Bcrypt is a great choice for passwords because you can tune how long a hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash.
+The `laravel::hash` module hashes your users' passwords with bcrypt, Argon2i, or Argon2id. These algorithms are a great choice for passwords because you can tune how long each hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash.
 
 In most applications, you won't need to call this module directly. [Authentication](authentication.md) verifies and updates password hashes automatically, and [`create!` and `update!`](models.md#creating-models) hash plain passwords assigned to `PasswordHash` columns. Call `hash::make` directly when you need a hash outside a model write.
 
 <a name="configuration"></a>
 ## Configuration
 
-By default, Laravel hashes passwords with a bcrypt cost factor of `12`. You can adjust the work factor with `BCRYPT_ROUNDS`, where each increment doubles the hashing time:
+By default, Laravel hashes passwords with the `bcrypt` driver, which is fine for most applications. You may switch to Argon2id or Argon2i with the `HASH_DRIVER` environment variable, setting it to `bcrypt`, `argon2id`, or `argon`:
+
+```ini
+HASH_DRIVER=argon2id
+```
+
+Tests using [`for_testing`](testing.md#configuring-your-tests) automatically lower both bcrypt and Argon2 cost settings so password hashing stays fast.
+
+<a name="bcrypt-options"></a>
+### Bcrypt options
+
+When using the `bcrypt` driver, Laravel hashes passwords with a cost factor of `12`. You may adjust the work factor with `BCRYPT_ROUNDS` (between `4` and `31`), where each increment doubles the hashing time:
 
 ```ini
 BCRYPT_ROUNDS=12
 ```
 
-Tests using [`for_testing`](testing.md#configuring-your-tests) automatically hash with fewer rounds to stay fast.
+<a name="argon2-options"></a>
+### Argon2 options
+
+When using the `argon2id` or `argon` driver, you may tune the memory cost (in kibibytes), iteration count, and thread count with environment variables:
+
+```ini
+HASH_DRIVER=argon2id
+ARGON_MEMORY=65536
+ARGON_TIME=4
+ARGON_THREADS=1
+```
+
+> [!NOTE]
+> Each concurrent Argon2 hash allocates `ARGON_MEMORY` kibibytes while it runs. At the default of `65536` (64 MiB), 16 simultaneous logins use about 1 GiB of memory. Lower `ARGON_MEMORY` if your server runs with tight memory limits.
 
 <a name="basic-usage"></a>
 ## Basic usage
@@ -32,7 +58,7 @@ Tests using [`for_testing`](testing.md#configuring-your-tests) automatically has
 <a name="hashing-passwords"></a>
 ### Hashing passwords
 
-You may hash a password by calling `make`. It returns a [`PasswordHash`](#storing-hashes) to store in your users table. This sign-up handler hashes the password from its form and creates the user:
+You may hash a password by calling `make`. It hashes with the configured driver and cost settings, and returns a [`PasswordHash`](#storing-hashes) to store in your users table. This sign-up handler hashes the password from its form and creates the user:
 
 ```rust
 use laravel::hash::{self, Password};
@@ -67,7 +93,7 @@ Because `create!` and `update!` hash plain-text passwords automatically when ass
 
 Declare password fields in your forms as `Password` rather than `String`. Its debug output is `Password([redacted])`, so the plain-text password stays out of your logs.
 
-`Password` also enforces bcrypt's length limit. Bcrypt uses only the first 72 bytes of a password, so `make` rejects longer inputs with a `422` error. A `Password` field instead fails validation and attaches an error message to that field for display to the user.
+When using the `bcrypt` driver, `Password` also enforces bcrypt's length limit. Bcrypt uses only the first 72 bytes of a password, so `make` rejects longer inputs with a `422` error. A `Password` field instead fails validation and attaches an error message to that field for display to the user. Under `argon` and `argon2id`, passwords of any length are accepted.
 
 <a name="storing-hashes"></a>
 ### Storing hashes
@@ -93,7 +119,7 @@ pub struct User {
 <a name="verifying-that-a-password-matches-a-hash"></a>
 ### Verifying that a password matches a hash
 
-The `hash::check` function verifies that a given plain-text password matches a stored bcrypt hash, returning `false` if the password does not match or the hash is malformed:
+The `hash::check` function verifies that a given plain-text password matches a stored hash. It verifies bcrypt, Argon2i, and Argon2id hashes regardless of your current `HASH_DRIVER`, returning `false` if the password does not match or the hash is malformed:
 
 ```rust
 use laravel::hash;
@@ -108,7 +134,7 @@ To log a user in, use [`Auth::attempt`](authentication.md#attempting-a-login) in
 <a name="determining-if-a-password-needs-to-be-rehashed"></a>
 ### Determining if a password needs to be rehashed
 
-`needs_rehash` returns `true` when a stored hash uses a different cost factor than your current configuration. Rehash the password right after `check` succeeds while you still have the plain text:
+`needs_rehash` returns `true` when a stored hash uses a different driver or different cost parameters than your current configuration. Rehash the password right after `check` succeeds while you still have the plain text:
 
 ```rust
 use laravel::hash;
@@ -123,4 +149,4 @@ if hash::check(&form.password, &user.password).await {
 }
 ```
 
-`Auth::attempt` does this for you, so after you raise `BCRYPT_ROUNDS`, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so raising the rounds logs each user out of their other devices once.
+`Auth::attempt` does this for you, so after you change `HASH_DRIVER` or raise your cost settings, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so changing your hashing configuration logs each user out of their other devices once.

@@ -367,9 +367,6 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if user == nil {
-		return web.Invalid("email", "These credentials do not match our records.")
-	}
 
 	if auth.HasTwoFactor(user) {
 		if form.Code == "" {

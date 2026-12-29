@@ -373,7 +373,6 @@ route.post("/tokens", tokens::store);
 use laravel::auth::{Auth, PersonalAccessToken, TwoFactor};
 use laravel::hash::Password;
 use laravel::prelude::*;
-use laravel::validation::invalid;
 use serde_json::{Value, json};
 
 #[laravel::input]
@@ -394,9 +393,7 @@ pub async fn store(
     two_factor: TwoFactor<User>,
     form: Valid<Login>,
 ) -> laravel::Result<Json<Value>> {
-    let Some(user) = auth.validate(&form.email, &form.password).await? else {
-        invalid!(email => "These credentials do not match our records.");
-    };
+    let user = auth.validate(&form.email, &form.password).await?;
 
     if user.has_two_factor() {
         let Some(code) = &form.code else {
