@@ -9,6 +9,15 @@
     "url": "https://luma.com/gop36ao4"
   },
   {
+    "date": "2027-01-26",
+    "endDate": "2027-01-26",
+    "format": "Laravel 밋업",
+    "id": "248",
+    "location": "The Chamber by Wooden Robot",
+    "title": "Queen City Codes: Laravel + 만남과 교류",
+    "url": "https://luma.com/y7oxoy51"
+  },
+  {
     "date": "2027-03-20",
     "endDate": "2027-03-21",
     "format": "Laracon",
@@ -16,14 +25,5 @@
     "location": "Goa, IN",
     "title": "Laracon India",
     "url": "https://laracon.in/"
-  },
-  {
-    "date": "2027-04-05",
-    "endDate": "2027-04-07",
-    "format": "Laracon",
-    "id": "214",
-    "location": "Amsterdam, NL",
-    "title": "Laracon EU",
-    "url": "https://laracon.eu/"
   }
 ]
