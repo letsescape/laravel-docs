@@ -309,8 +309,8 @@ update!(project { deploy_hook: hook }).await?;
 <!-- ### Re-encrypting columns with a new key -->
 ### Re-encrypting columns with a new key
 
-<!-- After [rotating your encryption key](#gracefully-rotating-encryption-keys), existing database rows remain encrypted under the old key until rewritten. Assigning the column in an update re-encrypts it with the current key, whereas leaving it unchanged skips writing. Check `uses_previous_key()` to identify rows that still need re-encryption before removing the old key from `APP_PREVIOUS_KEYS`: -->
-[rotating your encryption key](#gracefully-rotating-encryption-keys) で暗号化キーをローテーションしても、既存のデータベース行は書き直すまで古いキーで暗号化されたままです。更新時にカラムへ代入すると現在のキーで再暗号化され、変更しなければ書き込みをスキップします。`APP_PREVIOUS_KEYS` から古いキーを削除する前に、`uses_previous_key()` で再暗号化が必要な行を確認してください。
+<!-- After [rotating your encryption key](#gracefully-rotating-encryption-keys), existing database rows remain encrypted under the old key until rewritten. Assigning the column in an update re-encrypts it with the current key, whereas omitting it from the update skips writing. Check `uses_previous_key()` to identify rows that still need re-encryption before removing the old key from `APP_PREVIOUS_KEYS`: -->
+暗号化キーをローテーションした（[rotating your encryption key](#gracefully-rotating-encryption-keys)）後も、既存のデータベース行は書き換えられるまで古いキーで暗号化されたままです。更新時にカラムに値を代入すると現在のキーで再暗号化されますが、更新からカラムを省略すると書き込みはスキップされます。`APP_PREVIOUS_KEYS`から古いキーを削除する前に、`uses_previous_key()`を確認して、まだ再暗号化が必要な行を特定します：
 
 ```rust
 use laravel::console::{Console, command};

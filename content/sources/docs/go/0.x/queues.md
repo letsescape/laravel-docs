@@ -85,6 +85,7 @@ By default, Laravel uses the `database` queue connection and stores queued jobs 
 | Variable | Sets | Default |
 | --- | --- | --- |
 | `QUEUE_CONNECTION` | The default connection | `database`, or `sync` without a database |
+| `QUEUE_CACHE_STORE` | The cache store for worker signals, job error counts, unique job locks, and debounce state | The default cache store |
 | `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | The `database` connection's [database connection](database.md#using-more-than-one-database), table, and default queue | The default database, `jobs`, and `default` |
 | `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | The `redis` connection's Redis connection and default queue | `default` and `default` |
 | `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | Where [failed jobs](#failed-jobs) are stored | The default database and `failed_jobs` |
@@ -545,7 +546,7 @@ func (UpdateSearchIndex) Handle(ctx context.Context) error {
 While `UpdateSearchIndex` is queued or running, Laravel silently ignores additional dispatches across all connections and queues. The lock is released automatically once the job finishes or fails permanently.
 
 > [!WARNING]
-> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same default cache store (like `database` or `redis`).
+> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same [queue cache store](#configuration), such as `database` or `redis`.
 
 <a name="unique-id-and-lock-duration"></a>
 #### Unique ID and lock duration
@@ -609,7 +610,7 @@ If edits arrive continuously, each dispatch would reset the window indefinitely.
 return queue.Options{DebounceFor: 30 * time.Second, MaxWait: 2 * time.Minute}
 ```
 
-Laravel tracks debounce state in your default [cache](cache.md) store, so make sure you use a shared store like `database` or `redis`. Because the `sync` connection executes jobs immediately, it doesn't debounce dispatches.
+Laravel tracks debounce state in your [queue cache store](#configuration), so make sure you use a shared store like `database` or `redis`. Because the `sync` connection executes jobs immediately, it doesn't debounce dispatches.
 
 <a name="job-options"></a>
 ## Retries and timeouts
@@ -658,7 +659,7 @@ func (SyncContacts) JobOptions() queue.Options {
 }
 ```
 
-Workers track error counts in your default [cache](cache.md) store, so use a shared store like `database` or `redis`.
+Workers track error counts in your [queue cache store](#configuration), so use a shared store like `database` or `redis`.
 
 <a name="inside-a-job"></a>
 ## Inside a job
@@ -1286,7 +1287,7 @@ Because workers keep running the code they started with, restart them on every d
 laravel queue:restart
 ```
 
-Restart signals are coordinated through your default [cache](cache.md) store, so use a shared store like `database` or `redis`.
+Workers read restart signals from your [queue cache store](#configuration), so use a shared store like `database` or `redis`.
 
 <a name="pausing-queues"></a>
 ### Pausing queues
@@ -1304,7 +1305,7 @@ Workers finish any jobs already running and leave new jobs on the paused queue u
 laravel queue:continue database:emails
 ```
 
-Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Like `queue:restart`, pause state is shared through your default cache store.
+Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Workers read pause and restart signals from the same [queue cache store](#configuration).
 
 <a name="counting-jobs"></a>
 ### Counting jobs

@@ -390,7 +390,7 @@ let matching = Order::query().filter(Order::total.eq(&price)).get().await?;
 let others = Order::query().filter(Order::total.ne(&price)).get().await?;
 ```
 
-Updates only write the sub-columns that actually changed, and JSON serialization represents the field as a nested object (`"total": { "amount": 1500, "currency": "USD" }`).
+Updates write the sub-columns of any embedded field you set, and JSON serialization represents the field as a nested object (`"total": { "amount": 1500, "currency": "USD" }`).
 
 <a name="retrieving-models"></a>
 ## Retrieving models
@@ -1234,7 +1234,7 @@ pub async fn duplicate(flight: Flight) -> laravel::Result<Redirect> {
 <a name="updating-models"></a>
 ## Updating models
 
-`update!` modifies an existing model and writes only the columns that changed along with `updated_at`. For example, this handler resolves a post via [route model binding](#route-model-binding) and updates it from a validated form:
+`update!` modifies an existing model and writes the columns you set along with `updated_at`. For example, this handler resolves a post via [route model binding](#route-model-binding) and updates it from a validated form:
 
 ```rust
 use laravel::model::update;
@@ -1259,7 +1259,7 @@ pub async fn update(
 }
 ```
 
-Field assignments follow the same rules as `create!`: passing `None` clears an `Option` column, and passing a related model to a `#[belongs_to]` field (`user: &other`) updates `user_id`. After awaiting, `post` reflects the updated values in memory. If no field values actually changed, Laravel skips the query, hooks, and events completely.
+Field assignments follow the same rules as `create!`: passing `None` clears an `Option` column, and passing a related model to a `#[belongs_to]` field (`user: &other`) updates `user_id`. After awaiting, `post` reflects the updated values in memory. If no fields are set (such as when every [`Sometimes`](#updating-only-the-fields-a-request-sends) field is missing), Laravel skips the query, hooks, and events.
 
 To update multiple records in a single query, check out [Updating many rows](#updating-many-rows).
 

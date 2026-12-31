@@ -3,6 +3,7 @@
 - [Introduction](#introduction)
     - [Connections and queues](#connections-and-queues)
 - [Configuration](#configuration)
+    - [Queue cache store](#queue-cache-store)
     - [Drivers](#drivers)
     - [The jobs table](#the-jobs-table)
     - [Redis](#redis)
@@ -91,6 +92,19 @@ By default, Laravel uses the `database` queue connection and stores queued jobs 
 | `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | Where [failed jobs](#failed-jobs) are stored | The default database connection and `failed_jobs` |
 
 The [Amazon SQS](#amazon-sqs) and [Laravel Cloud](#laravel-cloud) connections have their own environment variables.
+
+<a name="queue-cache-store"></a>
+### Queue cache store
+
+Laravel uses your default [cache store](cache.md) for worker signals, job error counts, unique job locks, and debounce state. If your application keeps a separate cache for each tenant, you may choose a shared store for queues without changing your application's default:
+
+```rust
+laravel::Application::configure().with_services(|app| {
+    app.queue().use_cache("redis");
+});
+```
+
+Use the same store on every server that dispatches or processes jobs. If tenants share a store, include the tenant ID in `unique_id` and `debounce_id` when jobs should be independent across tenants.
 
 <a name="drivers"></a>
 ### Drivers
@@ -573,7 +587,7 @@ impl UpdateSearchIndex {
 While `UpdateSearchIndex` is queued or running, Laravel silently ignores additional dispatches across all connections and queues. The lock is released automatically once the job finishes or fails permanently.
 
 > [!WARNING]
-> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same default cache store (like `database` or `redis`).
+> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same [queue cache store](#queue-cache-store), such as `database` or `redis`.
 
 <a name="unique-id-and-lock-duration"></a>
 #### Unique ID and lock duration
@@ -640,7 +654,7 @@ If edits arrive continuously, each dispatch would reset the window indefinitely.
 #[job(debounce_for = 30.seconds(), max_wait = 2.minutes())]
 ```
 
-Laravel tracks debounce state in your default [cache](cache.md) store, so make sure you use a shared store such as `database` or `redis`. Because the `sync` connection executes jobs immediately, it does not debounce dispatches.
+Laravel tracks debounce state in your [queue cache store](#queue-cache-store), so make sure you use a shared store such as `database` or `redis`. Because the `sync` connection executes jobs immediately, it does not debounce dispatches.
 
 <a name="job-options"></a>
 ## Retries and timeouts
@@ -695,7 +709,7 @@ impl SyncContacts {
 }
 ```
 
-Workers track error counts in your default [cache](cache.md) store, so use a shared store like `database` or `redis`.
+Workers track error counts in your [queue cache store](#queue-cache-store), so use a shared store like `database` or `redis`.
 
 <a name="inside-a-job"></a>
 ## Inside a job
@@ -1342,7 +1356,7 @@ Because workers keep running the binary they started with, restart them on every
 laravel queue:restart
 ```
 
-Restart signals are coordinated through your default [cache](cache.md) store, so use a shared store like `database` or `redis`.
+Workers read restart signals from your [queue cache store](#queue-cache-store), so use a shared store like `database` or `redis`.
 
 <a name="pausing-queues"></a>
 ### Pausing queues
@@ -1360,7 +1374,7 @@ Workers finish any jobs already running and leave new jobs on the paused queue u
 laravel queue:continue database:emails
 ```
 
-Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Like `queue:restart`, pause state is shared through your default cache store.
+Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Workers read pause and restart signals from the same [queue cache store](#queue-cache-store).
 
 <a name="counting-jobs"></a>
 ### Counting jobs

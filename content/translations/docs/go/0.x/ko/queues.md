@@ -96,16 +96,18 @@ laravel queue:work --queue=high,default
 | Variable | Sets | Default |
 | --- | --- | --- |
 | `QUEUE_CONNECTION` | The default connection | `database`, or `sync` without a database |
+| `QUEUE_CACHE_STORE` | The cache store for worker signals, job error counts, unique job locks, and debounce state | The default cache store |
 | `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | The `database` connection's [database connection](database.md#using-more-than-one-database), table, and default queue | The default database, `jobs`, and `default` |
 | `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | The `redis` connection's Redis connection and default queue | `default` and `default` |
 | `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | Where [failed jobs](#failed-jobs) are stored | The default database and `failed_jobs` |
 -->
-| 변수 | 설정 항목 | 기본값 |
+| 변수 | 설정 대상 | 기본값 |
 | --- | --- | --- |
 | `QUEUE_CONNECTION` | 기본 연결 | `database`, 데이터베이스가 없으면 `sync` |
-| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | `database` 연결의 [database connection](database.md#using-more-than-one-database), 테이블 및 기본 큐 | 기본 데이터베이스, `jobs` 및 `default` |
-| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | `redis` 연결의 Redis 연결 및 기본 큐 | `default` 및 `default` |
-| `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | [failed jobs](#failed-jobs)이(가) 저장되는 위치 | 기본 데이터베이스 및 `failed_jobs` |
+| `QUEUE_CACHE_STORE` | 워커 신호, 잡 오류 횟수, 고유 잡 잠금, 디바운스 상태를 위한 캐시 스토어 | 기본 캐시 스토어 |
+| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | `database` 연결의 [database connection](database.md#using-more-than-one-database), 테이블, 기본 큐 | 기본 데이터베이스, `jobs`, `default` |
+| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | `redis` 연결의 Redis 연결과 기본 큐 | `default` 및 `default` |
+| `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | [failed jobs](#failed-jobs)이 저장되는 위치 | 기본 데이터베이스 및 `failed_jobs` |
 
 <!-- The [Amazon SQS](#amazon-sqs) and [Laravel Cloud](#laravel-cloud) connections have their own environment variables. -->
 [Amazon SQS](#amazon-sqs)와 [Laravel Cloud](#laravel-cloud)에는 각각 별도의 환경 변수가 있습니다.
@@ -662,10 +664,10 @@ func (UpdateSearchIndex) Handle(ctx context.Context) error {
 
 <!--
 > [!WARNING]
-> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same default cache store (like `database` or `redis`).
+> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same [queue cache store](#configuration), such as `database` or `redis`.
 -->
 > [!WARNING]
-> 유니크 잡은 [atomic cache locks](cache.md#atomic-locks)에 의존하므로 모든 디스패처와 워커가 동일한 기본 캐시 스토어(예: `database` 또는 `redis`)를 공유해야 합니다.
+> 고유 잡은 [atomic cache locks](cache.md#atomic-locks)에 의존하므로 모든 디스패처와 워커가 `database` 또는 `redis`와 같은 동일한 [queue cache store](#configuration)를 공유해야 합니다.
 
 <a name="unique-id-and-lock-duration"></a>
 <!-- #### Unique ID and lock duration -->
@@ -737,8 +739,8 @@ func (j UpdateSearchIndex) Handle(ctx context.Context) error {
 return queue.Options{DebounceFor: 30 * time.Second, MaxWait: 2 * time.Minute}
 ```
 
-<!-- Laravel tracks debounce state in your default [cache](cache.md) store, so make sure you use a shared store like `database` or `redis`. Because the `sync` connection executes jobs immediately, it doesn't debounce dispatches. -->
-Laravel은 기본 [cache](cache.md) 저장소에서 디바운스 상태를 추적하므로, 반드시 `database` 또는 `redis` 같은 공유 저장소를 사용하세요. `sync` 연결은 작업을 즉시 실행하므로 디스패치에 디바운스를 적용하지 않습니다.
+<!-- Laravel tracks debounce state in your [queue cache store](#configuration), so make sure you use a shared store like `database` or `redis`. Because the `sync` connection executes jobs immediately, it doesn't debounce dispatches. -->
+Laravel은 [queue cache store](#configuration)에서 디바운스 상태를 추적하므로 `database` 또는 `redis`와 같은 공유 스토어를 사용해야 합니다. `sync` 연결은 잡을 즉시 실행하므로 디스패치를 디바운스하지 않습니다.
 
 <a name="job-options"></a>
 <!-- ## Retries and timeouts -->
@@ -808,8 +810,8 @@ func (SyncContacts) JobOptions() queue.Options {
 }
 ```
 
-<!-- Workers track error counts in your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
-워커는 기본 [cache](cache.md) 저장소에서 오류 횟수를 추적하므로, `database` 또는 `redis` 같은 공유 저장소를 사용하세요.
+<!-- Workers track error counts in your [queue cache store](#configuration), so use a shared store like `database` or `redis`. -->
+워커는 [queue cache store](#configuration)에서 오류 횟수를 추적하므로 `database` 또는 `redis`와 같은 공유 스토어를 사용합니다.
 
 <a name="inside-a-job"></a>
 <!-- ## Inside a job -->
@@ -1547,8 +1549,8 @@ WantedBy=multi-user.target
 laravel queue:restart
 ```
 
-<!-- Restart signals are coordinated through your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
-재시작 신호는 기본 [cache](cache.md) 저장소를 통해 조정되므로, `database` 또는 `redis` 같은 공유 저장소를 사용하세요.
+<!-- Workers read restart signals from your [queue cache store](#configuration), so use a shared store like `database` or `redis`. -->
+워커는 [queue cache store](#configuration)에서 재시작 신호를 읽으므로 `database` 또는 `redis`와 같은 공유 스토어를 사용합니다.
 
 <a name="pausing-queues"></a>
 <!-- ### Pausing queues -->
@@ -1569,8 +1571,8 @@ laravel queue:pause emails
 laravel queue:continue database:emails
 ```
 
-<!-- Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Like `queue:restart`, pause state is shared through your default cache store. -->
-모든 연결의 모든 큐를 일시 중지하거나 재개하려면 `queue:pause` 또는 `queue:continue`에 `--all`을 전달합니다. 일시 중지 상태도 `queue:restart`처럼 기본 캐시 저장소로 공유됩니다.
+<!-- Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Workers read pause and restart signals from the same [queue cache store](#configuration). -->
+모든 연결의 모든 큐를 일시 중지하거나 재개하려면 `queue:pause` 또는 `queue:continue`에 `--all`을 전달합니다. 워커는 동일한 [queue cache store](#configuration)에서 일시 중지 및 재시작 신호를 읽습니다.
 
 <a name="counting-jobs"></a>
 <!-- ### Counting jobs -->

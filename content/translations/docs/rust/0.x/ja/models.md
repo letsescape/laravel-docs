@@ -468,8 +468,8 @@ let matching = Order::query().filter(Order::total.eq(&price)).get().await?;
 let others = Order::query().filter(Order::total.ne(&price)).get().await?;
 ```
 
-<!-- Updates only write the sub-columns that actually changed, and JSON serialization represents the field as a nested object (`"total": { "amount": 1500, "currency": "USD" }`). -->
-更新時には実際に変更されたサブカラムだけが書き込まれ、JSON シリアライズではフィールドがネストされたオブジェクト（`"total": { "amount": 1500, "currency": "USD" }`）として表現されます。
+<!-- Updates write the sub-columns of any embedded field you set, and JSON serialization represents the field as a nested object (`"total": { "amount": 1500, "currency": "USD" }`). -->
+更新時には、設定した埋め込みフィールドのサブカラムが書き込まれ、JSONシリアライズではフィールドがネストされたオブジェクトとして表現されます（`"total": { "amount": 1500, "currency": "USD" }`）。
 
 <a name="retrieving-models"></a>
 <!-- ## Retrieving models -->
@@ -1441,8 +1441,8 @@ pub async fn duplicate(flight: Flight) -> laravel::Result<Redirect> {
 <!-- ## Updating models -->
 ## Updating models
 
-<!-- `update!` modifies an existing model and writes only the columns that changed along with `updated_at`. For example, this handler resolves a post via [route model binding](#route-model-binding) and updates it from a validated form: -->
-`update!` は既存モデルを変更し、変わったカラムと `updated_at` だけを書き込みます。たとえば、次のハンドラーは[route model binding](#route-model-binding)で投稿を解決し、検証済みのフォームから更新します。
+<!-- `update!` modifies an existing model and writes the columns you set along with `updated_at`. For example, this handler resolves a post via [route model binding](#route-model-binding) and updates it from a validated form: -->
+`update!`は既存のモデルを変更し、設定したカラムを`updated_at`とともに書き込みます。たとえば、次のハンドラは[route model binding](#route-model-binding)を通じて投稿を解決し、バリデーション済みのフォームから更新します。
 
 ```rust
 use laravel::model::update;
@@ -1467,8 +1467,8 @@ pub async fn update(
 }
 ```
 
-<!-- Field assignments follow the same rules as `create!`: passing `None` clears an `Option` column, and passing a related model to a `#[belongs_to]` field (`user: &other`) updates `user_id`. After awaiting, `post` reflects the updated values in memory. If no field values actually changed, Laravel skips the query, hooks, and events completely. -->
-フィールドへの代入は `create!` と同じルールに従います。`None` を渡すと `Option` カラムがクリアされ、`#[belongs_to]` フィールドに関連モデルを渡すと（`user: &other`）、`user_id` が更新されます。await 後、`post` には更新後の値がメモリ上で反映されます。フィールドの値が実際には何も変更されていない場合、Laravel はクエリ、フック、イベントをすべてスキップします。
+<!-- Field assignments follow the same rules as `create!`: passing `None` clears an `Option` column, and passing a related model to a `#[belongs_to]` field (`user: &other`) updates `user_id`. After awaiting, `post` reflects the updated values in memory. If no fields are set (such as when every [`Sometimes`](#updating-only-the-fields-a-request-sends) field is missing), Laravel skips the query, hooks, and events. -->
+フィールドへの代入は`create!`と同じルールに従います。`None`を渡すと`Option`カラムがクリアされ、`#[belongs_to]`フィールドに関連モデルを渡すと（`user: &other`）、`user_id`が更新されます。awaitの後、メモリ内の`post`に更新後の値が反映されます。フィールドが設定されていない場合（すべての[`Sometimes`](#updating-only-the-fields-a-request-sends)フィールドが存在しない場合など）、Laravelはクエリ、フック、イベントをスキップします。
 
 <!-- To update multiple records in a single query, check out [Updating many rows](#updating-many-rows). -->
 単一のクエリで複数のレコードを更新するには、[Updating many rows](#updating-many-rows) を参照してください。

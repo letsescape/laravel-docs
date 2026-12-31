@@ -227,14 +227,17 @@ GEMINI_MODEL=gemini-4-hydrogen
 <!-- ### ElevenLabs -->
 ### ElevenLabs
 
-<!-- To generate speech or transcribe audio with ElevenLabs, set `ELEVENLABS_API_KEY` and point `AI_AUDIO_PROVIDER` or `AI_TRANSCRIPTION_PROVIDER` at `eleven`: -->
-ElevenLabs로 음성을 생성하거나 오디오를 전사하려면 `ELEVENLABS_API_KEY`를 설정하고 `AI_AUDIO_PROVIDER` 또는 `AI_TRANSCRIPTION_PROVIDER`가 `eleven`을 가리키도록 설정합니다:
+<!-- To configure ElevenLabs for speech generation or transcription, set `ELEVENLABS_API_KEY` and point `AI_AUDIO_PROVIDER` or `AI_TRANSCRIPTION_PROVIDER` at `eleven`: -->
+ElevenLabs에서 음성을 생성하거나 전사하도록 설정하려면 `ELEVENLABS_API_KEY`를 설정하고 `AI_AUDIO_PROVIDER` 또는 `AI_TRANSCRIPTION_PROVIDER`가 `eleven`을 가리키도록 합니다:
 
 ```env
 AI_AUDIO_PROVIDER=eleven
 AI_TRANSCRIPTION_PROVIDER=eleven
 ELEVENLABS_API_KEY=your-api-key
 ```
+
+<!-- Laravel's default ElevenLabs voices require a paid plan. If you're on the free plan, pass the ID of a voice your account can use to `.Voice(...)`. -->
+Laravel의 기본 ElevenLabs 음성을 사용하려면 유료 플랜이 필요합니다. 무료 플랜을 사용 중이라면 계정에서 사용할 수 있는 음성의 ID를 `.Voice(...)`에 전달하세요.
 
 <!-- You may override the default models with `ELEVENLABS_AUDIO_MODEL` (defaults to `eleven_multilingual_v2`) and `ELEVENLABS_TRANSCRIPTION_MODEL` (defaults to `scribe_v2`), or set `ELEVENLABS_URL` to target a custom base URL. ElevenLabs supports audio generation and transcription only. -->
 `ELEVENLABS_AUDIO_MODEL`(기본값: `eleven_multilingual_v2`)과 `ELEVENLABS_TRANSCRIPTION_MODEL`(기본값: `scribe_v2`)로 기본 모델을 재정의하거나, `ELEVENLABS_URL`을 설정해 사용자 지정 기본 URL을 지정할 수 있습니다. ElevenLabs는 오디오 생성과 전사만 지원합니다.
@@ -1373,6 +1376,13 @@ var FrontDesk = ai.Agent("front-desk").
 	)
 ```
 
+<!--
+> [!NOTE]
+> Sub-agents can't use tools that require [human approval](#tool-approvals). If a sub-agent calls one, the tool doesn't run, and the parent agent is told that the sub-agent's call failed. Register tools that need approval on the parent agent instead.
+-->
+> [!NOTE]
+> 하위 에이전트는 [human approval](#tool-approvals)이 필요한 툴을 사용할 수 없습니다. 하위 에이전트가 이러한 툴을 호출하면 툴이 실행되지 않고, 상위 에이전트에 하위 에이전트의 호출이 실패했다는 사실이 전달됩니다. 승인이 필요한 툴은 대신 상위 에이전트에 등록하세요.
+
 <a name="dynamic-and-provider-tools"></a>
 <!-- ### Dynamic and provider tools -->
 ### Dynamic and provider tools
@@ -1838,7 +1848,7 @@ func ApproveRefund(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectBack(r)
+	return web.Back()
 }
 ```
 

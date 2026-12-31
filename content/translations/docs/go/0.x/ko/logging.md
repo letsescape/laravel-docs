@@ -311,8 +311,8 @@ Laravel은 완료된 각 요청의 로그 줄을 요청 시작 시점의 컨텍�
 <!-- ## Errors and panics -->
 ## Errors and panics
 
-<!-- The [error handler](errors.md) logs every `5xx` server failure at the `error` level, recording the error's message, the request's method and path, and the request context. Because a Go error carries no stack trace, the line also includes a `location` field with the file and line where your handler or middleware called `web.Fail`, and a `type` field with the error's Go type. When a handler panics, the `location` is the line that panicked, and the line includes the panic's `stack`, starting at that line: -->
-[error handler](errors.md)는 모든 `5xx` 서버 실패를 `error` 수준으로 기록하며, 오류 메시지, 요청 메서드와 경로, 요청 컨텍스트를 포함합니다. Go 오류에는 스택 트레이스가 없으므로 로그 줄에는 핸들러나 미들웨어가 `web.Fail`을 호출한 파일과 줄을 담은 `location` 필드와 오류의 Go 타입을 담은 `type` 필드도 포함됩니다. 핸들러에서 패닉이 발생하면 `location`은 패닉이 발생한 줄을 나타내며, 해당 줄부터 시작하는 패닉의 `stack`도 포함됩니다:
+<!-- The [error handler](errors.md) logs every `5xx` server failure at the `error` level, recording the error's message and Go `type`, the request's method and path, and the request context. The `location` field shows the file and line where your handler or middleware called `web.Fail`. For a `*db.QueryError`, it points to the line that ran the query instead. When a handler panics, `location` points to the line that panicked, and the log includes the panic's `stack` starting at that line: -->
+[error handler](errors.md)는 모든 `5xx` 서버 오류를 `error` 레벨로 로그에 기록하며, 오류 메시지와 Go `type`, 요청 메서드와 경로, 요청 컨텍스트를 기록합니다. `location` 필드는 핸들러나 미들웨어에서 `web.Fail`을 호출한 파일과 줄을 나타냅니다. `*db.QueryError`인 경우에는 대신 쿼리를 실행한 줄을 가리킵니다. 핸들러에서 패닉이 발생하면 `location`은 패닉이 발생한 줄을 가리키며, 로그에는 해당 줄에서 시작하는 패닉의 `stack`이 포함됩니다:
 
 ```text
 time=2026-11-10T03:53:15.478Z level=ERROR msg="charge declined" method=POST path=/orders location=/srv/app/handlers/orders/orders.go:42 type=*errors.errorString request_id=6f1c0a9d2b3e4f5a8c7d9e0f1a2b3c4d

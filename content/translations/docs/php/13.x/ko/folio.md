@@ -195,8 +195,8 @@ php artisan folio:page "users/[...ids]"
 <!-- ## Route Model Binding -->
 ## Route Model Binding
 
-<!-- If a wildcard segment of your page template's filename corresponds one of your application's Eloquent models, Folio will automatically take advantage of Laravel's route model binding capabilities and attempt to inject the resolved model instance into your page: -->
-페이지 템플릿의 와일드카드 세그먼트가 애플리케이션의 Eloquent 모델에 매칭되면, Folio는 Laravel의 라우트 모델 바인딩 기능을 자동으로 활용하여 모델 인스턴스를 페이지에 주입합니다:
+<!-- If a wildcard segment of your page template's filename corresponds to one of your application's Eloquent models, Folio will automatically take advantage of Laravel's route model binding capabilities and attempt to inject the resolved model instance into your page: -->
+페이지 템플릿 파일 이름의 와일드카드 세그먼트가 애플리케이션의 Eloquent 모델 중 하나와 일치하면, Folio는 Laravel의 라우트 모델 바인딩 기능을 자동으로 활용하여 확인된 모델 인스턴스를 페이지에 주입하려고 시도합니다:
 
 ```shell
 php artisan folio:page "users/[User]"

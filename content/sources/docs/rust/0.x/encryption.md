@@ -270,7 +270,7 @@ Because encrypting the same value twice produces different ciphertexts, database
 <a name="re-encrypting-columns"></a>
 ### Re-encrypting columns with a new key
 
-After [rotating your encryption key](#gracefully-rotating-encryption-keys), existing database rows remain encrypted under the old key until rewritten. Assigning the column in an update re-encrypts it with the current key, whereas leaving it unchanged skips writing. Check `uses_previous_key()` to identify rows that still need re-encryption before removing the old key from `APP_PREVIOUS_KEYS`:
+After [rotating your encryption key](#gracefully-rotating-encryption-keys), existing database rows remain encrypted under the old key until rewritten. Assigning the column in an update re-encrypts it with the current key, whereas omitting it from the update skips writing. Check `uses_previous_key()` to identify rows that still need re-encryption before removing the old key from `APP_PREVIOUS_KEYS`:
 
 ```rust
 use laravel::console::{Console, command};

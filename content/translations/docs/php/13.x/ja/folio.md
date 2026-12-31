@@ -195,8 +195,8 @@ php artisan folio:page "users/[...ids]"
 <!-- ## Route Model Binding -->
 ## Route Model Binding
 
-<!-- If a wildcard segment of your page template's filename corresponds one of your application's Eloquent models, Folio will automatically take advantage of Laravel's route model binding capabilities and attempt to inject the resolved model instance into your page: -->
-ページ テンプレートのファイル名のワイルドカード セグメントがアプリケーションの Eloquent モデルの 1 つに対応する場合、Folio は自動的に Laravel のルート モデル バインディング機能を利用し、解決されたモデル インスタンスをページに挿入しようとします。
+<!-- If a wildcard segment of your page template's filename corresponds to one of your application's Eloquent models, Folio will automatically take advantage of Laravel's route model binding capabilities and attempt to inject the resolved model instance into your page: -->
+ページテンプレートのファイル名に含まれるワイルドカードセグメントがアプリケーションの Eloquent モデルのいずれかに対応する場合、Folio は Laravel のルートモデルバインディング機能を自動的に利用し、解決されたモデルインスタンスをページに注入しようとします。
 
 ```shell
 php artisan folio:page "users/[User]"

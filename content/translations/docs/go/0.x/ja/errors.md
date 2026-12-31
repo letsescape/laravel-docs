@@ -520,12 +520,15 @@ func reportError(ctx context.Context, err error) {
 <!-- To send failures to Sentry, check out the logging guide's section on [Sentry](logging.md#sentry) for a complete `Report` hook example. -->
 障害をSentryに送信するには、`Report`フックの完全な例について、ログガイドの[Sentry](logging.md#sentry)のセクションを参照してください。
 
-<!-- A Go error carries no stack trace. To help you find where a failure happened, Laravel adds a `location` field to the log line, holding the file and line where a handler or middleware called `web.Fail`, `web.Abort`, or `web.Abortf`. Every reported error also records its Go `type`: -->
-Goのエラーにはスタックトレースが含まれません。障害が発生した場所を特定できるように、Laravelはログ行に`location`フィールドを追加します。このフィールドには、ハンドラまたはミドルウェアが`web.Fail`、`web.Abort`、または`web.Abortf`を呼び出したファイルと行が格納されます。報告されたすべてのエラーには、Goの`type`も記録されます。
+<!-- Laravel logs each reported error's Go `type`. The `location` field shows the file and line where your handler or middleware called `web.Fail`, `web.Abort`, or `web.Abortf`: -->
+Laravel は報告された各エラーの Go の `type` をログに記録します。`location` フィールドには、ハンドラまたはミドルウェアが `web.Fail`、`web.Abort`、`web.Abortf` のいずれかを呼び出したファイルと行が表示されます。
 
 ```text
 level=ERROR msg="charge failed: connection refused" method=POST path=/orders location=/srv/app/handlers/orders/orders.go:42 type=*net.OpError request_id=6f1c0a9d2b3e4f5a8c7d9e0f1a2b3c4d
 ```
+
+<!-- When a database query fails, the `*db.QueryError` carries a stack trace, so both `location` and Sentry point to the line that ran the query. -->
+データベースクエリが失敗すると、`*db.QueryError` はスタックトレースを保持するため、`location` と Sentry の両方がクエリを実行した行を指します。
 
 <a name="ignoring-errors"></a>
 <!-- ### Ignoring errors -->

@@ -227,14 +227,17 @@ GEMINI_MODEL=gemini-4-hydrogen
 <!-- ### ElevenLabs -->
 ### ElevenLabs
 
-<!-- To generate speech or transcribe audio with ElevenLabs, set `ELEVENLABS_API_KEY` and point `AI_AUDIO_PROVIDER` or `AI_TRANSCRIPTION_PROVIDER` at `eleven`: -->
-ElevenLabs で音声を生成または文字起こしするには、`ELEVENLABS_API_KEY` を設定し、`AI_AUDIO_PROVIDER` または `AI_TRANSCRIPTION_PROVIDER` に `eleven` を指定します。
+<!-- To configure ElevenLabs for speech generation or transcription, set `ELEVENLABS_API_KEY` and point `AI_AUDIO_PROVIDER` or `AI_TRANSCRIPTION_PROVIDER` at `eleven`: -->
+音声生成または文字起こしに ElevenLabs を設定するには、`ELEVENLABS_API_KEY` を設定し、`AI_AUDIO_PROVIDER` または `AI_TRANSCRIPTION_PROVIDER` に `eleven` を指定します。
 
 ```env
 AI_AUDIO_PROVIDER=eleven
 AI_TRANSCRIPTION_PROVIDER=eleven
 ELEVENLABS_API_KEY=your-api-key
 ```
+
+<!-- Laravel's default ElevenLabs voices require a paid plan. If you're on the free plan, pass the ID of a voice your account can use to `.Voice(...)`. -->
+Laravel のデフォルトの ElevenLabs 音声には有料プランが必要です。無料プランを使用している場合は、アカウントで使用できる音声の ID を `.Voice(...)` に渡してください。
 
 <!-- You may override the default models with `ELEVENLABS_AUDIO_MODEL` (defaults to `eleven_multilingual_v2`) and `ELEVENLABS_TRANSCRIPTION_MODEL` (defaults to `scribe_v2`), or set `ELEVENLABS_URL` to target a custom base URL. ElevenLabs supports audio generation and transcription only. -->
 `ELEVENLABS_AUDIO_MODEL`（デフォルトは `eleven_multilingual_v2`）と `ELEVENLABS_TRANSCRIPTION_MODEL`（デフォルトは `scribe_v2`）でデフォルトモデルを上書きできます。また、`ELEVENLABS_URL` を設定してカスタムベース URL を指定することもできます。ElevenLabs は音声生成と文字起こしのみをサポートします。
@@ -1373,6 +1376,13 @@ var FrontDesk = ai.Agent("front-desk").
 	)
 ```
 
+<!--
+> [!NOTE]
+> Sub-agents can't use tools that require [human approval](#tool-approvals). If a sub-agent calls one, the tool doesn't run, and the parent agent is told that the sub-agent's call failed. Register tools that need approval on the parent agent instead.
+-->
+> [!NOTE]
+> サブエージェントは、[human approval](#tool-approvals)を必要とするツールを使用できません。サブエージェントがそのようなツールを呼び出した場合、ツールは実行されず、親エージェントにサブエージェントの呼び出しが失敗したことが通知されます。承認が必要なツールは、代わりに親エージェントに登録してください。
+
 <a name="dynamic-and-provider-tools"></a>
 <!-- ### Dynamic and provider tools -->
 ### Dynamic and provider tools
@@ -1838,7 +1848,7 @@ func ApproveRefund(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectBack(r)
+	return web.Back()
 }
 ```
 

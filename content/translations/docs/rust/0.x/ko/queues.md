@@ -4,6 +4,7 @@
 - [Introduction](#introduction)
     - [Connections and queues](#connections-and-queues)
 - [Configuration](#configuration)
+    - [Queue cache store](#queue-cache-store)
     - [Drivers](#drivers)
     - [The jobs table](#the-jobs-table)
     - [Redis](#redis)
@@ -110,6 +111,22 @@ Laravel은 기본적으로 `database` 큐 연결을 사용하고 기본 데이�
 
 <!-- The [Amazon SQS](#amazon-sqs) and [Laravel Cloud](#laravel-cloud) connections have their own environment variables. -->
 [Amazon SQS](#amazon-sqs) 및 [Laravel Cloud](#laravel-cloud) 연결에는 별도의 환경 변수가 있습니다.
+
+<a name="queue-cache-store"></a>
+<!-- ### Queue cache store -->
+### Queue cache store
+
+<!-- Laravel uses your default [cache store](cache.md) for worker signals, job error counts, unique job locks, and debounce state. If your application keeps a separate cache for each tenant, you may choose a shared store for queues without changing your application's default: -->
+Laravel은 워커 신호, 잡 오류 횟수, 고유 잡 잠금 및 디바운스 상태에 기본 [cache store](cache.md)를 사용합니다. 애플리케이션이 테넌트마다 별도의 캐시를 유지한다면 애플리케이션의 기본 설정을 변경하지 않고 큐에 사용할 공유 스토어를 선택할 수 있습니다.
+
+```rust
+laravel::Application::configure().with_services(|app| {
+    app.queue().use_cache("redis");
+});
+```
+
+<!-- Use the same store on every server that dispatches or processes jobs. If tenants share a store, include the tenant ID in `unique_id` and `debounce_id` when jobs should be independent across tenants. -->
+잡을 디스패치하거나 처리하는 모든 서버에서 동일한 스토어를 사용합니다. 테넌트가 스토어를 공유하고 잡이 테넌트별로 독립적이어야 한다면 `unique_id`와 `debounce_id`에 테넌트 ID를 포함합니다.
 
 <a name="drivers"></a>
 <!-- ### Drivers -->
@@ -684,10 +701,10 @@ impl UpdateSearchIndex {
 
 <!--
 > [!WARNING]
-> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same default cache store (like `database` or `redis`).
+> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same [queue cache store](#queue-cache-store), such as `database` or `redis`.
 -->
 > [!WARNING]
-> 고유 잡은 [atomic cache locks](cache.md#atomic-locks)에 의존하므로 모든 디스패처와 워커가 동일한 기본 캐시 스토어(예: `database` 또는 `redis`)를 공유해야 합니다.
+> 고유 잡은 [atomic cache locks](cache.md#atomic-locks)에 의존하므로 모든 디스패처와 워커가 `database` 또는 `redis`와 같은 동일한 [queue cache store](#queue-cache-store)를 공유해야 합니다.
 
 <a name="unique-id-and-lock-duration"></a>
 <!-- #### Unique ID and lock duration -->
@@ -762,8 +779,8 @@ impl UpdateSearchIndex {
 #[job(debounce_for = 30.seconds(), max_wait = 2.minutes())]
 ```
 
-<!-- Laravel tracks debounce state in your default [cache](cache.md) store, so make sure you use a shared store such as `database` or `redis`. Because the `sync` connection executes jobs immediately, it does not debounce dispatches. -->
-Laravel은 기본 [cache](cache.md) 저장소에서 디바운스 상태를 추적하므로 `database`, `redis` 같은 공유 저장소를 사용하세요. `sync` 연결은 잡을 즉시 실행하므로 디바운스를 적용하지 않습니다.
+<!-- Laravel tracks debounce state in your [queue cache store](#queue-cache-store), so make sure you use a shared store such as `database` or `redis`. Because the `sync` connection executes jobs immediately, it does not debounce dispatches. -->
+Laravel은 [queue cache store](#queue-cache-store)에서 디바운스 상태를 추적하므로 `database` 또는 `redis`와 같은 공유 스토어를 사용해야 합니다. `sync` 연결은 잡을 즉시 실행하므로 디스패치에 디바운스를 적용하지 않습니다.
 
 <a name="job-options"></a>
 <!-- ## Retries and timeouts -->
@@ -840,8 +857,8 @@ impl SyncContacts {
 }
 ```
 
-<!-- Workers track error counts in your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
-워커는 기본 [cache](cache.md) 저장소에서 오류 횟수를 추적하므로, `database` 또는 `redis` 같은 공유 저장소를 사용하세요.
+<!-- Workers track error counts in your [queue cache store](#queue-cache-store), so use a shared store like `database` or `redis`. -->
+워커는 [queue cache store](#queue-cache-store)에서 오류 횟수를 추적하므로 `database` 또는 `redis`와 같은 공유 스토어를 사용합니다.
 
 <a name="inside-a-job"></a>
 <!-- ## Inside a job -->
@@ -1599,8 +1616,8 @@ WantedBy=multi-user.target
 laravel queue:restart
 ```
 
-<!-- Restart signals are coordinated through your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
-재시작 신호는 기본 [cache](cache.md) 저장소를 통해 조정되므로, `database` 또는 `redis` 같은 공유 저장소를 사용하세요.
+<!-- Workers read restart signals from your [queue cache store](#queue-cache-store), so use a shared store like `database` or `redis`. -->
+워커는 [queue cache store](#queue-cache-store)에서 재시작 신호를 읽으므로 `database` 또는 `redis`와 같은 공유 스토어를 사용합니다.
 
 <a name="pausing-queues"></a>
 <!-- ### Pausing queues -->
@@ -1621,8 +1638,8 @@ laravel queue:pause emails
 laravel queue:continue database:emails
 ```
 
-<!-- Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Like `queue:restart`, pause state is shared through your default cache store. -->
-모든 연결의 모든 큐를 일시 중지하거나 재개하려면 `queue:pause` 또는 `queue:continue`에 `--all`을 전달하세요. `queue:restart`처럼 일시 중지 상태도 기본 캐시 저장소로 공유합니다.
+<!-- Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Workers read pause and restart signals from the same [queue cache store](#queue-cache-store). -->
+모든 연결의 모든 큐를 일시 중지하거나 재개하려면 `queue:pause` 또는 `queue:continue`에 `--all`을 전달합니다. 워커는 동일한 [queue cache store](#queue-cache-store)에서 일시 중지 및 재시작 신호를 읽습니다.
 
 <a name="counting-jobs"></a>
 <!-- ### Counting jobs -->

@@ -309,8 +309,8 @@ update!(project { deploy_hook: hook }).await?;
 <!-- ### Re-encrypting columns with a new key -->
 ### Re-encrypting columns with a new key
 
-<!-- After [rotating your encryption key](#gracefully-rotating-encryption-keys), existing database rows remain encrypted under the old key until rewritten. Assigning the column in an update re-encrypts it with the current key, whereas leaving it unchanged skips writing. Check `uses_previous_key()` to identify rows that still need re-encryption before removing the old key from `APP_PREVIOUS_KEYS`: -->
-[rotating your encryption key](#gracefully-rotating-encryption-keys)에서 암호화 키를 교체한 뒤에도 기존 데이터베이스 행은 다시 기록할 때까지 이전 키로 암호화된 상태입니다. 업데이트에서 컬럼을 대입하면 현재 키로 다시 암호화하고, 변경하지 않으면 쓰기를 건너뜁니다. `APP_PREVIOUS_KEYS`에서 이전 키를 제거하기 전에 `uses_previous_key()`로 재암호화가 필요한 행을 확인하세요.
+<!-- After [rotating your encryption key](#gracefully-rotating-encryption-keys), existing database rows remain encrypted under the old key until rewritten. Assigning the column in an update re-encrypts it with the current key, whereas omitting it from the update skips writing. Check `uses_previous_key()` to identify rows that still need re-encryption before removing the old key from `APP_PREVIOUS_KEYS`: -->
+암호화 키를 교체한([rotating your encryption key](#gracefully-rotating-encryption-keys)) 후에도 기존 데이터베이스 행은 다시 쓰기 전까지 이전 키로 암호화된 상태로 유지됩니다. 업데이트할 때 컬럼에 값을 할당하면 현재 키로 다시 암호화되지만, 업데이트에서 해당 컬럼을 생략하면 쓰기를 건너뜁니다. `APP_PREVIOUS_KEYS`에서 이전 키를 제거하기 전에 `uses_previous_key()`을 확인하여 아직 다시 암호화해야 하는 행을 식별합니다:
 
 ```rust
 use laravel::console::{Console, command};

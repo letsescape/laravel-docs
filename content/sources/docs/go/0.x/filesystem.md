@@ -87,7 +87,7 @@ cfg.Filesystems.Disks["documents"] = config.LocalDisk{
 
 With this configuration, anyone may download a file stored at `banners/hero.png` on the `images` disk from `https://example.com/images/banners/hero.png`, while files on the `documents` disk download from `/documents` only through temporary URLs.
 
-If one of your application's routes matches the same path as a disk's mount, your route takes precedence.
+If one of your application's routes matches a request for a file, your route takes precedence. For example, `/{locale}/about` handles `/storage/about`. A broader wildcard route such as `/{path...}` still leaves files under `/storage` to the disk.
 
 <a name="laravel-cloud-object-storage"></a>
 ### Laravel Cloud Object Storage

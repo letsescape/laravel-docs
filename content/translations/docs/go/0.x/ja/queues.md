@@ -96,16 +96,18 @@ laravel queue:work --queue=high,default
 | Variable | Sets | Default |
 | --- | --- | --- |
 | `QUEUE_CONNECTION` | The default connection | `database`, or `sync` without a database |
+| `QUEUE_CACHE_STORE` | The cache store for worker signals, job error counts, unique job locks, and debounce state | The default cache store |
 | `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | The `database` connection's [database connection](database.md#using-more-than-one-database), table, and default queue | The default database, `jobs`, and `default` |
 | `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | The `redis` connection's Redis connection and default queue | `default` and `default` |
 | `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | Where [failed jobs](#failed-jobs) are stored | The default database and `failed_jobs` |
 -->
-| 変数 | 設定対象 | デフォルト |
+| 変数 | 設定内容 | デフォルト |
 | --- | --- | --- |
-| `QUEUE_CONNECTION` | デフォルトの接続 | `database`、またはデータベースがない場合は `sync` |
-| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | `database`接続の[database connection](database.md#using-more-than-one-database)、テーブル、デフォルトキュー | デフォルトのデータベース、`jobs`、`default` |
-| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | `redis`接続のRedis接続とデフォルトキュー | `default`と`default` |
-| `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | [failed jobs](#failed-jobs) の保存先 | デフォルトのデータベースと `failed_jobs` |
+| `QUEUE_CONNECTION` | デフォルトの接続 | `database`。データベースがない場合は`sync` |
+| `QUEUE_CACHE_STORE` | ワーカーのシグナル、ジョブのエラー回数、一意なジョブのロック、デバウンスの状態に使用するキャッシュストア | デフォルトのキャッシュストア |
+| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | `database`接続の[database connection](database.md#using-more-than-one-database)、テーブル、デフォルトのキュー | デフォルトのデータベース、`jobs`、`default` |
+| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | `redis`接続のRedis接続とデフォルトのキュー | `default`と`default` |
+| `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | [failed jobs](#failed-jobs)の保存先 | デフォルトのデータベースと`failed_jobs` |
 
 <!-- The [Amazon SQS](#amazon-sqs) and [Laravel Cloud](#laravel-cloud) connections have their own environment variables. -->
 [Amazon SQS](#amazon-sqs) と [Laravel Cloud](#laravel-cloud) にはそれぞれ専用の環境変数があります。
@@ -662,10 +664,10 @@ func (UpdateSearchIndex) Handle(ctx context.Context) error {
 
 <!--
 > [!WARNING]
-> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same default cache store (like `database` or `redis`).
+> Unique jobs rely on [atomic cache locks](cache.md#atomic-locks), so all dispatchers and workers must share the same [queue cache store](#configuration), such as `database` or `redis`.
 -->
 > [!WARNING]
-> 一意なジョブは[atomic cache locks](cache.md#atomic-locks)に依存するため、すべてのディスパッチャとワーカーが同じデフォルトのキャッシュストア（`database`や`redis`など）を共有する必要があります。
+> ユニークジョブは[atomic cache locks](cache.md#atomic-locks)に依存するため、すべてのディスパッチャとワーカーで`database`や`redis`などの同じ[queue cache store](#configuration)を共有する必要があります。
 
 <a name="unique-id-and-lock-duration"></a>
 <!-- #### Unique ID and lock duration -->
@@ -737,8 +739,8 @@ func (j UpdateSearchIndex) Handle(ctx context.Context) error {
 return queue.Options{DebounceFor: 30 * time.Second, MaxWait: 2 * time.Minute}
 ```
 
-<!-- Laravel tracks debounce state in your default [cache](cache.md) store, so make sure you use a shared store like `database` or `redis`. Because the `sync` connection executes jobs immediately, it doesn't debounce dispatches. -->
-Laravel はデフォルトの [cache](cache.md) ストアでデバウンスの状態を追跡するため、必ず `database` や `redis` のような共有ストアを使用してください。`sync` 接続はジョブを即座に実行するため、ディスパッチのデバウンスを行いません。
+<!-- Laravel tracks debounce state in your [queue cache store](#configuration), so make sure you use a shared store like `database` or `redis`. Because the `sync` connection executes jobs immediately, it doesn't debounce dispatches. -->
+Laravelはデバウンスの状態を[queue cache store](#configuration)で追跡するため、`database`や`redis`などの共有ストアを使用してください。`sync`接続はジョブを即座に実行するため、ディスパッチをデバウンスしません。
 
 <a name="job-options"></a>
 <!-- ## Retries and timeouts -->
@@ -808,8 +810,8 @@ func (SyncContacts) JobOptions() queue.Options {
 }
 ```
 
-<!-- Workers track error counts in your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
-ワーカーはデフォルトの[cache](cache.md)ストアでエラー回数を追跡するため、`database`や`redis`などの共有ストアを使用してください。
+<!-- Workers track error counts in your [queue cache store](#configuration), so use a shared store like `database` or `redis`. -->
+ワーカーはエラー数を[queue cache store](#configuration)で追跡するため、`database`や`redis`などの共有ストアを使用してください。
 
 <a name="inside-a-job"></a>
 <!-- ## Inside a job -->
@@ -1547,8 +1549,8 @@ WantedBy=multi-user.target
 laravel queue:restart
 ```
 
-<!-- Restart signals are coordinated through your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
-再起動シグナルはデフォルトの [cache](cache.md) ストアを通じて連携されるため、`database` や `redis` のような共有ストアを使用してください。
+<!-- Workers read restart signals from your [queue cache store](#configuration), so use a shared store like `database` or `redis`. -->
+ワーカーは再起動シグナルを[queue cache store](#configuration)から読み取るため、`database`や`redis`などの共有ストアを使用してください。
 
 <a name="pausing-queues"></a>
 <!-- ### Pausing queues -->
@@ -1569,8 +1571,8 @@ laravel queue:pause emails
 laravel queue:continue database:emails
 ```
 
-<!-- Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Like `queue:restart`, pause state is shared through your default cache store. -->
-すべての接続の全キューを一時停止または再開するには、`queue:pause` または `queue:continue` に `--all` を渡します。一時停止の状態も `queue:restart` と同様、デフォルトのキャッシュストアで共有します。
+<!-- Pass `--all` to `queue:pause` or `queue:continue` to pause or resume every queue across all connections. Workers read pause and restart signals from the same [queue cache store](#configuration). -->
+すべての接続のすべてのキューを一時停止または再開するには、`queue:pause`または`queue:continue`に`--all`を渡します。ワーカーは一時停止シグナルと再起動シグナルを同じ[queue cache store](#configuration)から読み取ります。
 
 <a name="counting-jobs"></a>
 <!-- ### Counting jobs -->

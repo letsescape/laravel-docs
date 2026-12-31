@@ -251,7 +251,7 @@ Laravel writes the line for each finished request with the context the request s
 <a name="errors-and-panics"></a>
 ## Errors and panics
 
-The [error handler](errors.md) logs every `5xx` server failure at the `error` level, recording the error's message, the request's method and path, and the request context. Because a Go error carries no stack trace, the line also includes a `location` field with the file and line where your handler or middleware called `web.Fail`, and a `type` field with the error's Go type. When a handler panics, the `location` is the line that panicked, and the line includes the panic's `stack`, starting at that line:
+The [error handler](errors.md) logs every `5xx` server failure at the `error` level, recording the error's message and Go `type`, the request's method and path, and the request context. The `location` field shows the file and line where your handler or middleware called `web.Fail`. For a `*db.QueryError`, it points to the line that ran the query instead. When a handler panics, `location` points to the line that panicked, and the log includes the panic's `stack` starting at that line:
 
 ```text
 time=2026-11-10T03:53:15.478Z level=ERROR msg="charge declined" method=POST path=/orders location=/srv/app/handlers/orders/orders.go:42 type=*errors.errorString request_id=6f1c0a9d2b3e4f5a8c7d9e0f1a2b3c4d

@@ -9,6 +9,7 @@
     - [Reporting Test Coverage](#reporting-test-coverage)
     - [Profiling Tests](#profiling-tests)
 - [Configuration Caching](#configuration-caching)
+- [Event Discovery Caching](#event-discovery-caching)
 
 <a name="introduction"></a>
 <!-- ## Introduction -->
@@ -319,3 +320,39 @@ class ConfigTest extends TestCase
     // ...
 }
 ```
+
+<a name="event-discovery-caching"></a>
+<!-- ## Event Discovery Caching -->
+## Event Discovery Caching
+
+<!-- To avoid scanning your application's [event discovery](/docs/13.x/events#event-discovery) paths each time Laravel boots the application for a test, you may use the `Illuminate\Foundation\Testing\WithCachedEvents` trait. Tests that use this trait reuse the discovered listeners in memory within the same test process: -->
+Laravel이 테스트를 위해 애플리케이션을 부트할 때마다 애플리케이션의 [event discovery](/docs/13.x/events#event-discovery) 경로를 스캔하지 않도록 `Illuminate\Foundation\Testing\WithCachedEvents` 트레이트를 사용할 수 있습니다. 이 트레이트를 사용하는 테스트는 같은 테스트 프로세스 내에서 검색된 리스너를 메모리에서 재사용합니다:
+
+```php tab=Pest
+<?php
+
+use Illuminate\Foundation\Testing\WithCachedEvents;
+
+pest()->use(WithCachedEvents::class);
+
+// ...
+```
+
+```php tab=PHPUnit
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\WithCachedEvents;
+use Tests\TestCase;
+
+class EventTest extends TestCase
+{
+    use WithCachedEvents;
+
+    // ...
+}
+```
+
+<!-- If your tests depend on different [dynamically discovered listeners](/docs/13.x/events#dynamic-event-discovery), leave the trait off those tests so Laravel discovers their listeners each time. -->
+테스트가 서로 다른 [dynamically discovered listeners](/docs/13.x/events#dynamic-event-discovery)에 의존한다면 해당 테스트에는 트레이트를 적용하지 마세요. 그러면 Laravel이 매번 해당 리스너를 검색합니다.
