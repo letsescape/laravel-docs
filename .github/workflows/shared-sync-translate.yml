@@ -169,7 +169,7 @@ jobs:
           PY
       - name: Preserve publishable candidates
         if: steps.report.outputs.candidates != '0'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.report.outputs.artifact }}
           path: .cache/content-sync/${{ inputs.group }}/report.json
@@ -178,7 +178,7 @@ jobs:
           retention-days: 7
       - name: Preserve checkpoint and report
         if: always() && (steps.sync.outcome == 'success' || steps.sync.outcome == 'failure')
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: content-sync-${{ inputs.group }}-checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
